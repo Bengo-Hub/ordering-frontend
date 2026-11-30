@@ -6,6 +6,7 @@ import { Bricolage_Grotesque, Figtree, Geist_Mono } from "next/font/google";
 import { CookieNoticeMount } from "@/components/legal/cookie-notice-mount";
 import { Toaster } from "@/components/ui/sonner";
 import { brand } from "@/config/brand";
+import { CHUNK_RELOAD_SCRIPT } from "@/lib/chunk-reload";
 import { cn } from "@/lib/utils";
 import { AppProviders } from "@/providers/app-providers";
 
@@ -77,6 +78,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Before any chunk loads: a page from another build reloads once instead of breaking. */}
+        <script dangerouslySetInnerHTML={{ __html: CHUNK_RELOAD_SCRIPT }} />
+      </head>
       <body
         className={cn(
           body.variable,
