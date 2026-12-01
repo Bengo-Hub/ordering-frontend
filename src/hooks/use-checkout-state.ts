@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { isValidPhone } from "@bengo-hub/shared-ui-lib/contact";
@@ -8,6 +8,7 @@ import { isValidPhone } from "@bengo-hub/shared-ui-lib/contact";
 import { useAddresses } from "@/hooks/use-addresses";
 import { useBrandConfig } from "@/hooks/use-brand";
 import { useCheckout, useGuestCheckout, useFeeBreakdown } from "@/hooks/use-cart-api";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { useOutlet } from "@/hooks/use-catalog";
 import { useApplyPromoCode } from "@/hooks/use-orders";
 import { usePaymentMethods } from "@/hooks/use-payment-methods";
@@ -25,7 +26,7 @@ import { useAuthStore } from "@/store/auth";
 import { useCartStore, type CartItem } from "@/store/cart";
 import { useDiningModeStore } from "@/store/dining-mode";
 import type { PaymentResult } from "@/components/checkout/treasury-payment-modal";
-import type { CheckoutItemModifier } from "@/lib/api/cart-api";
+import type { CheckoutItemModifier, FeeBreakdown } from "@/lib/api/cart-api";
 
 /** Flattens a cart line's grouped modifier selections into the one-entry-per-option
  *  wire shape the backend expects (mirrors the persisted-cart AddItemRequest.modifiers
@@ -86,8 +87,6 @@ export interface CheckoutPaymentOption {
   instructions?: Record<string, string> | undefined;
 }
 
-const SMALL_ORDER_THRESHOLD = 500;
-
 export function useCheckoutState() {
   const router = useRouter();
   const orgSlug = useOrgSlug();
@@ -110,7 +109,9 @@ export function useCheckoutState() {
   // Event tickets check out on their own (no delivery/pickup/fees/preferences). A cart is
   // ticket-only when every line carries metadata.is_ticket (enforced by the cart mixing guard).
   const isTicketOnly = useMemo(
-    () => items.length > 0 && items.every((i) => (i.metadata as { is_ticket?: boolean } | undefined)?.is_ticket === true),
+    () =>
+      items.length > 0 &&
+      items.every((i) => (i.metadata as { is_ticket?: boolean } | undefined)?.is_ticket === true),
     [items],
   );
 
@@ -119,7 +120,9 @@ export function useCheckoutState() {
   // Like tickets, they have no delivery/pickup/address/delivery-fee: the customer visits
   // the provider at the chosen time. Detected the same metadata-driven way as isTicketOnly.
   const isAppointmentOnly = useMemo(
-    () => items.length > 0 && items.every((i) => (i.metadata as { is_service?: boolean } | undefined)?.is_service === true),
+    () =>
+      items.length > 0 &&
+      items.every((i) => (i.metadata as { is_service?: boolean } | undefined)?.is_service === true),
     [items],
   );
 
@@ -171,7 +174,8 @@ export function useCheckoutState() {
     guestNameServerError ?? (guestNameTouched ? guestNameError(guestName, placeholderNames) : null);
   // True when the guest form was filled from details saved on this device.
   const [prefilledFromDevice, setPrefilledFromDevice] = useState(false);
-  const prefillTried = useRef(false);
+  const [prefillTried, setPrefillTried] = useState(false);
+  const hydrated = useHydrated();
   // A pin picked on the map (guests always; signed-in customers when not using a saved address).
   const [deliveryLocation, setDeliveryLocationState] = useState<DeliveryPoint | null>(() =>
     toDeliveryPoint(useDiningModeStore.getState().deliveryLocation),
@@ -183,7 +187,13 @@ export function useCheckoutState() {
   const setDeliveryLocation = useCallback(
     (loc: DeliveryPoint | null) => {
       setDeliveryLocationState(loc);
-      if (loc) setBrowsingLocation({ address: loc.address, latitude: loc.lat, longitude: loc.lng, placeName: loc.placeName });
+      if (loc)
+        setBrowsingLocation({
+          address: loc.address,
+          latitude: loc.lat,
+          longitude: loc.lng,
+          placeName: loc.placeName,
+        });
     },
     [setBrowsingLocation],
   );
@@ -193,13 +203,19 @@ export function useCheckoutState() {
 
   // Selected payment OPTION id (distinguishes pay-now vs pay-on-collection even
   // when two options share the same backend `paymentMethod`).
-  const [selectedOptionId, setSelectedOptionId] = useState<
-    CheckoutPaymentOptionId | undefined
-  >(undefined);
+  const [selectedOptionId, setSelectedOptionId] = useState<CheckoutPaymentOptionId | undefined>(
+    undefined,
+  );
   // Manual M-Pesa: the confirmation code from the customer's payment message.
   const [mpesaCode, setMpesaCodeRaw] = useState("");
   const setMpesaCode = useCallback(
-    (v: string) => setMpesaCodeRaw(v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10)),
+    (v: string) =>
+      setMpesaCodeRaw(
+        v
+          .toUpperCase()
+          .replace(/[^A-Z0-9]/g, "")
+          .slice(0, 10),
+      ),
     [],
   );
 
@@ -224,12 +240,12 @@ export function useCheckoutState() {
   }, [fulfillmentMode, selectedAddress, deliveryLocation]);
   const hasDeliveryAddress = !!(selectedAddress || deliveryLocation);
 
-  // Preselect the browsing location once it is known, unless a saved address is in use.
-  useEffect(() => {
-    if (deliveryLocation || selectedAddressId) return;
+  // Preselect the browsing location once it is known, unless a saved address is in use. Adjusted
+  // during render (React's "adjust state when a prop changes"); it stops once a pin is set.
+  if (!deliveryLocation && !selectedAddressId) {
     const p = toDeliveryPoint(browsingLocation);
     if (p) setDeliveryLocationState(p);
-  }, [browsingLocation, deliveryLocation, selectedAddressId]);
+  }
 
   // Resolve outlet ID — from cart item or fetch first outlet as fallback
   const cartOutletId = items[0]?.outletId || null;
@@ -250,24 +266,36 @@ export function useCheckoutState() {
     selectedPickupOutletId || outletId,
   );
 
-  const { data: remoteFees, isLoading: feesLoading } = useFeeBreakdown(outletId, fulfillmentMode, sessionId, deliveryPin);
+  const { data: remoteFees, isLoading: feesLoading } = useFeeBreakdown(
+    outletId,
+    fulfillmentMode,
+    sessionId,
+    deliveryPin,
+  );
 
   const cartSubtotal = subtotal();
   // Delivery is priced by logistics for the pin (areas, geofence, distance rate).
-  const { data: deliveryQuote, isFetching: quoteLoading, isError: quoteError } = useDeliveryQuote(
-    deliveryPin,
-    outletId,
-    cartSubtotal,
-  );
+  const {
+    data: deliveryQuote,
+    isFetching: quoteLoading,
+    isError: quoteError,
+  } = useDeliveryQuote(deliveryPin, outletId, cartSubtotal);
   const isOutsideDeliveryZone =
-    fulfillmentMode !== "pickup" && !!deliveryPin && !!deliveryQuote && !quoteLoading && !deliveryQuote.serviceable;
+    fulfillmentMode !== "pickup" &&
+    !!deliveryPin &&
+    !!deliveryQuote &&
+    !quoteLoading &&
+    !deliveryQuote.serviceable;
   // The pin is the outlet itself (the customer is standing in it): offer pickup, not delivery.
   const isAtOutlet = isOutsideDeliveryZone && deliveryQuote?.reason === "at_outlet";
-  const isDeliveryPricingUnavailable = fulfillmentMode !== "pickup" && !!deliveryPin && quoteError && !deliveryQuote;
-  const deliveryFee = deliveryQuote?.serviceable ? deliveryQuote.fee : remoteFees?.delivery_fee ?? 0;
+  const isDeliveryPricingUnavailable =
+    fulfillmentMode !== "pickup" && !!deliveryPin && quoteError && !deliveryQuote;
+  const deliveryFee = deliveryQuote?.serviceable
+    ? deliveryQuote.fee
+    : (remoteFees?.delivery_fee ?? 0);
 
   // Use backend fee breakdown when available and non-zero; otherwise compute locally
-  const feeBreakdown: import("@/lib/api/cart-api").FeeBreakdown | undefined =
+  const feeBreakdown: FeeBreakdown | undefined =
     noFulfillment && cartSubtotal > 0
       ? {
           item_total: cartSubtotal,
@@ -282,21 +310,22 @@ export function useCheckoutState() {
           grand_total: cartSubtotal - discount,
         }
       : remoteFees && remoteFees.item_total > 0
-      ? remoteFees
-      : cartSubtotal > 0
-        ? {
-            item_total: cartSubtotal,
-            discount,
-            packaging_fee: 0,
-            subtotal: cartSubtotal - discount,
-            small_order_fee: 0,
-            service_fee: 0,
-            delivery_fee: fulfillmentMode === "pickup" ? 0 : deliveryFee,
-            delivery_discount: 0,
-            tax_total: 0,
-            grand_total: cartSubtotal - discount + (fulfillmentMode === "pickup" ? 0 : deliveryFee),
-          }
-        : undefined;
+        ? remoteFees
+        : cartSubtotal > 0
+          ? {
+              item_total: cartSubtotal,
+              discount,
+              packaging_fee: 0,
+              subtotal: cartSubtotal - discount,
+              small_order_fee: 0,
+              service_fee: 0,
+              delivery_fee: fulfillmentMode === "pickup" ? 0 : deliveryFee,
+              delivery_discount: 0,
+              tax_total: 0,
+              grand_total:
+                cartSubtotal - discount + (fulfillmentMode === "pickup" ? 0 : deliveryFee),
+            }
+          : undefined;
 
   const grandTotal = feeBreakdown?.grand_total ?? cartSubtotal - discount;
 
@@ -332,20 +361,29 @@ export function useCheckoutState() {
 
   // Fill the guest form once from details the guest chose to save on this device. Fields the
   // guest already typed in are kept; the saved address is used only when no pin is chosen yet.
-  useEffect(() => {
-    if (!isGuestMode || prefillTried.current) return;
-    prefillTried.current = true;
+  // Runs during the first client render after hydration (device storage is client-only), once.
+  if (hydrated && isGuestMode && !prefillTried) {
+    setPrefillTried(true);
     const saved = loadGuestDetails(orgSlug);
-    if (!saved) return;
-    setGuestNameRaw((v) => v || saved.name);
-    setGuestEmail((v) => v || saved.email);
-    setGuestPhone((v) => v || saved.phone);
-    const addr = saved.address;
-    if (addr) {
-      setDeliveryLocationState((cur) => cur ?? { lat: addr.lat, lng: addr.lng, address: addr.address, placeName: addr.placeName });
+    if (saved) {
+      setGuestNameRaw((v) => v || saved.name);
+      setGuestEmail((v) => v || saved.email);
+      setGuestPhone((v) => v || saved.phone);
+      const addr = saved.address;
+      if (addr) {
+        setDeliveryLocationState(
+          (cur) =>
+            cur ?? {
+              lat: addr.lat,
+              lng: addr.lng,
+              address: addr.address,
+              placeName: addr.placeName,
+            },
+        );
+      }
+      setPrefilledFromDevice(true);
     }
-    setPrefilledFromDevice(true);
-  }, [isGuestMode, orgSlug]);
+  }
 
   // "Not you? Clear": forget the saved details and empty the form.
   const clearSavedGuestDetails = useCallback(() => {
@@ -367,11 +405,23 @@ export function useCheckoutState() {
       email: guestEmail.trim(),
     };
     if (fulfillmentMode !== "pickup" && !noFulfillment && !selectedAddressId && deliveryLocation) {
-      details.address = { address: deliveryLocation.address, lat: deliveryLocation.lat, lng: deliveryLocation.lng };
+      details.address = {
+        address: deliveryLocation.address,
+        lat: deliveryLocation.lat,
+        lng: deliveryLocation.lng,
+      };
       if (deliveryLocation.placeName) details.address.placeName = deliveryLocation.placeName;
     }
     return details;
-  }, [guestName, guestPhone, guestEmail, fulfillmentMode, noFulfillment, selectedAddressId, deliveryLocation]);
+  }, [
+    guestName,
+    guestPhone,
+    guestEmail,
+    fulfillmentMode,
+    noFulfillment,
+    selectedAddressId,
+    deliveryLocation,
+  ]);
 
   // ─── Payment method options (from the payment-methods aggregate) ───────
   const walletBalance = paymentMethodsData?.wallet?.balance ?? null;
@@ -439,7 +489,12 @@ export function useCheckoutState() {
 
     // Wallet — authenticated users only, and only when the balance covers the amount
     // due now (the deposit for booking-deposit carts, otherwise the full total).
-    if (!isGuestMode && walletBalance !== null && walletBalance >= amountDueNow && amountDueNow > 0) {
+    if (
+      !isGuestMode &&
+      walletBalance !== null &&
+      walletBalance >= amountDueNow &&
+      amountDueNow > 0
+    ) {
       opts.push({
         id: "wallet",
         method: "wallet",
@@ -455,7 +510,9 @@ export function useCheckoutState() {
       opts.push({
         id: "mpesa_manual",
         method: "mpesa_manual",
-        label: hasMpesa ? "M-Pesa to our Till/Paybill (enter code)" : "Pay with M-Pesa (enter code)",
+        label: hasMpesa
+          ? "M-Pesa to our Till/Paybill (enter code)"
+          : "Pay with M-Pesa (enter code)",
         description: manualMpesa.description,
         instructions: manualMpesa.instructions,
         payNow: false,
@@ -473,13 +530,23 @@ export function useCheckoutState() {
         // Named by how this order is fulfilled: the gateway's own name ("Cash on Delivery") would
         // tell a pickup customer to wait for a rider.
         label: isPickup ? "Pay at the counter" : "Pay on delivery",
-        description: isPickup ? "Cash or M-Pesa when you collect your order." : "Cash or M-Pesa to the rider when your order arrives.",
+        description: isPickup
+          ? "Cash or M-Pesa when you collect your order."
+          : "Cash or M-Pesa to the rider when your order arrives.",
         payNow: false,
       });
     }
 
     return opts;
-  }, [paymentMethodsData, fulfillmentMode, noFulfillment, isGuestMode, walletBalance, walletCurrency, amountDueNow]);
+  }, [
+    paymentMethodsData,
+    fulfillmentMode,
+    noFulfillment,
+    isGuestMode,
+    walletBalance,
+    walletCurrency,
+    amountDueNow,
+  ]);
 
   // The currently selected option object (derived from the tracked id).
   const selectedOption = useMemo(
@@ -491,29 +558,26 @@ export function useCheckoutState() {
 
   // Keep a valid selection: default to the first option, and clear/repair the
   // selection if the available options change (e.g. wallet drops off the list,
-  // or the fulfillment channel switches so labels/ids change).
-  useEffect(() => {
-    if (paymentOptions.length === 0) {
-      if (selectedOptionId !== undefined) setSelectedOptionId(undefined);
-      return;
-    }
-    if (!selectedOptionId || !paymentOptions.some((o) => o.id === selectedOptionId)) {
-      setSelectedOptionId(paymentOptions[0].id);
-    }
-  }, [paymentOptions, selectedOptionId]);
+  // or the fulfillment channel switches so labels/ids change). Repaired during render (React's
+  // "adjust state when a prop changes"), so a stale option never paints.
+  if (paymentOptions.length === 0) {
+    if (selectedOptionId !== undefined) setSelectedOptionId(undefined);
+  } else if (!selectedOptionId || !paymentOptions.some((o) => o.id === selectedOptionId)) {
+    setSelectedOptionId(paymentOptions[0].id);
+  }
 
   // Auto-select default address
-  useEffect(() => {
-    if (!selectedAddressId && addresses.length > 0) {
-      const defaultAddr = addresses.find((a) => a.is_default);
-      setSelectedAddressId(defaultAddr?.id ?? addresses[0].id);
-    }
-  }, [addresses, selectedAddressId]);
+  if (!selectedAddressId && addresses.length > 0) {
+    const defaultAddr = addresses.find((a) => a.is_default);
+    setSelectedAddressId(defaultAddr?.id ?? addresses[0].id);
+  }
 
-  // Sync mode when auth status changes
-  useEffect(() => {
+  // Sync mode when auth status changes (and on mount, as the effect did)
+  const [seenStatus, setSeenStatus] = useState<typeof status | undefined>(undefined);
+  if (seenStatus !== status) {
+    setSeenStatus(status);
     if (status === "authenticated") setCheckoutMode("authenticated");
-  }, [status]);
+  }
 
   const handleFulfillmentChange = useCallback(
     (mode: FulfillmentMode) => {
@@ -556,7 +620,7 @@ export function useCheckoutState() {
   const handleApplyPromo = useCallback(async () => {
     if (!promoCode.trim()) return;
     if (!outletId) {
-      toast.error('Select an outlet before applying a promo code');
+      toast.error("Select an outlet before applying a promo code");
       return;
     }
     try {
@@ -567,7 +631,12 @@ export function useCheckoutState() {
         quantity: item.quantity,
         unitPrice: item.price,
       }));
-      const result = await applyPromo.mutateAsync({ code: promoCode, cafeId: outletId, items: promoLines, subtotal: cartSubtotal });
+      const result = await applyPromo.mutateAsync({
+        code: promoCode,
+        cafeId: outletId,
+        items: promoLines,
+        subtotal: cartSubtotal,
+      });
       if (result.valid) {
         setDiscount(result.discount);
         setPromoMessage(result.message);
@@ -593,8 +662,9 @@ export function useCheckoutState() {
         setStep("success");
         toast.success("Payment successful!");
       } catch (err: unknown) {
-        const msg = (err as { response?: { data?: { error?: string } }; message?: string })
-          ?.response?.data?.error ?? (err instanceof Error ? err.message : "Wallet payment failed");
+        const msg =
+          (err as { response?: { data?: { error?: string } }; message?: string })?.response?.data
+            ?.error ?? (err instanceof Error ? err.message : "Wallet payment failed");
         toast.error(msg);
         // Fall back to the standard payment flow so the user isn't stuck.
         setStep("payment");
@@ -610,7 +680,9 @@ export function useCheckoutState() {
   // Guests reach theirs with the cart's session id.
   const orderPageHref = useCallback(
     (id: string) =>
-      isGuestMode ? `${orgRoute(orgSlug, `/orders/guest/${id}`)}?session_id=${sessionId}` : orgRoute(orgSlug, `/orders/${id}`),
+      isGuestMode
+        ? `${orgRoute(orgSlug, `/orders/guest/${id}`)}?session_id=${sessionId}`
+        : orgRoute(orgSlug, `/orders/${id}`),
     [isGuestMode, orgSlug, sessionId],
   );
 
@@ -651,7 +723,9 @@ export function useCheckoutState() {
         return;
       }
       if (isAtOutlet) {
-        toast.error("You're at our outlet, so there is nothing to deliver. Choose pickup to collect your order.");
+        toast.error(
+          "You're at our outlet, so there is nothing to deliver. Choose pickup to collect your order.",
+        );
         return;
       }
       if (isOutsideDeliveryZone) {
@@ -659,7 +733,9 @@ export function useCheckoutState() {
         return;
       }
       if (isDeliveryPricingUnavailable) {
-        toast.error("Delivery pricing is unavailable right now. Try again shortly or choose pickup.");
+        toast.error(
+          "Delivery pricing is unavailable right now. Try again shortly or choose pickup.",
+        );
         return;
       }
       if (deliveryQuote?.below_min_order) {
@@ -676,7 +752,9 @@ export function useCheckoutState() {
 
     // Manual M-Pesa: the customer must have paid and typed the code from the M-Pesa message.
     if (selectedOption?.id === "mpesa_manual" && !MPESA_CODE_PATTERN.test(mpesaCode)) {
-      toast.error("Pay to the M-Pesa number shown, then enter the 10-character code from the M-Pesa message");
+      toast.error(
+        "Pay to the M-Pesa number shown, then enter the 10-character code from the M-Pesa message",
+      );
       return;
     }
 
@@ -734,7 +812,8 @@ export function useCheckoutState() {
           guestPayload.deliveryAddress = deliveryLocation.address;
           guestPayload.deliveryLat = deliveryLocation.lat;
           guestPayload.deliveryLng = deliveryLocation.lng;
-          if (deliveryLocation.placeName) guestPayload.deliveryPlaceName = deliveryLocation.placeName;
+          if (deliveryLocation.placeName)
+            guestPayload.deliveryPlaceName = deliveryLocation.placeName;
         }
         if (deliveryNotes) guestPayload.deliveryNotes = deliveryNotes;
         if (scheduledTime) guestPayload.scheduledAt = scheduledTime.date.toISOString();
@@ -791,14 +870,17 @@ export function useCheckoutState() {
 
       // Pay-on-collection options (cash / deferred M-Pesa at handover) place the
       // order pending and settle later — never open the pay-now modal for them.
-      const isPayOnCollection = selectedOption != null && !selectedOption.payNow && selectedOption.method !== "wallet";
+      const isPayOnCollection =
+        selectedOption != null && !selectedOption.payNow && selectedOption.method !== "wallet";
 
       if (result.paymentError && !isPayOnCollection) {
         // Treasury unavailable — order was created but the pay-now intent failed.
         // (Pay-on-collection orders don't need an intent, so ignore this.)
         setStep("review");
         setOrderError(result.paymentError);
-        toast.error(`Order #${result.orderNumber || result.orderId.slice(0, 8)} created but payment gateway is unavailable. Please retry.`);
+        toast.error(
+          `Order #${result.orderNumber || result.orderId.slice(0, 8)} created but payment gateway is unavailable. Please retry.`,
+        );
         router.push(orderPageHref(result.orderId));
       } else if (selectedOption?.method === "wallet") {
         // Wallet chosen (authed + balance covers total) — pay the freshly created
@@ -827,7 +909,8 @@ export function useCheckoutState() {
     } catch (error: unknown) {
       setStep("review");
       // The backend refused the guest's name: show its message next to the name field.
-      const data = (error as { response?: { data?: { field?: unknown; message?: unknown } } })?.response?.data;
+      const data = (error as { response?: { data?: { field?: unknown; message?: unknown } } })
+        ?.response?.data;
       if (data?.field === "contactName" && typeof data.message === "string") {
         setGuestNameServerError(data.message);
         setGuestNameTouched(true);
@@ -840,11 +923,38 @@ export function useCheckoutState() {
       toast.error(message);
     }
   }, [
-    isGuestMode, guestEmail, guestPhone, guestName, placeholderNames, deliveryLocation, deliveryPin, deliveryQuote,
-    isDeliveryPricingUnavailable, fulfillmentMode, selectedAddressId, isOutsideDeliveryZone, isAtOutlet, scheduledTime,
-    items, sessionId, deliveryNotes, promoCode, orderNotes, requestUtensils, isTicketOnly, noFulfillment,
-    checkoutMutation, guestCheckoutMutation, orgSlug, router, clearCart,
-    selectedMethod, selectedOption, handleWalletPayment, mpesaCode, orderPageHref,
+    isGuestMode,
+    guestEmail,
+    guestPhone,
+    guestName,
+    placeholderNames,
+    deliveryLocation,
+    deliveryPin,
+    deliveryQuote,
+    isDeliveryPricingUnavailable,
+    fulfillmentMode,
+    selectedAddressId,
+    isOutsideDeliveryZone,
+    isAtOutlet,
+    scheduledTime,
+    items,
+    sessionId,
+    deliveryNotes,
+    promoCode,
+    orderNotes,
+    requestUtensils,
+    isTicketOnly,
+    noFulfillment,
+    checkoutMutation,
+    guestCheckoutMutation,
+    orgSlug,
+    router,
+    clearCart,
+    selectedMethod,
+    selectedOption,
+    handleWalletPayment,
+    mpesaCode,
+    orderPageHref,
   ]);
 
   const handlePaymentConfirmed = useCallback(
@@ -940,7 +1050,8 @@ export function useCheckoutState() {
     // Order
     orderError,
     handlePlaceOrder,
-    isPlacingOrder: step === "processing" || checkoutMutation.isPending || guestCheckoutMutation.isPending,
+    isPlacingOrder:
+      step === "processing" || checkoutMutation.isPending || guestCheckoutMutation.isPending,
 
     // Guest
     checkoutMode,
@@ -1000,7 +1111,14 @@ export function useCheckoutState() {
 }
 
 /** The header's browsing location as a delivery point (null when unset or a 0,0 placeholder). */
-function toDeliveryPoint(loc: { address: string; latitude: number; longitude: number; placeName?: string | undefined } | null): DeliveryPoint | null {
+function toDeliveryPoint(
+  loc: {
+    address: string;
+    latitude: number;
+    longitude: number;
+    placeName?: string | undefined;
+  } | null,
+): DeliveryPoint | null {
   if (!loc || (loc.latitude === 0 && loc.longitude === 0)) return null;
   return { lat: loc.latitude, lng: loc.longitude, address: loc.address, placeName: loc.placeName };
 }
