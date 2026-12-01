@@ -93,15 +93,21 @@ export function Combobox({
 
   const selected = options.find((o) => o.value === value);
 
-  // Keep the active (highlighted) row within bounds as the list changes.
-  React.useEffect(() => {
-    setActiveIndex((i) => Math.min(Math.max(i, 0), Math.max(visibleOptions.length - 1, 0)));
-  }, [visibleOptions.length]);
+  // Reset the highlight when opening, and keep it within bounds as the list changes. Both are
+  // adjusted during render (React's "adjust state when a prop changes").
+  const [seenOpen, setSeenOpen] = React.useState(open);
+  if (seenOpen !== open) {
+    setSeenOpen(open);
+    if (open) setActiveIndex(0);
+  }
+  const maxIndex = Math.max(visibleOptions.length - 1, 0);
+  if (activeIndex < 0 || activeIndex > maxIndex) {
+    setActiveIndex(Math.min(Math.max(activeIndex, 0), maxIndex));
+  }
 
-  // Focus the search input and reset the highlight when opening.
+  // Focus the search input when opening.
   React.useEffect(() => {
     if (open) {
-      setActiveIndex(0);
       // Defer so the popover content is mounted before focusing.
       const t = setTimeout(() => inputRef.current?.focus(), 0);
       return () => clearTimeout(t);

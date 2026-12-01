@@ -55,7 +55,8 @@ export function FoodOutletView({ orgSlug, outletId }: FoodOutletViewProps) {
 
   const [search, setSearch] = useState("");
   const [isFavorite, setIsFavorite] = useState(false);
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  // The picked (or scrolled-to) category; while it is not in the list, the first one is active.
+  const [pickedCategory, setActiveCategory] = useState<string | null>(null);
   const [modalItem, setModalItem] = useState<AddToCartModalItem | null>(null);
 
   const addItem = useCartStore((state) => state.addItem);
@@ -65,11 +66,10 @@ export function FoodOutletView({ orgSlug, outletId }: FoodOutletViewProps) {
     return Array.from(unique);
   }, [menuItems]);
 
-  useEffect(() => {
-    setActiveCategory((prev) =>
-      prev && categories.includes(prev) ? prev : (categories[0] ?? null),
-    );
-  }, [categories]);
+  const activeCategory =
+    pickedCategory && categories.includes(pickedCategory)
+      ? pickedCategory
+      : (categories[0] ?? null);
 
   // Scroll-spy: highlight whichever category section is nearest the top of the viewport as
   // the customer scrolls, so the sidebar nav stays in sync without another click.

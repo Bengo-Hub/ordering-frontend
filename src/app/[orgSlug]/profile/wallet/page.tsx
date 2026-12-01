@@ -1,14 +1,7 @@
 "use client";
 
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  CreditCard,
-  Loader2,
-  PlusCircle,
-  Wallet,
-} from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowDownLeft, ArrowUpRight, CreditCard, Loader2, PlusCircle, Wallet } from "lucide-react";
+import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { MpesaLogo, PayHeroLogo, PaystackLogo } from "@bengo-hub/shared-ui-lib";
 
@@ -18,15 +11,14 @@ import { SubscriptionGate } from "@/components/subscription/subscription-gate";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useInitiateWalletTopUp, useWalletBalance, useWalletTransactions } from "@/hooks/use-wallet";
+import {
+  useInitiateWalletTopUp,
+  useWalletBalance,
+  useWalletTransactions,
+} from "@/hooks/use-wallet";
 import { usePaymentMethods } from "@/hooks/use-payment-methods";
 import { formatDateTime } from "@/lib/datetime";
 import { toast } from "@/lib/toast";
@@ -68,12 +60,11 @@ function TopUpModal({
     (gw) => gw.enabled && !EXCLUDED_FOR_TOPUP.has(gw.type),
   );
 
-  // Auto-select first available method
-  useEffect(() => {
-    if (!selectedMethod && availableMethods.length > 0) {
-      setSelectedMethod(availableMethods[0].type);
-    }
-  }, [availableMethods, selectedMethod]);
+  // Auto-select first available method (during render: React's "adjust state when a prop
+  // changes").
+  if (!selectedMethod && availableMethods.length > 0) {
+    setSelectedMethod(availableMethods[0].type);
+  }
 
   const handleSubmit = async () => {
     const parsed = parseFloat(amount);
@@ -87,7 +78,12 @@ function TopUpModal({
     }
 
     try {
-      const topUpArgs: { amount: number; currency: string; paymentMethod: string; customerEmail?: string } = {
+      const topUpArgs: {
+        amount: number;
+        currency: string;
+        paymentMethod: string;
+        customerEmail?: string;
+      } = {
         amount: parsed,
         currency,
         paymentMethod: selectedMethod,
@@ -139,7 +135,7 @@ function TopUpModal({
                   key={p}
                   type="button"
                   onClick={() => setAmount(String(p))}
-                  className="rounded-full border border-border px-3 py-1 text-xs font-medium hover:bg-muted transition-colors"
+                  className="rounded-full border border-border px-3 py-1 text-xs font-medium transition-colors hover:bg-muted"
                 >
                   {currency} {p.toLocaleString()}
                 </button>
@@ -172,9 +168,7 @@ function TopUpModal({
                     <PaymentMethodIcon type={gw.type} />
                     <div className="flex-1">
                       <p className="text-sm font-medium">{gw.name}</p>
-                      {gw.reason && (
-                        <p className="text-xs text-muted-foreground">{gw.reason}</p>
-                      )}
+                      {gw.reason && <p className="text-xs text-muted-foreground">{gw.reason}</p>}
                     </div>
                     {selectedMethod === gw.type && (
                       <span className="size-3 rounded-full bg-brand-emphasis" />
@@ -191,9 +185,13 @@ function TopUpModal({
             onClick={() => void handleSubmit()}
           >
             {initTopUp.isPending ? (
-              <><Loader2 className="size-4 animate-spin" /> Processing…</>
+              <>
+                <Loader2 className="size-4 animate-spin" /> Processing…
+              </>
             ) : (
-              <><PlusCircle className="size-4" /> Top Up Wallet</>
+              <>
+                <PlusCircle className="size-4" /> Top Up Wallet
+              </>
             )}
           </Button>
         </div>
@@ -220,125 +218,117 @@ export default function WalletPage() {
       <SiteShell>
         <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-4 sm:gap-6 sm:py-8">
           <SubscriptionGate feature="wallet">
-          {/* Header */}
-          <header className="flex flex-col gap-1">
-            <p className="text-sm font-semibold uppercase tracking-wide text-brand-emphasis">
-              Wallet
-            </p>
-            <h1 className="text-2xl font-semibold text-foreground sm:text-3xl">
-              My Wallet
-            </h1>
-          </header>
+            {/* Header */}
+            <header className="flex flex-col gap-1">
+              <p className="text-sm font-semibold uppercase tracking-wide text-brand-emphasis">
+                Wallet
+              </p>
+              <h1 className="text-2xl font-semibold text-foreground sm:text-3xl">My Wallet</h1>
+            </header>
 
-          {/* Balance Card */}
-          <Card className="border-brand-emphasis/30 bg-brand-muted/30">
-            <CardContent className="flex items-center justify-between py-6">
-              <div>
-                <p className="text-sm text-muted-foreground">Available balance</p>
-                {balanceLoading ? (
-                  <Loader2 className="mt-1 size-6 animate-spin text-brand-emphasis" />
-                ) : (
-                  <p className="text-3xl font-bold text-brand-emphasis">
-                    {currency} {balance.toLocaleString()}
-                  </p>
-                )}
-              </div>
-              <Wallet className="size-10 text-brand-emphasis/60" />
-            </CardContent>
-          </Card>
-
-          {/* Top Up Button */}
-          <Button className="w-full gap-2" onClick={() => setTopUpOpen(true)}>
-            <PlusCircle className="size-4" />
-            Top Up Wallet
-          </Button>
-
-          {/* Transaction History */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg">
-                Transaction History
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {txLoading ? (
-                <div className="flex justify-center py-8">
-                  <Loader2 className="size-6 animate-spin text-primary" />
+            {/* Balance Card */}
+            <Card className="border-brand-emphasis/30 bg-brand-muted/30">
+              <CardContent className="flex items-center justify-between py-6">
+                <div>
+                  <p className="text-sm text-muted-foreground">Available balance</p>
+                  {balanceLoading ? (
+                    <Loader2 className="mt-1 size-6 animate-spin text-brand-emphasis" />
+                  ) : (
+                    <p className="text-3xl font-bold text-brand-emphasis">
+                      {currency} {balance.toLocaleString()}
+                    </p>
+                  )}
                 </div>
-              ) : transactions.length === 0 ? (
-                <p className="py-8 text-center text-sm text-muted-foreground">
-                  No transactions yet.
-                </p>
-              ) : (
-                <div className="divide-y">
-                  {transactions.map((tx) => {
-                    const isCredit = tx.type === "credit" || tx.type === "top_up";
-                    return (
-                      <div
-                        key={tx.id}
-                        className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
-                      >
+                <Wallet className="size-10 text-brand-emphasis/60" />
+              </CardContent>
+            </Card>
+
+            {/* Top Up Button */}
+            <Button className="w-full gap-2" onClick={() => setTopUpOpen(true)}>
+              <PlusCircle className="size-4" />
+              Top Up Wallet
+            </Button>
+
+            {/* Transaction History */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-lg">
+                  Transaction History
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {txLoading ? (
+                  <div className="flex justify-center py-8">
+                    <Loader2 className="size-6 animate-spin text-primary" />
+                  </div>
+                ) : transactions.length === 0 ? (
+                  <p className="py-8 text-center text-sm text-muted-foreground">
+                    No transactions yet.
+                  </p>
+                ) : (
+                  <div className="divide-y">
+                    {transactions.map((tx) => {
+                      const isCredit = tx.type === "credit" || tx.type === "top_up";
+                      return (
                         <div
-                          className={
-                            isCredit
-                              ? "flex size-9 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400"
-                              : "flex size-9 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400"
-                          }
+                          key={tx.id}
+                          className="flex items-center gap-3 py-3 first:pt-0 last:pb-0"
                         >
-                          {isCredit ? (
-                            <ArrowDownLeft className="size-4" />
-                          ) : (
-                            <ArrowUpRight className="size-4" />
-                          )}
-                        </div>
-
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-medium text-foreground">
-                            {tx.description}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            {formatDateTime(tx.createdAt, {
-                              day: "2-digit",
-                              month: "short",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
-                          </p>
-                        </div>
-
-                        <div className="flex flex-col items-end gap-0.5">
-                          <span
+                          <div
                             className={
                               isCredit
-                                ? "text-sm font-semibold text-green-700 dark:text-green-400"
-                                : "text-sm font-semibold text-red-700 dark:text-red-400"
+                                ? "flex size-9 shrink-0 items-center justify-center rounded-full bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400"
+                                : "flex size-9 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400"
                             }
                           >
-                            {isCredit ? "+" : "-"}
-                            {tx.currency ?? currency} {Math.abs(tx.amount).toLocaleString()}
-                          </span>
-                          <Badge
-                            variant={isCredit ? "default" : "outline"}
-                            className="text-[10px]"
-                          >
-                            {tx.type}
-                          </Badge>
+                            {isCredit ? (
+                              <ArrowDownLeft className="size-4" />
+                            ) : (
+                              <ArrowUpRight className="size-4" />
+                            )}
+                          </div>
+
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-medium text-foreground">{tx.description}</p>
+                            <p className="text-xs text-muted-foreground">
+                              {formatDateTime(tx.createdAt, {
+                                day: "2-digit",
+                                month: "short",
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}
+                            </p>
+                          </div>
+
+                          <div className="flex flex-col items-end gap-0.5">
+                            <span
+                              className={
+                                isCredit
+                                  ? "text-sm font-semibold text-green-700 dark:text-green-400"
+                                  : "text-sm font-semibold text-red-700 dark:text-red-400"
+                              }
+                            >
+                              {isCredit ? "+" : "-"}
+                              {tx.currency ?? currency} {Math.abs(tx.amount).toLocaleString()}
+                            </span>
+                            <Badge
+                              variant={isCredit ? "default" : "outline"}
+                              className="text-[10px]"
+                            >
+                              {tx.type}
+                            </Badge>
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                      );
+                    })}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </SubscriptionGate>
         </div>
 
-        <TopUpModal
-          open={topUpOpen}
-          onClose={() => setTopUpOpen(false)}
-          currency={currency}
-        />
+        <TopUpModal open={topUpOpen} onClose={() => setTopUpOpen(false)} currency={currency} />
       </SiteShell>
     </RequireAuth>
   );

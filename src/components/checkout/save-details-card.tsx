@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { apiErrorMessage } from "@/lib/api/error-message";
 import {
   createGuestAccount,
@@ -22,7 +23,9 @@ import {
 import { cn } from "@/lib/utils";
 
 // The account lives in Codevertex Accounts, so its terms and privacy policy are the ones that apply.
-const ACCOUNTS_URL = (process.env.NEXT_PUBLIC_AUTH_UI_URL || "https://accounts.codevertexafrica.com").replace(/\/$/, "");
+const ACCOUNTS_URL = (
+  process.env.NEXT_PUBLIC_AUTH_UI_URL || "https://accounts.codevertexafrica.com"
+).replace(/\/$/, "");
 const LEGAL_TERMS_URL = `${ACCOUNTS_URL}/terms-of-service`;
 const LEGAL_PRIVACY_URL = `${ACCOUNTS_URL}/privacy`;
 
@@ -46,7 +49,13 @@ type Phase = "form" | "code" | "done";
  * make an account; auth-api first proves the email with a code. Saying no (or saving) is
  * remembered on this device, so the card is not shown again.
  */
-export function SaveDetailsCard({ orgSlug, details, orderId, sessionId, className }: SaveDetailsCardProps) {
+export function SaveDetailsCard({
+  orgSlug,
+  details,
+  orderId,
+  sessionId,
+  className,
+}: SaveDetailsCardProps) {
   const ids = useId();
   // Hidden until the device's answer is read, so a guest who said no never sees it flash.
   const [visible, setVisible] = useState(false);
@@ -60,9 +69,13 @@ export function SaveDetailsCard({ orgSlug, details, orderId, sessionId, classNam
   const [errorField, setErrorField] = useState<string | undefined>(undefined);
   const [doneMessages, setDoneMessages] = useState<string[]>([]);
 
-  useEffect(() => {
+  // The device's answer is read once per store after hydration (client-only), during render.
+  const hydrated = useHydrated();
+  const [checkedFor, setCheckedFor] = useState<string | null>(null);
+  if (hydrated && checkedFor !== orgSlug) {
+    setCheckedFor(orgSlug);
     setVisible(!isSavePromptDone(orgSlug));
-  }, [orgSlug]);
+  }
 
   const canOfferAccount = !!details.email && !!orderId && !!sessionId;
   const wantsAccount = canOfferAccount && password.length > 0;
@@ -113,13 +126,20 @@ export function SaveDetailsCard({ orgSlug, details, orderId, sessionId, classNam
     try {
       const res = await requestGuestAccountCode(orgSlug, orderId!, sessionId!);
       if (res.status === "exists") {
-        finish([...messages, res.message ?? "You already have an account with this email. Sign in next time to check out faster."]);
+        finish([
+          ...messages,
+          res.message ??
+            "You already have an account with this email. Sign in next time to check out faster.",
+        ]);
       } else {
         setDoneMessages(messages);
         setPhase("code");
       }
     } catch (err) {
-      showError(await apiErrorMessage(err, "We could not send the code. Please try again."), guestAccountErrorField(err));
+      showError(
+        await apiErrorMessage(err, "We could not send the code. Please try again."),
+        guestAccountErrorField(err),
+      );
       // The device save, if ticked, already happened; say so while the account part waits.
       setDoneMessages(messages);
     } finally {
@@ -156,12 +176,16 @@ export function SaveDetailsCard({ orgSlug, details, orderId, sessionId, classNam
       finish([
         ...doneMessages,
         res.status === "exists"
-          ? (res.message ?? "You already have an account with this email. Sign in next time to check out faster.")
+          ? (res.message ??
+            "You already have an account with this email. Sign in next time to check out faster.")
           : `Account created. Next time, sign in with ${details.email} to check out faster.`,
       ]);
     } catch (err) {
       const field = guestAccountErrorField(err);
-      showError(await apiErrorMessage(err, "We could not create your account. Please try again."), field);
+      showError(
+        await apiErrorMessage(err, "We could not create your account. Please try again."),
+        field,
+      );
       // A weak password is fixed on the form; the email stays verified for a while.
       if (field === "password") setPhase("code");
     } finally {
@@ -197,7 +221,10 @@ export function SaveDetailsCard({ orgSlug, details, orderId, sessionId, classNam
         {phase === "form" && (
           <>
             <div>
-              <label htmlFor={`${ids}-remember`} className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+              <label
+                htmlFor={`${ids}-remember`}
+                className="flex min-h-11 cursor-pointer items-center gap-3 text-sm"
+              >
                 <input
                   id={`${ids}-remember`}
                   type="checkbox"
@@ -207,7 +234,9 @@ export function SaveDetailsCard({ orgSlug, details, orderId, sessionId, classNam
                 />
                 Save my details on this device
               </label>
-              <p className="pl-7 text-xs text-muted-foreground">Kept in this browser only. Anyone using it will see them.</p>
+              <p className="pl-7 text-xs text-muted-foreground">
+                Kept in this browser only. Anyone using it will see them.
+              </p>
             </div>
 
             {canOfferAccount && (
@@ -216,7 +245,14 @@ export function SaveDetailsCard({ orgSlug, details, orderId, sessionId, classNam
                   Add a password to check out faster next time (optional)
                 </Label>
                 {/* Lets a password manager file the password under the right email. */}
-                <input type="email" name="username" autoComplete="username" value={details.email} readOnly hidden />
+                <input
+                  type="email"
+                  name="username"
+                  autoComplete="username"
+                  value={details.email}
+                  readOnly
+                  hidden
+                />
                 <PasswordField
                   id={`${ids}-password`}
                   value={password}
@@ -226,13 +262,29 @@ export function SaveDetailsCard({ orgSlug, details, orderId, sessionId, classNam
                   invalid={errorField === "password"}
                 />
                 <p className="text-xs text-muted-foreground">
-                  At least 8 characters. We&apos;ll email a code to {details.email} to confirm it&apos;s you.
+                  At least 8 characters. We&apos;ll email a code to {details.email} to confirm
+                  it&apos;s you.
                 </p>
                 <p className="text-xs text-muted-foreground">
                   Creating an account means you accept the{" "}
-                  <a href={LEGAL_TERMS_URL} target="_blank" rel="noopener noreferrer" className="underline">terms of use</a>{" "}
+                  <a
+                    href={LEGAL_TERMS_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    terms of use
+                  </a>{" "}
                   and{" "}
-                  <a href={LEGAL_PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="underline">privacy policy</a>.
+                  <a
+                    href={LEGAL_PRIVACY_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline"
+                  >
+                    privacy policy
+                  </a>
+                  .
                 </p>
               </div>
             )}
@@ -241,7 +293,9 @@ export function SaveDetailsCard({ orgSlug, details, orderId, sessionId, classNam
 
         {phase === "code" && (
           <div className="space-y-2">
-            <Label htmlFor={`${ids}-code`}>Enter the 6-digit code we emailed to {details.email}</Label>
+            <Label htmlFor={`${ids}-code`}>
+              Enter the 6-digit code we emailed to {details.email}
+            </Label>
             <Input
               id={`${ids}-code`}
               inputMode="numeric"
@@ -278,16 +332,21 @@ export function SaveDetailsCard({ orgSlug, details, orderId, sessionId, classNam
             {error}
           </p>
         )}
-        {phase === "code" && doneMessages.map((m) => (
-          <p key={m} className="text-xs text-muted-foreground">
-            {m}
-          </p>
-        ))}
+        {phase === "code" &&
+          doneMessages.map((m) => (
+            <p key={m} className="text-xs text-muted-foreground">
+              {m}
+            </p>
+          ))}
 
         <div className="flex flex-col gap-2 sm:flex-row">
           {phase === "form" ? (
             <>
-              <Button onClick={handleSave} disabled={busy || (!remember && !wantsAccount)} className="gap-2">
+              <Button
+                onClick={handleSave}
+                disabled={busy || (!remember && !wantsAccount)}
+                className="gap-2"
+              >
                 {busy && <Loader2 className="size-4 animate-spin" />}
                 Save
               </Button>

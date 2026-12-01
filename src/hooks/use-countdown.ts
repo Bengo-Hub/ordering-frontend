@@ -1,6 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
+
+/**
+ * The wall clock in whole seconds, read as an external store that re-renders every `intervalMs`
+ * while `active`. Null on the server render and during hydration, as the effect-driven version
+ * was before its first tick.
+ */
+function useNowSeconds(intervalMs: number, active: boolean): number | null {
+  const subscribe = useCallback(
+    (onTick: () => void) => {
+      if (!active) return () => {};
+      const id = setInterval(onTick, intervalMs);
+      return () => clearInterval(id);
+    },
+    [intervalMs, active],
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => Math.floor(Date.now() / 1000),
+    () => null,
+  );
+}
+
+function endTime(endAt: string | null | undefined): number {
+  return endAt ? new Date(endAt).getTime() : NaN;
+}
 
 /**
  * Live-updating "time remaining until `endAt`" label, recomputed on an interval
@@ -8,43 +33,18 @@ import { useEffect, useState } from "react";
  * Returns null once the deadline has passed or when `endAt` is absent.
  */
 export function useCountdown(endAt: string | null | undefined, intervalMs = 30_000): string | null {
-  const [label, setLabel] = useState<string | null>(null);
+  const end = endTime(endAt);
+  const nowSeconds = useNowSeconds(intervalMs, !Number.isNaN(end));
+  if (Number.isNaN(end) || nowSeconds == null) return null;
 
-  useEffect(() => {
-    if (!endAt) {
-      setLabel(null);
-      return;
-    }
-    const end = new Date(endAt).getTime();
-    if (Number.isNaN(end)) {
-      setLabel(null);
-      return;
-    }
-
-    const tick = () => {
-      const diffMs = end - Date.now();
-      if (diffMs <= 0) {
-        setLabel(null);
-        return;
-      }
-      const totalMinutes = Math.floor(diffMs / 60_000);
-      const hours = Math.floor(totalMinutes / 60);
-      const minutes = totalMinutes % 60;
-      if (hours > 0) {
-        setLabel(`Ends in ${hours}h ${minutes}m`);
-      } else if (minutes > 0) {
-        setLabel(`Ends in ${minutes}m`);
-      } else {
-        setLabel("Ends soon");
-      }
-    };
-
-    tick();
-    const id = setInterval(tick, intervalMs);
-    return () => clearInterval(id);
-  }, [endAt, intervalMs]);
-
-  return label;
+  const diffMs = end - nowSeconds * 1000;
+  if (diffMs <= 0) return null;
+  const totalMinutes = Math.floor(diffMs / 60_000);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  if (hours > 0) return `Ends in ${hours}h ${minutes}m`;
+  if (minutes > 0) return `Ends in ${minutes}m`;
+  return "Ends soon";
 }
 
 export interface CountdownParts {
@@ -59,30 +59,15 @@ export interface CountdownParts {
  * render no timer rather than an invented one.
  */
 export function useCountdownParts(endAt: string | null | undefined): CountdownParts | null {
-  const [parts, setParts] = useState<CountdownParts | null>(null);
+  const end = endTime(endAt);
+  const nowSeconds = useNowSeconds(1000, !Number.isNaN(end));
+  if (Number.isNaN(end) || nowSeconds == null) return null;
 
-  useEffect(() => {
-    const end = endAt ? new Date(endAt).getTime() : NaN;
-    if (Number.isNaN(end)) {
-      setParts(null);
-      return;
-    }
-    const tick = () => {
-      const left = Math.max(0, Math.floor((end - Date.now()) / 1000));
-      if (left === 0) {
-        setParts(null);
-        return;
-      }
-      setParts({
-        hours: Math.floor(left / 3600),
-        minutes: Math.floor((left % 3600) / 60),
-        seconds: left % 60,
-      });
-    };
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, [endAt]);
-
-  return parts;
+  const left = Math.max(0, Math.floor((end - nowSeconds * 1000) / 1000));
+  if (left === 0) return null;
+  return {
+    hours: Math.floor(left / 3600),
+    minutes: Math.floor((left % 3600) / 60),
+    seconds: left % 60,
+  };
 }

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { mediaLoaderProps } from "@/lib/media-loader";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { UseCaseIllustration } from "@/components/ui/use-case-icon";
@@ -56,10 +56,13 @@ export function ImageWithFallback({
   // Facebook-style skeleton: the card/grid itself never waits on this — only the image slot
   // shows a shimmer until the photo actually decodes, then cross-fades in.
   const [isLoaded, setIsLoaded] = useState(false);
-  useEffect(() => {
+  // A new image starts over (during render: React's "adjust state when a prop changes").
+  const [seenResolved, setSeenResolved] = useState(resolved);
+  if (seenResolved !== resolved) {
+    setSeenResolved(resolved);
     setLoadError(false);
     setIsLoaded(false);
-  }, [resolved]);
+  }
 
   if (!resolved || loadError) {
     return (

@@ -14,7 +14,6 @@ import {
   Star,
   Store,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -27,10 +26,7 @@ import {
   calculateModifierAdjustment,
   validateModifierSelections,
 } from "@/components/catalog/modifier-selector";
-import {
-  VariantSelector,
-  initialVariantId,
-} from "@/components/catalog/variant-selector";
+import { VariantSelector, initialVariantId } from "@/components/catalog/variant-selector";
 import { variantCartFields } from "@/lib/variant-line";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Badge } from "@/components/ui/badge";
@@ -123,18 +119,24 @@ export default function CatalogItemPage() {
   }, [item, deals]);
   const dealCountdown = useCountdown(activeDeal?.isFlashSale ? activeDeal.endAt : null);
 
-  // Initialize default modifier selections when item loads
-  useEffect(() => {
-    if (!item?.modifierGroups) return;
-    const defaults: Record<string, string[]> = {};
-    for (const group of item.modifierGroups) {
-      const defaultOptions = group.options.filter((o) => o.isDefault).map((o) => o.id);
-      if (defaultOptions.length > 0) {
-        defaults[group.id] = defaultOptions;
+  // Initialize default modifier selections when item loads (during render: React's "adjust state
+  // when a prop changes").
+  const modifierGroups = item?.modifierGroups;
+  const customizations = item?.customizations;
+  const [seenModifierGroups, setSeenModifierGroups] = useState<typeof modifierGroups>(undefined);
+  if (modifierGroups !== seenModifierGroups) {
+    setSeenModifierGroups(modifierGroups);
+    if (modifierGroups) {
+      const defaults: Record<string, string[]> = {};
+      for (const group of modifierGroups) {
+        const defaultOptions = group.options.filter((o) => o.isDefault).map((o) => o.id);
+        if (defaultOptions.length > 0) {
+          defaults[group.id] = defaultOptions;
+        }
       }
+      setModifierSelections(defaults);
     }
-    setModifierSelections(defaults);
-  }, [item?.modifierGroups]);
+  }
 
   // Variants: products with selectable options (color/size/etc.). The chosen variant
   // drives the unit price, SKU, and a distinct cart line.
@@ -148,12 +150,14 @@ export default function CatalogItemPage() {
   // Auto-select only a single variant, so it behaves like a normal item. With several, the
   // customer picks the size/colour (the page shows the price range until then), as large
   // retail stores do; never add a size nobody chose.
-  useEffect(() => {
-    if (!hasVariants) return;
-    setSelectedVariantId((prev) =>
-      prev && variants.some((v) => v.id === prev) ? prev : initialVariantId(variants),
-    );
-  }, [hasVariants, variants]);
+  // Adjusted during render (React's "adjust state when a prop changes"); a still-valid pick stays.
+  if (hasVariants) {
+    const wanted =
+      selectedVariantId && variants.some((v) => v.id === selectedVariantId)
+        ? selectedVariantId
+        : initialVariantId(variants);
+    if (wanted !== selectedVariantId) setSelectedVariantId(wanted);
+  }
 
   // Remember this product for the "Recently viewed" row (device only).
   const recordRecent = useRecentlyViewedStore((s) => s.record);
@@ -168,14 +172,14 @@ export default function CatalogItemPage() {
   }, [item, orgSlug, recordRecent]);
 
   const modifierAdjustment = useMemo(() => {
-    if (!item?.modifierGroups?.length) return 0;
-    return calculateModifierAdjustment(item.modifierGroups, modifierSelections);
-  }, [item?.modifierGroups, modifierSelections]);
+    if (!modifierGroups?.length) return 0;
+    return calculateModifierAdjustment(modifierGroups, modifierSelections);
+  }, [modifierGroups, modifierSelections]);
 
   const customizationAdjustment = useMemo(() => {
-    if (!item?.customizations) return 0;
+    if (!customizations) return 0;
     let adj = 0;
-    item.customizations.forEach((customization) => {
+    customizations.forEach((customization) => {
       const optionIds = selectedOptions[customization.id] ?? [];
       optionIds.forEach((optionId) => {
         const option = customization.options.find((o) => o.id === optionId);
@@ -183,7 +187,7 @@ export default function CatalogItemPage() {
       });
     });
     return adj;
-  }, [item?.customizations, selectedOptions]);
+  }, [customizations, selectedOptions]);
 
   // When a product has variants, the variant price replaces the base price. A deal on the product
   // also covers its variants: checkout matches a deal on the parent SKU for a variant line
@@ -196,9 +200,9 @@ export default function CatalogItemPage() {
   const totalPrice = unitPrice * quantity;
 
   const modifiersValid = useMemo(() => {
-    if (!item?.modifierGroups?.length) return true;
-    return validateModifierSelections(item.modifierGroups, modifierSelections);
-  }, [item?.modifierGroups, modifierSelections]);
+    if (!modifierGroups?.length) return true;
+    return validateModifierSelections(modifierGroups, modifierSelections);
+  }, [modifierGroups, modifierSelections]);
 
   const variantValid = !hasVariants || !!selectedVariant;
 
@@ -294,7 +298,9 @@ export default function CatalogItemPage() {
       name: line.name,
       price: unitPrice,
       ...(orderOutletId ? { outletId: orderOutletId } : {}),
-      ...((item.outletName ?? itemOutlet?.name) ? { outletName: item.outletName ?? itemOutlet?.name } : {}),
+      ...((item.outletName ?? itemOutlet?.name)
+        ? { outletName: item.outletName ?? itemOutlet?.name }
+        : {}),
       quantity,
       ...(line.inventorySku ? { inventorySku: line.inventorySku } : {}),
       ...(cartModifiers.length > 0 ? { modifiers: cartModifiers } : {}),
@@ -672,7 +678,11 @@ export default function CatalogItemPage() {
               orgSlug={orgSlug}
               outlet={
                 orderOutletId
-                  ? { id: orderOutletId, name: itemOutlet?.name ?? item.outletName ?? "", address: itemOutlet?.address ?? "" }
+                  ? {
+                      id: orderOutletId,
+                      name: itemOutlet?.name ?? item.outletName ?? "",
+                      address: itemOutlet?.address ?? "",
+                    }
                   : null
               }
               showReturns={["retail", "pharmacy", "wholesale", "general"].includes(cfg.profile)}

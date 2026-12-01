@@ -11,7 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RequireAuth } from "@/components/auth/require-auth";
@@ -30,9 +29,9 @@ import { apiErrorMessage } from "@/lib/api/error-message";
 import type { ServiceConfigItem } from "@/lib/api/settings";
 import { toast } from "@/lib/toast";
 import { useAuthStore } from "@/store/auth";
-import { Check, Loader2, Lock, Pencil, Save, Settings, ShieldAlert } from "lucide-react";
+import { Check, Loader2, Lock, Pencil, Settings, ShieldAlert } from "lucide-react";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 // The online store's own settings: order acceptance, its fees and its service configuration.
 // Payment methods, customer messages, menu, delivery and the plan belong to other apps and are
@@ -151,9 +150,13 @@ export default function TenantSettingsPage() {
     <RequireAuth roles={["admin", "superuser"]} roleOperator="or">
       <div className="mx-auto w-full max-w-4xl space-y-6">
         <header>
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">Organization Settings</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-primary">
+            Organization Settings
+          </p>
           <h1 className="text-2xl font-bold">Settings</h1>
-          <p className="text-sm text-muted-foreground">How your online store takes orders, and its fees.</p>
+          <p className="text-sm text-muted-foreground">
+            How your online store takes orders, and its fees.
+          </p>
         </header>
 
         <AppBrandSummary />
@@ -190,11 +193,15 @@ function EditConfigDialog({
   const updateTenant = useUpdateServiceConfig();
   const updateAdmin = useUpdateAdminServiceConfig();
   const mutation = admin ? updateAdmin : updateTenant;
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(item?.configValue ?? "");
 
-  useEffect(() => {
+  // Reload the field when the config item changes (during render: React's "adjust state when a
+  // prop changes").
+  const [seenItem, setSeenItem] = useState(item);
+  if (seenItem !== item) {
+    setSeenItem(item);
     setValue(item?.configValue ?? "");
-  }, [item]);
+  }
 
   if (!item) return null;
 

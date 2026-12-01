@@ -1,15 +1,7 @@
 "use client";
 
 import { LOGISTICS_UI_URL } from "@/lib/app-urls";
-import {
-  ChevronDown,
-  ChevronUp,
-  Clock,
-  Loader2,
-  Map,
-  MapPin,
-  Package,
-} from "lucide-react";
+import { ChevronDown, ChevronUp, Clock, Loader2, Map, MapPin, Package } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -43,10 +35,8 @@ function etaCountdown(eta: string | null): string | null {
 export default function TrackOrderPage() {
   const params = useParams<{ orgSlug: string; orderId: string }>();
   const orderId = params.orderId;
-  const orgSlug = params.orgSlug;
 
-  const logisticsUrl =
-    LOGISTICS_UI_URL;
+  const logisticsUrl = LOGISTICS_UI_URL;
 
   // Fetch initial order data (with polling fallback when SSE is down)
   const { data: order, isLoading: orderLoading } = useOrder(orderId, {
@@ -58,7 +48,8 @@ export default function TrackOrderPage() {
   const sse = useOrderSSE(orderId);
 
   // Merge SSE status over order data
-  const currentStatus = sse.status ?? (order as { status?: string } | undefined)?.status ?? "pending";
+  const currentStatus =
+    sse.status ?? (order as { status?: string } | undefined)?.status ?? "pending";
   const riderName = (order as { riderName?: string } | undefined)?.riderName ?? null;
   const riderPhone = (order as { riderPhone?: string } | undefined)?.riderPhone ?? null;
   const rider = riderName
@@ -66,17 +57,16 @@ export default function TrackOrderPage() {
     : null;
 
   // ETA from SSE or order data
-  const etaRaw = sse.eta ?? (order as { estimatedDeliveryAt?: string } | undefined)?.estimatedDeliveryAt ?? null;
-  const [etaText, setEtaText] = useState<string | null>(null);
-
+  const etaRaw =
+    sse.eta ?? (order as { estimatedDeliveryAt?: string } | undefined)?.estimatedDeliveryAt ?? null;
+  // The countdown text is derived each render; a 15 s tick re-renders it while an ETA exists.
+  const [, setEtaTick] = useState(0);
   useEffect(() => {
-    setEtaText(etaCountdown(etaRaw));
     if (!etaRaw) return;
-    const interval = setInterval(() => {
-      setEtaText(etaCountdown(etaRaw));
-    }, 15_000);
+    const interval = setInterval(() => setEtaTick((t) => t + 1), 15_000);
     return () => clearInterval(interval);
   }, [etaRaw]);
+  const etaText = etaCountdown(etaRaw);
 
   // Events for timeline
   const sseEvents = useMemo(
@@ -90,16 +80,18 @@ export default function TrackOrderPage() {
   // Collapsible order details
   const [detailsOpen, setDetailsOpen] = useState(false);
 
-  const typedOrder = order as {
-    id?: string;
-    orderNumber?: string;
-    status?: string;
-    items?: OrderLineView[];
-    grandTotal?: number;
-    deliveryAddress?: string;
-    currency?: string;
-    createdAt?: string;
-  } | undefined;
+  const typedOrder = order as
+    | {
+        id?: string;
+        orderNumber?: string;
+        status?: string;
+        items?: OrderLineView[];
+        grandTotal?: number;
+        deliveryAddress?: string;
+        currency?: string;
+        createdAt?: string;
+      }
+    | undefined;
 
   // ─── Render ──────────────────────────────────────────────────────
 
@@ -141,15 +133,8 @@ export default function TrackOrderPage() {
                 Order #{typedOrder?.orderNumber ?? orderId}
               </h1>
             </div>
-            <Badge
-              variant={isTerminal ? "default" : "soft"}
-              className="gap-1 capitalize"
-            >
-              {isTerminal ? (
-                <Package className="size-3.5" />
-              ) : (
-                <Clock className="size-3.5" />
-              )}
+            <Badge variant={isTerminal ? "default" : "soft"} className="gap-1 capitalize">
+              {isTerminal ? <Package className="size-3.5" /> : <Clock className="size-3.5" />}
               {currentStatus.replace(/_/g, " ")}
             </Badge>
           </div>
@@ -228,8 +213,7 @@ export default function TrackOrderPage() {
                   <div className="flex items-center justify-between border-t pt-2 font-semibold">
                     <span>Total</span>
                     <span>
-                      {typedOrder.currency ?? "KES"}{" "}
-                      {typedOrder.grandTotal?.toLocaleString()}
+                      {typedOrder.currency ?? "KES"} {typedOrder.grandTotal?.toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -260,11 +244,7 @@ export default function TrackOrderPage() {
         </Card>
 
         {/* Track on map */}
-        <Button
-          variant="outline"
-          className="w-full gap-2"
-          onClick={() => setTrackingOpen(true)}
-        >
+        <Button variant="outline" className="w-full gap-2" onClick={() => setTrackingOpen(true)}>
           <Map className="size-4" />
           Track on map
         </Button>

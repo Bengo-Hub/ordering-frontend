@@ -61,9 +61,17 @@ export default function PublicEventPage() {
   const [qty, setQty] = useState<Record<string, number>>({});
   const addItem = useCartStore((s) => s.addItem);
 
+  // A different event shows the loader again (during render: React's "adjust state when a prop
+  // changes"); the effect below only fetches.
+  const eventKey = `${orgSlug}/${eventId}`;
+  const [seenEventKey, setSeenEventKey] = useState(eventKey);
+  if (seenEventKey !== eventKey) {
+    setSeenEventKey(eventKey);
+    setLoading(true);
+  }
+
   useEffect(() => {
     let active = true;
-    setLoading(true);
     fetchPublicEvent(orgSlug, eventId)
       .then((e) => {
         if (active) {

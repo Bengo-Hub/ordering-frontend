@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { TreasuryPaymentModal } from "@/components/checkout/treasury-payment-modal";
 import { Button } from "@/components/ui/button";
@@ -39,7 +39,8 @@ export function PaymentRetryPanel({
   const info = order.paymentRetry;
   const [now, setNow] = useState(() => Date.now());
   const [intent, setIntent] = useState<PaymentRetryResult | null>(null);
-  const [autoStarted, setAutoStarted] = useState(false);
+  // One-shot guard for the auto start; a ref, because nothing renders from it.
+  const autoStarted = useRef(false);
   const retry = useRetryOrderPayment({ guest, sessionId });
 
   const open = canRetryPayment(info, now);
@@ -52,18 +53,19 @@ export function PaymentRetryPanel({
   const start = () => {
     retry.mutate(order.id, {
       onSuccess: (result) => setIntent(result),
-      onError: async (err) => toast.error(await apiErrorMessage(err, "Could not start the payment")),
+      onError: async (err) =>
+        toast.error(await apiErrorMessage(err, "Could not start the payment")),
     });
   };
 
   useEffect(() => {
-    if (autoOpen && open && !autoStarted) {
-      setAutoStarted(true);
+    if (autoOpen && open && !autoStarted.current) {
+      autoStarted.current = true;
       start();
     }
     // start is stable enough for a one-shot auto start
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoOpen, open, autoStarted]);
+  }, [autoOpen, open]);
 
   if (!info) return null;
 
@@ -98,8 +100,13 @@ export function PaymentRetryPanel({
       </div>
       {open && (
         <Button type="button" className="w-full gap-2" onClick={start} disabled={retry.isPending}>
-          {retry.isPending ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
-          Retry payment ({order.currency ?? "KES"} {(intent?.amount ?? order.grandTotal).toLocaleString()})
+          {retry.isPending ? (
+            <Loader2 className="size-4 animate-spin" />
+          ) : (
+            <RefreshCw className="size-4" />
+          )}
+          Retry payment ({order.currency ?? "KES"}{" "}
+          {(intent?.amount ?? order.grandTotal).toLocaleString()})
         </Button>
       )}
 

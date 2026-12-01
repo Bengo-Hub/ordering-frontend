@@ -86,7 +86,9 @@ function DiscoveryMenuItem({
   index?: number;
 }) {
   const opensModal = needsAddToCartModal(item);
-  const itemUrl = item.id ? `/${orgSlug}/catalog/${item.id}${item.outletId ? `?outlet=${item.outletId}` : ""}` : "#";
+  const itemUrl = item.id
+    ? `/${orgSlug}/catalog/${item.id}${item.outletId ? `?outlet=${item.outletId}` : ""}`
+    : "#";
   const { mutate: toggleFavorite } = useToggleFavorite(orgSlug);
   const [isWhitelisted, setIsWhitelisted] = useState(item.isFavorite ?? false);
 
@@ -270,7 +272,9 @@ function MenuRow({
   cfg: OrderingConfig;
 }) {
   const opensModal = needsAddToCartModal(item);
-  const itemUrl = item.id ? `/${orgSlug}/catalog/${item.id}${item.outletId ? `?outlet=${item.outletId}` : ""}` : "#";
+  const itemUrl = item.id
+    ? `/${orgSlug}/catalog/${item.id}${item.outletId ? `?outlet=${item.outletId}` : ""}`
+    : "#";
   return (
     <Link
       href={itemUrl}
@@ -416,8 +420,12 @@ export function MenuDiscovery({
     onTermChange: () => setPage(1),
   });
   const { setValue: setSearchValue, term: searchTerm } = search;
+  // Latest searched term for the URL-search effect below, kept current after each commit (refs
+  // are not written during render).
   const searchTermRef = useRef(searchTerm);
-  searchTermRef.current = searchTerm;
+  useEffect(() => {
+    searchTermRef.current = searchTerm;
+  }, [searchTerm]);
   const [modalItem, setModalItem] = useState<AddToCartModalItem | null>(null);
   const addItem = useCartStore((state) => state.addItem);
 
@@ -447,13 +455,18 @@ export function MenuDiscovery({
   // Food menus open on their first section (like a delivery app's menu screen), not an
   // alphabetical "All" list. Only on first load with no category/search in the URL; once the
   // customer picks a chip (including "All") their choice stands.
+  // Adjusted during render (React's "adjust state when a prop changes"), once.
   const [openedOnFirstSection, setOpenedOnFirstSection] = useState(false);
-  useEffect(() => {
-    if (openedOnFirstSection || cfg.productLayout === "compact") return;
-    if (initialCategory || initialSearch || sectionTree.length === 0) return;
+  if (
+    !openedOnFirstSection &&
+    cfg.productLayout !== "compact" &&
+    !initialCategory &&
+    !initialSearch &&
+    sectionTree.length > 0
+  ) {
     setOpenedOnFirstSection(true);
     setActiveCategoryId(sectionTree[0].id);
-  }, [openedOnFirstSection, cfg.productLayout, initialCategory, initialSearch, sectionTree]);
+  }
 
   // A sort/filter that needs the whole matching set before ranking (best-sellers, flash-sale
   // discount matching, or a simple price sort applied across more than one server page) switches
@@ -606,15 +619,10 @@ export function MenuDiscovery({
     [router, searchParams],
   );
 
-  useEffect(() => {
-    if (initialCategory != null) setActiveCategoryId(initialCategory || "all");
-    if (initialOutlet != null) setActiveOutletId(initialOutlet);
-    if (initialDietary != null) setActiveDietary(initialDietary as DietaryTag[]);
-    if (initialFavoriteOnly != null) setFavoriteOnly(initialFavoriteOnly);
-    if (initialSort != null) setSort((initialSort as CatalogSort) || "default");
-    if (initialFilter != null) setSpecialFilter(initialFilter);
-    if (initialBrand != null) setBrandId(initialBrand);
-  }, [
+  // Filters arriving from the URL (a shared link, back/forward) replace the current ones. Applied
+  // during render when the URL values change, and once on mount as before (React's "adjust state
+  // when a prop changes"); compared by value, so a re-parsed dietary list is not a change.
+  const urlFiltersKey = JSON.stringify([
     initialCategory,
     initialOutlet,
     initialDietary,
@@ -623,6 +631,17 @@ export function MenuDiscovery({
     initialFilter,
     initialBrand,
   ]);
+  const [seenUrlFiltersKey, setSeenUrlFiltersKey] = useState<string | null>(null);
+  if (seenUrlFiltersKey !== urlFiltersKey) {
+    setSeenUrlFiltersKey(urlFiltersKey);
+    if (initialCategory != null) setActiveCategoryId(initialCategory || "all");
+    if (initialOutlet != null) setActiveOutletId(initialOutlet);
+    if (initialDietary != null) setActiveDietary(initialDietary as DietaryTag[]);
+    if (initialFavoriteOnly != null) setFavoriteOnly(initialFavoriteOnly);
+    if (initialSort != null) setSort((initialSort as CatalogSort) || "default");
+    if (initialFilter != null) setSpecialFilter(initialFilter);
+    if (initialBrand != null) setBrandId(initialBrand);
+  }
 
   // A search arriving from the URL (a shared link, back/forward) is searched at once. When the
   // URL only echoes the term already searched here, the box is left alone so text typed since
@@ -633,24 +652,20 @@ export function MenuDiscovery({
     setSearchValue(initialSearch, { immediate: true });
   }, [initialSearch, setSearchValue]);
 
-  const handleAddToCart = (item: MenuItem) => {
-    // Variant/modifier products open the quick add-to-cart modal so the customer can
-    // configure their selection without leaving the grid (mirrors Uber Eats).
-    if (needsAddToCartModal(item)) {
-      setModalItem({
-        id: item.id,
-        name: item.name,
-        description: item.description,
-        price: item.priceValue,
-        image: item.image,
-        outletId: item.outletId,
-        outletName: item.outletName,
-        hasVariants: item.hasVariants,
-        variants: item.variants,
-        modifierGroups: item.modifierGroups,
-      });
-      return;
-    }
+  const toModalItem = (item: MenuItem): AddToCartModalItem => ({
+    id: item.id,
+    name: item.name,
+    description: item.description,
+    price: item.priceValue,
+    image: item.image,
+    outletId: item.outletId,
+    outletName: item.outletName,
+    hasVariants: item.hasVariants,
+    variants: item.variants,
+    modifierGroups: item.modifierGroups,
+  });
+
+  const addToCartNow = (item: MenuItem) => {
     addItem({
       id: item.id,
       name: item.name,
@@ -661,15 +676,39 @@ export function MenuDiscovery({
     toast.success(`Added ${item.name} to cart`);
   };
 
-  // Handle deep-linked item actions from /menu?item_id=&action=
+  const handleAddToCart = (item: MenuItem) => {
+    // Variant/modifier products open the quick add-to-cart modal so the customer can
+    // configure their selection without leaving the grid (mirrors Uber Eats).
+    if (needsAddToCartModal(item)) {
+      setModalItem(toModalItem(item));
+      return;
+    }
+    addToCartNow(item);
+  };
+
+  // Deep-linked item actions from /menu?item_id=&action=, handled once per link as soon as the
+  // item is on the page. Opening the add-to-cart modal is state, so it happens during render
+  // (React's "adjust state when a prop changes"); adding to the cart, the toast and scrolling
+  // are side effects and run in the effect below.
+  const deepLinkKey = initialItemId && initialAction ? `${initialItemId}|${initialAction}` : null;
+  const deepLinkTarget = deepLinkKey ? menuItems.find((m) => m.id === initialItemId) : undefined;
+  const [handledDeepLink, setHandledDeepLink] = useState<string | null>(null);
+  if (deepLinkKey && deepLinkTarget && handledDeepLink !== deepLinkKey) {
+    setHandledDeepLink(deepLinkKey);
+    if (initialAction === "add-to-cart" && needsAddToCartModal(deepLinkTarget)) {
+      setModalItem(toModalItem(deepLinkTarget));
+    }
+  }
+  const actedDeepLink = useRef<string | null>(null);
   useEffect(() => {
-    if (!initialItemId || !initialAction) return;
-    const action = initialAction as "add-to-cart" | "view" | "whitelist";
+    if (!handledDeepLink || actedDeepLink.current === handledDeepLink) return;
+    actedDeepLink.current = handledDeepLink;
     const target = menuItems.find((m) => m.id === initialItemId);
     if (!target) return;
+    const action = initialAction as "add-to-cart" | "view" | "whitelist";
 
     if (action === "add-to-cart") {
-      handleAddToCart(target);
+      if (!needsAddToCartModal(target)) addToCartNow(target);
       toast.success(`Added ${target.name} to cart`);
     } else if (action === "view") {
       // Scroll to the item card and highlight; for now just scroll into view.
@@ -677,7 +716,7 @@ export function MenuDiscovery({
       el?.scrollIntoView({ behavior: "smooth", block: "center" });
     }
     // Whitelist action intentionally no-op here; reserved for future feature flags.
-  }, [initialItemId, initialAction, menuItems]);
+  }, [handledDeepLink, menuItems, initialItemId, initialAction, addToCartNow]);
 
   const isSubscriptionError =
     (itemsError as any)?.response?.status === 402 ||
@@ -872,7 +911,9 @@ export function MenuDiscovery({
                 aria-label={`Filter by ${axis}`}
                 className="-mx-4 flex flex-nowrap items-center gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
-                <span className="shrink-0 text-xs font-medium capitalize text-muted-foreground">{axis}</span>
+                <span className="shrink-0 text-xs font-medium capitalize text-muted-foreground">
+                  {axis}
+                </span>
                 {values.map((v) => (
                   <SectionChip
                     small

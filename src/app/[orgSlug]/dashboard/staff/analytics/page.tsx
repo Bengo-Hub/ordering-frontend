@@ -1,7 +1,7 @@
 "use client";
 
 import { SUBSCRIPTIONS_UI_URL } from "@/lib/app-urls";
-import { useEffect, useMemo, useState } from "react";
+import { createElement, useMemo, useState } from "react";
 
 import {
   AlertTriangle,
@@ -38,10 +38,7 @@ const SUBSCRIBE_URL = SUBSCRIPTIONS_UI_URL;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-const MODULE_ICONS: Record<
-  string,
-  React.ComponentType<{ className?: string }>
-> = {
+const MODULE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   orders: ShoppingBag,
   revenue: DollarSign,
   customers: Users,
@@ -49,8 +46,9 @@ const MODULE_ICONS: Record<
   subscription: BarChart3,
 };
 
-function moduleIcon(module: string) {
-  return MODULE_ICONS[module] ?? BarChart3;
+/** The module's icon, picked from the static map (no component is created during render). */
+function ModuleIcon({ module, className }: { module: string; className?: string }) {
+  return createElement(MODULE_ICONS[module] ?? BarChart3, { className });
 }
 
 function humanModule(module: string): string {
@@ -74,8 +72,8 @@ function FeatureDisabledState() {
           Advanced analytics not enabled on your plan
         </p>
         <p className="max-w-sm text-sm text-muted-foreground">
-          Upgrade to the Professional plan (or higher) to unlock dashboards for
-          orders, revenue, customers and operations.
+          Upgrade to the Professional plan (or higher) to unlock dashboards for orders, revenue,
+          customers and operations.
         </p>
       </div>
       <Button size="sm" className="gap-1.5" asChild>
@@ -117,16 +115,10 @@ function DashboardEmbed({ module }: { module: string }) {
             This dashboard isn&apos;t available right now
           </p>
           <p className="max-w-sm text-xs text-muted-foreground">
-            The analytics service may still be configuring this dashboard. Try
-            again in a moment.
+            The analytics service may still be configuring this dashboard. Try again in a moment.
           </p>
         </div>
-        <Button
-          size="sm"
-          variant="outline"
-          className="gap-1.5"
-          onClick={() => void refetch()}
-        >
+        <Button size="sm" variant="outline" className="gap-1.5" onClick={() => void refetch()}>
           <RefreshCcw className="size-3.5" />
           Retry
         </Button>
@@ -182,29 +174,24 @@ function DashboardCard({
   active: boolean;
   onSelect: () => void;
 }) {
-  const Icon = moduleIcon(String(dashboard.module));
   return (
     <button
       type="button"
       onClick={onSelect}
       className={[
         "flex w-full items-start gap-3 rounded-lg border p-4 text-left transition-colors",
-        active
-          ? "border-primary bg-primary/5"
-          : "border-border hover:bg-muted/50",
+        active ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50",
       ].join(" ")}
     >
       <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-        <Icon className="size-5" />
+        <ModuleIcon module={String(dashboard.module)} className="size-5" />
       </div>
       <div className="min-w-0">
         <p className="font-semibold capitalize">
           {dashboard.title || humanModule(String(dashboard.module))}
         </p>
         {dashboard.description ? (
-          <p className="line-clamp-2 text-xs text-muted-foreground">
-            {dashboard.description}
-          </p>
+          <p className="line-clamp-2 text-xs text-muted-foreground">{dashboard.description}</p>
         ) : null}
       </div>
     </button>
@@ -213,12 +200,7 @@ function DashboardCard({
 
 function AnalyticsContent() {
   const { hasFeature, isLoading: subLoading } = useSubscription();
-  const {
-    data: dashboards,
-    isLoading,
-    isError,
-    error,
-  } = useAnalyticsDashboards();
+  const { data: dashboards, isLoading, isError, error } = useAnalyticsDashboards();
   const { data: status } = useAnalyticsStatus();
 
   const [activeModule, setActiveModule] = useState<string | null>(null);
@@ -226,16 +208,14 @@ function AnalyticsContent() {
   const sorted = useMemo(() => {
     const order = ["orders", "revenue", "customers", "operations", "subscription"];
     return [...(dashboards ?? [])].sort(
-      (a, b) =>
-        order.indexOf(String(a.module)) - order.indexOf(String(b.module)),
+      (a, b) => order.indexOf(String(a.module)) - order.indexOf(String(b.module)),
     );
   }, [dashboards]);
 
-  useEffect(() => {
-    if (!activeModule && sorted.length > 0) {
-      setActiveModule(String(sorted[0]!.module));
-    }
-  }, [sorted, activeModule]);
+  // Default to the first dashboard, during render (React's "adjust state when a prop changes").
+  if (!activeModule && sorted.length > 0) {
+    setActiveModule(String(sorted[0]!.module));
+  }
 
   // Plan-level gate: hide dashboards when the tenant's plan lacks advanced analytics.
   // Exempt tenants (platform owner / demo / service_charge) pass via hasFeature.
@@ -299,21 +279,16 @@ function AnalyticsContent() {
 
       {/* Tabs mirror the cards for quick switching on smaller screens */}
       {activeModule ? (
-        <Tabs
-          value={activeModule}
-          onValueChange={setActiveModule}
-          className="w-full"
-        >
+        <Tabs value={activeModule} onValueChange={setActiveModule} className="w-full">
           <TabsList className="flex h-auto flex-wrap justify-start gap-1">
             {sorted.map((d) => {
-              const Icon = moduleIcon(String(d.module));
               return (
                 <TabsTrigger
                   key={String(d.module)}
                   value={String(d.module)}
                   className="gap-1.5 capitalize"
                 >
-                  <Icon className="size-3.5" />
+                  <ModuleIcon module={String(d.module)} className="size-3.5" />
                   {d.title || humanModule(String(d.module))}
                 </TabsTrigger>
               );
@@ -342,9 +317,7 @@ export default function AnalyticsDashboardPage() {
       <>
         <div className="mx-auto w-full max-w-5xl">
           <header className="mb-6">
-            <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-              Insights
-            </p>
+            <p className="text-sm font-semibold uppercase tracking-wide text-primary">Insights</p>
             <div className="flex items-center gap-3">
               <h1 className="text-2xl font-bold">Analytics</h1>
               {status?.enabled ? (
@@ -355,8 +328,8 @@ export default function AnalyticsDashboardPage() {
               ) : null}
             </div>
             <p className="text-sm text-muted-foreground">
-              Interactive dashboards for orders, revenue, customers and
-              operations. Available on the Professional plan and above.
+              Interactive dashboards for orders, revenue, customers and operations. Available on the
+              Professional plan and above.
             </p>
           </header>
 

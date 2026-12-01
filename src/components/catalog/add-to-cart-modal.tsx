@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 
@@ -18,10 +18,7 @@ import {
   calculateModifierAdjustment,
   validateModifierSelections,
 } from "@/components/catalog/modifier-selector";
-import {
-  VariantSelector,
-  initialVariantId,
-} from "@/components/catalog/variant-selector";
+import { VariantSelector, initialVariantId } from "@/components/catalog/variant-selector";
 import { variantCartFields } from "@/lib/variant-line";
 import { useCartStore } from "@/store/cart";
 import type { CatalogVariant, ModifierGroup } from "@/types/catalog";
@@ -72,28 +69,33 @@ export function AddToCartModal({ item, onClose, onAdded }: AddToCartModalProps) 
     [variants, selectedVariantId],
   );
 
-  // Reset transient state and seed defaults whenever a new item opens.
-  useEffect(() => {
-    if (!item) return;
-    setQuantity(1);
-    const defaults: Record<string, string[]> = {};
-    for (const group of item.modifierGroups ?? []) {
-      const defaultOptions = group.options.filter((o) => o.isDefault).map((o) => o.id);
-      if (defaultOptions.length > 0) defaults[group.id] = defaultOptions;
+  // Reset transient state and seed defaults whenever a new item opens (during render: React's
+  // "adjust state when a prop changes").
+  const [seenItem, setSeenItem] = useState<AddToCartModalItem | null>(null);
+  if (item !== seenItem) {
+    setSeenItem(item);
+    if (item) {
+      setQuantity(1);
+      const defaults: Record<string, string[]> = {};
+      for (const group of item.modifierGroups ?? []) {
+        const defaultOptions = group.options.filter((o) => o.isDefault).map((o) => o.id);
+        if (defaultOptions.length > 0) defaults[group.id] = defaultOptions;
+      }
+      setModifierSelections(defaults);
+      setSelectedVariantId(item.hasVariants ? initialVariantId(item.variants) : null);
     }
-    setModifierSelections(defaults);
-    setSelectedVariantId(item.hasVariants ? initialVariantId(item.variants) : null);
-  }, [item]);
+  }
 
+  const modifierGroups = item?.modifierGroups;
   const modifierAdjustment = useMemo(() => {
-    if (!item?.modifierGroups?.length) return 0;
-    return calculateModifierAdjustment(item.modifierGroups, modifierSelections);
-  }, [item?.modifierGroups, modifierSelections]);
+    if (!modifierGroups?.length) return 0;
+    return calculateModifierAdjustment(modifierGroups, modifierSelections);
+  }, [modifierGroups, modifierSelections]);
 
   const modifiersValid = useMemo(() => {
-    if (!item?.modifierGroups?.length) return true;
-    return validateModifierSelections(item.modifierGroups, modifierSelections);
-  }, [item?.modifierGroups, modifierSelections]);
+    if (!modifierGroups?.length) return true;
+    return validateModifierSelections(modifierGroups, modifierSelections);
+  }, [modifierGroups, modifierSelections]);
 
   const variantValid = !hasVariants || !!selectedVariant;
 

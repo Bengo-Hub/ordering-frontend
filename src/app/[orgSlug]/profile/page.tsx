@@ -140,10 +140,15 @@ function ProfileCard() {
   const [fullName, setFullName] = useState(user?.fullName ?? "");
   const [phone, setPhone] = useState(user?.phone ?? "");
 
-  useEffect(() => {
+  // Follow the signed-in profile when it changes (during render: React's "adjust state when a
+  // prop changes").
+  const profileKey = `${user?.fullName ?? ""}\n${user?.phone ?? ""}`;
+  const [seenProfileKey, setSeenProfileKey] = useState(profileKey);
+  if (seenProfileKey !== profileKey) {
+    setSeenProfileKey(profileKey);
     setFullName(user?.fullName ?? "");
     setPhone(user?.phone ?? "");
-  }, [user?.fullName, user?.phone]);
+  }
 
   const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -205,10 +210,10 @@ function SSOSecurityCard() {
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="rounded-xl border border-border bg-muted/30 p-4 flex items-start justify-between gap-4">
+        <div className="flex items-start justify-between gap-4 rounded-xl border border-border bg-muted/30 p-4">
           <div>
             <p className="font-medium text-foreground">Password, 2FA & recovery codes</p>
-            <p className="text-sm text-muted-foreground mt-1">
+            <p className="mt-1 text-sm text-muted-foreground">
               Security settings including two-factor authentication and backup codes are managed
               through your central identity account.
             </p>
@@ -243,11 +248,15 @@ function PreferencesCard() {
     },
   );
 
-  useEffect(() => {
-    if (!user) return;
-    setTheme(user.preferences.theme);
-    setNotificationPrefs(user.preferences.notifications);
-  }, [user]);
+  // Reload the saved preferences whenever the user record changes (during render).
+  const [seenUser, setSeenUser] = useState(user);
+  if (seenUser !== user) {
+    setSeenUser(user);
+    if (user) {
+      setTheme(user.preferences.theme);
+      setNotificationPrefs(user.preferences.notifications);
+    }
+  }
 
   const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();

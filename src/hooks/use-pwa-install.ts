@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { useHydrated } from "@/hooks/use-hydrated";
+
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
@@ -17,7 +19,10 @@ function isStandalone(): boolean {
 
 function isIOS(): boolean {
   if (typeof navigator === "undefined") return false;
-  return /iphone|ipad|ipod/i.test(navigator.userAgent) && !(window as unknown as { MSStream?: unknown }).MSStream;
+  return (
+    /iphone|ipad|ipod/i.test(navigator.userAgent) &&
+    !(window as unknown as { MSStream?: unknown }).MSStream
+  );
 }
 
 /**
@@ -32,9 +37,15 @@ export function usePwaInstall() {
   const deferredPrompt = useRef<BeforeInstallPromptEvent | null>(null);
   const ios = isIOS();
 
-  useEffect(() => {
+  // Read the display mode once after hydration (client-only), during render.
+  const hydrated = useHydrated();
+  const [standaloneChecked, setStandaloneChecked] = useState(false);
+  if (hydrated && !standaloneChecked) {
+    setStandaloneChecked(true);
     setIsInstalled(isStandalone());
+  }
 
+  useEffect(() => {
     const onPrompt = (e: Event) => {
       e.preventDefault();
       deferredPrompt.current = e as BeforeInstallPromptEvent;

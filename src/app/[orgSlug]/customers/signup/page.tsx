@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import Link from "next/link";
 
@@ -9,7 +9,10 @@ import { PhoneInputField } from "@bengo-hub/shared-ui-lib/contact";
 
 import { RequireAuth } from "@/components/auth/require-auth";
 import { SiteShell } from "@/components/layout/site-shell";
-import { DeliveryLocationPicker, type DeliveryPoint } from "@/components/location/delivery-location-picker";
+import {
+  DeliveryLocationPicker,
+  type DeliveryPoint,
+} from "@/components/location/delivery-location-picker";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -42,16 +45,26 @@ function SaveDeliveryAddressPage() {
   const [submitted, setSubmitted] = useState(false);
   const [locationFeedback, setLocationFeedback] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Follow the signed-in profile when it changes (during render: React's "adjust state when a
+  // prop changes").
+  const profileKey = `${user?.fullName ?? ""}\n${user?.phone ?? ""}`;
+  const [seenProfileKey, setSeenProfileKey] = useState(profileKey);
+  if (seenProfileKey !== profileKey) {
+    setSeenProfileKey(profileKey);
     setContactName(user?.fullName ?? "");
     setContactPhone(user?.phone ?? "");
-  }, [user?.fullName, user?.phone]);
+  }
 
   // Start from the location the customer already browses with (header), if any.
   const browsing = useDiningModeStore((state) => state.deliveryLocation);
   const [point, setPoint] = useState<DeliveryPoint | null>(
     browsing && (browsing.latitude !== 0 || browsing.longitude !== 0)
-      ? { lat: browsing.latitude, lng: browsing.longitude, address: browsing.address, placeName: browsing.placeName }
+      ? {
+          lat: browsing.latitude,
+          lng: browsing.longitude,
+          address: browsing.address,
+          placeName: browsing.placeName,
+        }
       : null,
   );
 
@@ -87,8 +100,7 @@ function SaveDeliveryAddressPage() {
             Save your delivery address
           </h1>
           <p className="text-base text-muted-foreground">
-            Add your delivery point so checkout is one tap next time you order from{" "}
-            {storeName}.
+            Add your delivery point so checkout is one tap next time you order from {storeName}.
           </p>
         </div>
       </section>
@@ -148,7 +160,9 @@ function SaveDeliveryAddressPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <p className="text-xs font-semibold uppercase text-muted-foreground">Delivery point</p>
+                  <p className="text-xs font-semibold uppercase text-muted-foreground">
+                    Delivery point
+                  </p>
                   {point && (
                     <p className="text-sm">
                       Saved point: <span className="font-medium">{point.address}</span>
@@ -162,7 +176,9 @@ function SaveDeliveryAddressPage() {
                       setLocationFeedback(null);
                     }}
                   />
-                  {locationFeedback && <p className="text-sm text-destructive">{locationFeedback}</p>}
+                  {locationFeedback && (
+                    <p className="text-sm text-destructive">{locationFeedback}</p>
+                  )}
                 </div>
                 {createAddress.isError ? (
                   <p className="text-sm text-destructive">
@@ -170,7 +186,11 @@ function SaveDeliveryAddressPage() {
                   </p>
                 ) : null}
                 <div className="space-y-3">
-                  <Button type="submit" className="w-full" disabled={createAddress.isPending || submitted}>
+                  <Button
+                    type="submit"
+                    className="w-full"
+                    disabled={createAddress.isPending || submitted}
+                  >
                     {submitted
                       ? "Address saved"
                       : createAddress.isPending
@@ -186,7 +206,10 @@ function SaveDeliveryAddressPage() {
                     <CheckCircle2Icon className="mt-1 size-4 text-primary" aria-hidden />
                     <p>
                       Saved as your default delivery address.{" "}
-                      <Link href={orgRoute(orgSlug, "/profile")} className="font-semibold text-primary">
+                      <Link
+                        href={orgRoute(orgSlug, "/profile")}
+                        className="font-semibold text-primary"
+                      >
                         Go to your profile
                       </Link>{" "}
                       or{" "}
@@ -229,8 +252,8 @@ function SaveDeliveryAddressPage() {
                 <ShieldCheckIcon className="size-6 text-primary" aria-hidden />
                 <h3 className="text-xl font-semibold text-foreground">Your data stays protected</h3>
                 <p className="text-sm text-muted-foreground">
-                  {storeName} uses secure authentication, encryption at rest, and
-                  privacy-first defaults. Only you and authorised staff can access your profile.
+                  {storeName} uses secure authentication, encryption at rest, and privacy-first
+                  defaults. Only you and authorised staff can access your profile.
                 </p>
               </CardHeader>
             </Card>
@@ -240,4 +263,3 @@ function SaveDeliveryAddressPage() {
     </SiteShell>
   );
 }
-
