@@ -1,34 +1,20 @@
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
+import nextTypescript from "eslint-config-next/typescript";
+import prettierRecommended from "eslint-plugin-prettier/recommended";
 
-import { FlatCompat } from "@eslint/eslintrc";
-import tseslint from "@typescript-eslint/eslint-plugin";
-import tsParser from "@typescript-eslint/parser";
-
-const baseDirectory = path.dirname(fileURLToPath(import.meta.url));
-const compat = new FlatCompat({ baseDirectory });
-
+// Next 16 removed `next lint`, so lint runs on the eslint CLI with a native flat config like
+// pos-ui. eslint-config-next 16.x ships flat-config arrays at these subpaths; the old
+// FlatCompat route crashed with "Converting circular structure to JSON".
 export default [
   {
-    ignores: ["**/node_modules/**", ".next", "out", "storybook-static", "coverage"],
+    ignores: ["**/node_modules/**", ".next/**", "out/**", "storybook-static/**", "coverage/**"],
   },
-  ...compat.config({
-    extends: ["next/core-web-vitals", "plugin:prettier/recommended"],
-  }),
+  ...nextCoreWebVitals,
+  ...nextTypescript,
+  prettierRecommended,
   {
     files: ["**/*.{ts,tsx}"],
-    languageOptions: {
-      parser: tsParser,
-      parserOptions: {
-        projectService: true,
-        tsconfigRootDir: baseDirectory,
-      },
-    },
-    plugins: {
-      "@typescript-eslint": tseslint,
-    },
     rules: {
-      ...tseslint.configs.recommended.rules,
       "@typescript-eslint/consistent-type-imports": "error",
       "@typescript-eslint/no-explicit-any": "warn",
       "@typescript-eslint/no-unused-vars": [
