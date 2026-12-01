@@ -10,7 +10,6 @@ import {
   buildLogoutUrl,
   exchangeCodeForTokens,
   fetchOrderSummary,
-  fetchProfile,
   fetchProfileFromSSO,
   revokeServerSession,
   updatePreferences,
@@ -79,17 +78,6 @@ function applyAuthResponse(set: (value: Partial<AuthState>) => void, response: A
   };
   persistAuthState(newState);
   set(newState);
-}
-
-async function hydrateOrders(set: (value: Partial<AuthState>) => void) {
-  try {
-    const orders = await fetchOrderSummary();
-    set({ orders });
-    return orders;
-  } catch {
-    set({ orders: [] });
-    return [];
-  }
 }
 
 function isAxiosAuthError(error: unknown): error is AxiosError {

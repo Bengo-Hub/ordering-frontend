@@ -11,7 +11,6 @@ import {
   outletKeys,
 } from "@/hooks/use-catalog";
 import { TestWrapper } from "../utils/test-wrapper";
-import { mockData } from "../mocks/handlers";
 
 const tenantSlug = "urban-loft";
 

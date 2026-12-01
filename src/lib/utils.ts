@@ -29,7 +29,7 @@ export function getMediaUrl(url: string | undefined | null): string | undefined 
       try {
         const urlObj = new URL(baseUrl);
         return `${urlObj.origin}${url}`;
-      } catch (e) {
+      } catch {
         return url;
       }
     }
@@ -43,7 +43,7 @@ export function getMediaUrl(url: string | undefined | null): string | undefined 
     const urlObj = new URL(baseUrl);
     const path = url.startsWith("media/") ? `/${url}` : `/media/${url}`;
     return `${urlObj.origin}${path}`;
-  } catch (e) {
+  } catch {
     return url;
   }
 }

@@ -11,10 +11,7 @@ import {
   useApplyPromoCode,
   orderKeys,
 } from "@/hooks/use-orders";
-import { TestWrapper, createTestQueryClient } from "../utils/test-wrapper";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { OrgSlugProvider } from "@/providers/org-slug-provider";
-import type { ReactNode } from "react";
+import { TestWrapper } from "../utils/test-wrapper";
 
 describe("useOrders", () => {
   it("fetches order list", async () => {
