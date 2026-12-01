@@ -48,7 +48,10 @@ const MODULE_ICONS: Record<string, React.ComponentType<{ className?: string }>> 
 
 /** The module's icon, picked from the static map (no component is created during render). */
 function ModuleIcon({ module, className }: { module: string; className?: string }) {
-  return createElement(MODULE_ICONS[module] ?? BarChart3, { className });
+  return createElement(
+    MODULE_ICONS[module] ?? BarChart3,
+    className === undefined ? {} : { className },
+  );
 }
 
 function humanModule(module: string): string {

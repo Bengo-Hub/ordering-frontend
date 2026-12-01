@@ -7,7 +7,7 @@ import { useCallback, useSyncExternalStore } from "react";
  * while `active`. Null on the server render and during hydration, as the effect-driven version
  * was before its first tick.
  */
-function useNowSeconds(intervalMs: number, active: boolean): number | null {
+export function useNowSeconds(intervalMs: number, active: boolean): number | null {
   const subscribe = useCallback(
     (onTick: () => void) => {
       if (!active) return () => {};

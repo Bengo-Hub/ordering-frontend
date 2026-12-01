@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Loader2, Save, SlidersHorizontal } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -37,6 +37,20 @@ function parseFeeConfig(raw: string | undefined): FeeConfigShape {
   }
 }
 
+/** The form's text values from a stored fee_config (percent fields shown as percentages). */
+function feeFields(raw: string | undefined): Record<string, string> {
+  const existing = parseFeeConfig(raw);
+  const next: Record<string, string> = {};
+  for (const f of FEE_CONFIG_FIELDS) {
+    const v = existing[f.key];
+    next[f.key] =
+      v === undefined || v === null
+        ? ""
+        : String(f.percent ? Math.round(Number(v) * 10000) / 100 : v);
+  }
+  return next;
+}
+
 /** Editable structured form for the fee_config key. */
 export function FeeConfigCard({
   item,
@@ -49,20 +63,13 @@ export function FeeConfigCard({
   const tenantUpdate = useUpdateServiceConfig();
   const platformUpdate = useUpdateAdminServiceConfig();
   const update = scope === "platform" ? platformUpdate : tenantUpdate;
-  const [fields, setFields] = useState<Record<string, string>>({});
-
-  useEffect(() => {
-    const existing = parseFeeConfig(item?.configValue);
-    const next: Record<string, string> = {};
-    for (const f of FEE_CONFIG_FIELDS) {
-      const v = existing[f.key];
-      next[f.key] =
-        v === undefined || v === null
-          ? ""
-          : String(f.percent ? Math.round(Number(v) * 10000) / 100 : v);
-    }
-    setFields(next);
-  }, [item?.configValue]);
+  const [fields, setFields] = useState<Record<string, string>>(() => feeFields(item?.configValue));
+  // A newly loaded or saved value refills the form (adjusted during render, not in an effect).
+  const [loadedValue, setLoadedValue] = useState(item?.configValue);
+  if (item?.configValue !== loadedValue) {
+    setLoadedValue(item?.configValue);
+    setFields(feeFields(item?.configValue));
+  }
 
   const handleSave = () => {
     if (

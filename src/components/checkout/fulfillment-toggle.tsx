@@ -68,7 +68,7 @@ export function FulfillmentToggle({
   mode,
   onModeChange,
   deliveryTotal,
-  pickupTotal,
+  pickupTotal: _pickupTotal,
   estimatedTime,
   allowSchedule = true,
 }: FulfillmentToggleProps) {

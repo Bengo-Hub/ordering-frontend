@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuthStore } from "@/store/auth";
-import { useOutletFilterStore, type OutletOption } from "@/store/outlet-filter";
+import { useOutletFilterStore } from "@/store/outlet-filter";
 import { useQuery } from "@tanstack/react-query";
 import { Check, ChevronDown, Store, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";

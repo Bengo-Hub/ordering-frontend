@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { appUrl, OUTLETS } from "./lib/paths";
+import { OUTLETS } from "./lib/paths";
 import { openOnlineOrders, orderCard, queueTab, sidebarTo } from "./lib/pos";
 import { waitForReady } from "./lib/ready";
 import { callout, loadOrder, saveOrder, shot } from "./lib/shots";

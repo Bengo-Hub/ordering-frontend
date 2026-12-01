@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Loader2 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -75,6 +75,9 @@ function SlideTrack({
   const [offsetX, setOffsetX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
+  // How far along the track the thumb is (0 to 1), kept with the offset so render never reads the ref.
+  const [progress, setProgress] = useState(0);
+  const [prevLoading, setPrevLoading] = useState(loading);
   const startXRef = useRef(0);
   const thumbSize = 48;
 
@@ -101,6 +104,7 @@ function SlideTrack({
       const maxOffset = getMaxOffset();
       const x = Math.max(0, Math.min(e.clientX - startXRef.current, maxOffset));
       setOffsetX(x);
+      setProgress(maxOffset > 0 ? x / maxOffset : 0);
     },
     [isDragging, loading, confirmed, getMaxOffset],
   );
@@ -112,24 +116,23 @@ function SlideTrack({
     if (offsetX / maxOffset >= THRESHOLD) {
       setConfirmed(true);
       setOffsetX(maxOffset);
+      setProgress(1);
       onConfirm();
     } else {
       setOffsetX(0);
+      setProgress(0);
     }
   }, [isDragging, loading, confirmed, offsetX, getMaxOffset, onConfirm]);
 
-  // Reset when loading finishes after a failed attempt
-  useEffect(() => {
-    if (!loading && confirmed) {
-      // Keep confirmed state — parent will navigate away on success
-    }
+  // When loading finishes on an unconfirmed slide the thumb goes back, adjusted during render; a
+  // confirmed slide stays (the parent navigates away on success).
+  if (loading !== prevLoading) {
+    setPrevLoading(loading);
     if (!loading && !confirmed) {
       setOffsetX(0);
+      setProgress(0);
     }
-  }, [loading, confirmed]);
-
-  const maxOffset = getMaxOffset();
-  const progress = maxOffset > 0 ? offsetX / maxOffset : 0;
+  }
 
   return (
     <div

@@ -1,22 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { orgRoute } from "@/lib/routes";
 
 export default function OrgNotFound() {
-  // Use state to get orgSlug from URL on client side only
-  const [orgSlug, setOrgSlug] = useState<string>("urban-loft");
-
-  useEffect(() => {
-    // Extract orgSlug from URL path (e.g., /urban-loft/...)
-    const pathSlug = window.location.pathname.split("/")[1];
-    if (pathSlug) {
-      setOrgSlug(pathSlug);
-    }
-  }, []);
+  // The business's slug is the path's first part (/urban-loft/...).
+  const orgSlug = usePathname()?.split("/")[1] || "urban-loft";
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">

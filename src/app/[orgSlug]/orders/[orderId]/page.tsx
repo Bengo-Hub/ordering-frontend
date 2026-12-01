@@ -5,7 +5,6 @@ import {
   Bike,
   CreditCard,
   Loader2,
-  MapPin,
   Package,
   Phone,
   RefreshCw,

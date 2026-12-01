@@ -2,8 +2,6 @@
 
 import { LogIn, Mail, Star } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-
 interface CheckoutModeChooserProps {
   onChooseGuest: () => void;
   onChooseSignIn: () => void;

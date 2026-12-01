@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Clock, CreditCard, Loader2, MapPin, Star } from "lucide-react";
+import { CheckCircle2, Clock, CreditCard, Loader2, Star } from "lucide-react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -305,11 +305,14 @@ function GuestOrderContent() {
     !!order.paymentIntentId;
 
   const [payOpen, setPayOpen] = useState(false);
+  const [autoOpened, setAutoOpened] = useState(false);
 
-  // Auto-open the Pay Now modal when the email deep-link carries ?pay=1.
-  useEffect(() => {
-    if (autoOpenPay && isPayable) setPayOpen(true);
-  }, [autoOpenPay, isPayable]);
+  // Auto-open the Pay Now modal once when the email deep-link carries ?pay=1 (set during render
+  // when the order turns payable, not in an effect).
+  if (autoOpenPay && isPayable && !autoOpened) {
+    setAutoOpened(true);
+    setPayOpen(true);
+  }
 
   // Construct the treasury initiate URL — same shape the backend embeds in the
   // checkout result: {treasuryApi}/api/v1/pay/{tenant}/intents/{intentId}/initiate.

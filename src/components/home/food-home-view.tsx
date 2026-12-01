@@ -54,7 +54,7 @@ import { storefrontName, useBrandConfig } from "@/hooks/use-brand";
 export function FoodHomeView() {
   const orgSlug = useOrgSlug();
   const router = useRouter();
-  const [activeCategory, setActiveCategory] = useState("all");
+  const [activeCategory] = useState("all");
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [filters, setFilters] = useState<ActiveFilters>(defaultFilters);
   const [modalItem, setModalItem] = useState<AddToCartModalItem | null>(null);

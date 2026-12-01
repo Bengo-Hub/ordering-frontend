@@ -1,12 +1,13 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect } from "react";
 
 import { Fingerprint, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { SiteShell } from "@/components/layout/site-shell";
 import { useBiometric } from "@/hooks/use-biometric";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { orgRoute } from "@/lib/routes";
 import { useAuthStore } from "@/store/auth";
 import { useParams, useSearchParams } from "next/navigation";
@@ -25,17 +26,12 @@ function AuthPageContent() {
   const hydrateFromWebAuthn = useAuthStore((s) => s.hydrateFromWebAuthn);
   const orgSlug = params?.orgSlug as string | undefined;
 
-  const [storedEmail, setStoredEmail] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const email = localStorage.getItem("sso_last_email");
-      const biometricRegistered = localStorage.getItem("pwa_biometric_registered") === "true";
-      if (email && biometricRegistered) {
-        setStoredEmail(email);
-      }
-    }
-  }, []);
+  // The last email, read from storage once hydrated, when biometric sign-in is registered.
+  const hydrated = useHydrated();
+  const storedEmail =
+    hydrated && localStorage.getItem("pwa_biometric_registered") === "true"
+      ? localStorage.getItem("sso_last_email")
+      : null;
 
   const handleBiometricSuccess = useCallback(
     async (tokens: { accessToken: string; refreshToken: string; expiresIn: number }) => {

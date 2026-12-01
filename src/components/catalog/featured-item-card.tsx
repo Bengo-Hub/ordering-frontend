@@ -54,7 +54,7 @@ export function FeaturedItemCard({
   price,
   currency = "KES",
   image,
-  outletId,
+  outletId: _outletId,
   outletName,
   category: _category,
   useCase,

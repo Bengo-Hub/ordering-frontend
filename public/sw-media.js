@@ -22,23 +22,25 @@
 // Canonical copy: shared/shared-ui-lib/pwa/sw-media.js. Keep every app's public/sw-media.js
 // identical to it.
 
-const MEDIA_CACHE = 'cv-media-v1';
+const MEDIA_CACHE = "cv-media-v1";
 const MEDIA_MAX_ENTRIES = 400;
 const MEDIA_HOST = /(^|\.)codevertexafrica\.com$/;
-const STORAGE_HOST = 'media.codevertexafrica.com';
+const STORAGE_HOST = "media.codevertexafrica.com";
 
 function isMediaRequest(request, url) {
-  if (request.method !== 'GET') return false;
-  if (url.origin === self.location.origin) return url.pathname === '/_next/image';
+  if (request.method !== "GET") return false;
+  if (url.origin === self.location.origin) return url.pathname === "/_next/image";
   if (url.hostname === STORAGE_HOST) return true;
-  return MEDIA_HOST.test(url.hostname) &&
-    (url.pathname.startsWith('/media/') || url.pathname.startsWith('/cdn-cgi/image/'));
+  return (
+    MEDIA_HOST.test(url.hostname) &&
+    (url.pathname.startsWith("/media/") || url.pathname.startsWith("/cdn-cgi/image/"))
+  );
 }
 
 function storable(response) {
-  if (!response || response.status !== 200 || response.type === 'opaque') return false;
-  const cc = (response.headers.get('Cache-Control') || '').toLowerCase();
-  return !cc.includes('no-store') && !cc.includes('private');
+  if (!response || response.status !== 200 || response.type === "opaque") return false;
+  const cc = (response.headers.get("Cache-Control") || "").toLowerCase();
+  return !cc.includes("no-store") && !cc.includes("private");
 }
 
 async function trimMediaCache(cache) {
@@ -51,13 +53,13 @@ async function fetchMedia(request, url) {
   if (url.origin === self.location.origin) return fetch(request);
   try {
     // CORS so the response is readable and cacheable (not opaque); no cookies to the API.
-    return await fetch(new Request(url.href, { mode: 'cors', credentials: 'omit' }));
+    return await fetch(new Request(url.href, { mode: "cors", credentials: "omit" }));
   } catch {
     return fetch(request); // API not sending CORS yet: plain load, not cached
   }
 }
 
-self.addEventListener('fetch', (event) => {
+self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (!isMediaRequest(request, url)) return;
@@ -75,7 +77,7 @@ self.addEventListener('fetch', (event) => {
         return fresh;
       };
       if (cached) {
-        const immutable = (cached.headers.get('Cache-Control') || '').includes('immutable');
+        const immutable = (cached.headers.get("Cache-Control") || "").includes("immutable");
         if (!immutable) event.waitUntil(refresh().catch(() => undefined));
         return cached;
       }

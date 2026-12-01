@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { mediaLoaderProps } from "@/lib/media-loader";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { brand } from "@/config/brand";
 import { cn } from "@/lib/utils";
@@ -30,8 +30,9 @@ interface TenantLogoProps {
  * next/image's broken-image icon in the header.
  */
 export function TenantLogo({ src, alt, className, priority = false }: TenantLogoProps) {
-  const [imgSrc, setImgSrc] = useState(src);
-  useEffect(() => setImgSrc(src), [src]);
+  // The logo that failed to load, so a new src is tried again and a failed one shows the platform mark.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const imgSrc = failedSrc === src ? brand.assets.logo : src;
 
   return (
     <Image
@@ -42,7 +43,7 @@ export function TenantLogo({ src, alt, className, priority = false }: TenantLogo
       height={40}
       priority={priority}
       className={cn("h-8 w-auto max-w-[10rem] object-contain", className)}
-      onError={() => setImgSrc(brand.assets.logo)}
+      onError={() => setFailedSrc(src)}
     />
   );
 }

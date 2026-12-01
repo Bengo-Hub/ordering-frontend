@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useNowSeconds } from "@/hooks/use-countdown";
 import { cn } from "@/lib/utils";
 import { serviceUrl } from "@/lib/service-urls";
 
@@ -145,7 +146,9 @@ export function AppointmentPicker({
 
   const days = generateDays();
   const { data: booked } = useBookedSlots(tenantSlug, outletId, selectedDate);
-  const nowMs = Date.now();
+  // The clock ticks each minute; null until hydrated, when no time is ruled out yet.
+  const nowSec = useNowSeconds(60_000, true);
+  const nowMs = nowSec == null ? 0 : nowSec * 1000;
   // Past times today and times the outlet is already fully booked for cannot be chosen.
   const slots = (timeSlots ?? generateDefaultTimeSlots()).map((slot) => ({
     ...slot,

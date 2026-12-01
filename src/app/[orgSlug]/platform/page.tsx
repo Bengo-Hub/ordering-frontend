@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 
 import { MetricCard } from "@/components/dashboard/metric-card";
 import { Badge } from "@/components/ui/badge";
@@ -35,7 +34,6 @@ import { useUseCaseConfig } from "@/lib/api/use-case";
 import { useEncryptionKeyStatus, useUpdateEncryptionKey } from "@/lib/api/encryption-key";
 import { useAdminServiceConfig } from "@/hooks/use-service-config";
 import { FeeConfigCard } from "@/components/settings/fee-config-card";
-import { orgRoute } from "@/lib/routes";
 import { toast } from "@/lib/toast";
 
 /* ─── Page ───────────────────────────────────────────────────────────── */

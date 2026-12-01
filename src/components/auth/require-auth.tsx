@@ -134,8 +134,9 @@ export function RequireAuth({
   const canAccess =
     userCanAccess(user, accessParams2) && !(roles?.length && isForeignTenantSession(user, orgSlug));
   if (!canAccess) {
-    router.replace(orgRoute(orgSlug, "/unauthorized") as Parameters<typeof router.replace>[0]);
-    return null;
+    // The effect above redirects (to redirectTo, else Unauthorized); render the message meanwhile
+    // rather than navigating during render.
+    return <>{denialFallback}</>;
   }
 
   return <>{children}</>;

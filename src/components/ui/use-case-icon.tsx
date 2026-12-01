@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import {
   CalendarClock,
   Package,
@@ -44,12 +45,10 @@ export function UseCaseIllustration({
   useCase?: string | null | undefined;
   className?: string | undefined;
 }) {
-  const Icon = useCaseIconFor(useCase);
-  return (
-    <Icon
-      className={cn("text-muted-foreground/40", className)}
-      strokeWidth={1.5}
-      aria-hidden="true"
-    />
-  );
+  // The icon comes from a fixed map of module-level components, never one made during render.
+  return createElement(useCaseIconFor(useCase), {
+    className: cn("text-muted-foreground/40", className),
+    strokeWidth: 1.5,
+    "aria-hidden": true,
+  });
 }
