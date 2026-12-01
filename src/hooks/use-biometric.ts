@@ -1,6 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+
+import { useHydrated } from "@/hooks/use-hydrated";
 import { serviceUrl } from "@/lib/service-urls";
 
 const SSO_BASE_URL = serviceUrl("sso");
@@ -28,16 +30,19 @@ export function useBiometric(options: UseBiometricOptions = {}) {
   const [hasRegisteredCredential, setHasRegisteredCredential] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  // Device support and the stored registration flag are read once after hydration (client-only),
+  // during render.
+  const hydrated = useHydrated();
+  const [deviceChecked, setDeviceChecked] = useState(false);
+  if (hydrated && !deviceChecked) {
+    setDeviceChecked(true);
     const supported =
-      typeof window !== "undefined" &&
-      !!window.PublicKeyCredential &&
-      typeof navigator.credentials?.create === "function";
+      !!window.PublicKeyCredential && typeof navigator.credentials?.create === "function";
     setIsSupported(supported);
     if (supported) {
       setHasRegisteredCredential(localStorage.getItem("pwa_biometric_registered") === "true");
     }
-  }, []);
+  }
 
   const authenticate = useCallback(
     async (email: string, tenantSlug?: string) => {

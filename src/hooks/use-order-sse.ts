@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useOrgSlug } from "@/providers/org-slug-provider";
 import { serviceUrl } from "@/lib/service-urls";
@@ -48,44 +48,46 @@ export function useOrderSSE(orderId: string | null): OrderSSEState {
   const eventSourceRef = useRef<EventSource | null>(null);
   const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const connect = useCallback(() => {
-    if (!orderId || !slug) return;
-
-    const url = `${NORMALISED_BASE_URL}${slug}/orders/${orderId}/track`;
-    const es = new EventSource(url, { withCredentials: true });
-    eventSourceRef.current = es;
-
-    es.onopen = () => {
-      setState((prev) => ({ ...prev, connected: true, error: null }));
-    };
-
-    es.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        setState((prev) => ({
-          ...prev,
-          status: data.status ?? prev.status,
-          riderLocation: data.rider_location ?? prev.riderLocation,
-          eta: data.eta ?? prev.eta,
-          events: data.event ? [...prev.events, data.event] : prev.events,
-        }));
-      } catch {
-        // Ignore malformed messages
-      }
-    };
-
-    es.onerror = () => {
-      es.close();
-      setState((prev) => ({ ...prev, connected: false, error: "Connection lost" }));
-
-      // Auto-reconnect after 5 seconds
-      reconnectTimeoutRef.current = setTimeout(() => {
-        connect();
-      }, 5_000);
-    };
-  }, [orderId, slug]);
-
   useEffect(() => {
+    // Declared inside the effect so the reconnect timer can call it by name; the effect re-runs
+    // (closing the old stream) when the order or store changes.
+    function connect() {
+      if (!orderId || !slug) return;
+
+      const url = `${NORMALISED_BASE_URL}${slug}/orders/${orderId}/track`;
+      const es = new EventSource(url, { withCredentials: true });
+      eventSourceRef.current = es;
+
+      es.onopen = () => {
+        setState((prev) => ({ ...prev, connected: true, error: null }));
+      };
+
+      es.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          setState((prev) => ({
+            ...prev,
+            status: data.status ?? prev.status,
+            riderLocation: data.rider_location ?? prev.riderLocation,
+            eta: data.eta ?? prev.eta,
+            events: data.event ? [...prev.events, data.event] : prev.events,
+          }));
+        } catch {
+          // Ignore malformed messages
+        }
+      };
+
+      es.onerror = () => {
+        es.close();
+        setState((prev) => ({ ...prev, connected: false, error: "Connection lost" }));
+
+        // Auto-reconnect after 5 seconds
+        reconnectTimeoutRef.current = setTimeout(() => {
+          connect();
+        }, 5_000);
+      };
+    }
+
     connect();
 
     return () => {
@@ -94,7 +96,7 @@ export function useOrderSSE(orderId: string | null): OrderSSEState {
         clearTimeout(reconnectTimeoutRef.current);
       }
     };
-  }, [connect]);
+  }, [orderId, slug]);
 
   return state;
 }

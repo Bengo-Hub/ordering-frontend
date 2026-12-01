@@ -266,7 +266,7 @@ export function useToggleFavorite(tenantSlug: string) {
 
   return useMutation({
     mutationFn: (itemId: string) => toggleFavorite(tenantSlug, itemId),
-    onSuccess: (_: { isFavorite: boolean }, itemId: string) => {
+    onSuccess: () => {
       // Invalidate relevant queries to refresh data
       queryClient.invalidateQueries({ queryKey: [tenantSlug, ...catalogKeys.all] });
     },
