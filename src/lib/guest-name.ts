@@ -6,9 +6,27 @@
 /** Fallback list for when the store config cannot be read. The backend serves the live one
  *  (service config orders.guest_placeholder_names) as placeholder_names on GET /config. */
 export const DEFAULT_PLACEHOLDER_NAMES = [
-  "a customer", "customer", "guest", "test", "testing", "name", "my name", "client",
-  "mteja", "me", "n/a", "na", "none", "user", "buyer", "anonymous", "unknown",
-  "xxx", "abc", "asdf", "qwerty",
+  "a customer",
+  "customer",
+  "guest",
+  "test",
+  "testing",
+  "name",
+  "my name",
+  "client",
+  "mteja",
+  "me",
+  "n/a",
+  "na",
+  "none",
+  "user",
+  "buyer",
+  "anonymous",
+  "unknown",
+  "xxx",
+  "abc",
+  "asdf",
+  "qwerty",
 ];
 
 export const GUEST_NAME_MAX_LENGTH = 60;
@@ -33,13 +51,17 @@ export function normalizeGuestName(name: string): string {
  * Returns the message to show for a name the checkout will refuse, or null when it is fine.
  * A first name alone is fine.
  */
-export function guestNameError(name: string, placeholders: readonly string[] = DEFAULT_PLACEHOLDER_NAMES): string | null {
+export function guestNameError(
+  name: string,
+  placeholders: readonly string[] = DEFAULT_PLACEHOLDER_NAMES,
+): string | null {
   const n = normalizeGuestName(name);
   if (!n) return GUEST_NAME_MESSAGES.required;
 
   const lower = n.toLowerCase();
   const list = placeholders.length > 0 ? placeholders : DEFAULT_PLACEHOLDER_NAMES;
-  if (list.some((p) => normalizeGuestName(p).toLowerCase() === lower)) return GUEST_NAME_MESSAGES.placeholder;
+  if (list.some((p) => normalizeGuestName(p).toLowerCase() === lower))
+    return GUEST_NAME_MESSAGES.placeholder;
 
   const chars = Array.from(n);
   if (chars.length > GUEST_NAME_MAX_LENGTH) return GUEST_NAME_MESSAGES.tooLong;

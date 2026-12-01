@@ -75,7 +75,12 @@ function staticBrandConfig(): BrandConfig {
  *  tenant's own app name ("Urban Eats", service_branding.ordering via ordering-backend's
  *  app_name), else "<brand word> <fallback>" ("Alpha China Market Marketplace"). */
 export function appDisplayName(config: BrandConfig | undefined, fallback: string): string {
-  return serviceAppName(config?.name, fallback, undefined, config?.appName ? { name: config.appName } : null);
+  return serviceAppName(
+    config?.name,
+    fallback,
+    undefined,
+    config?.appName ? { name: config.appName } : null,
+  );
 }
 
 /** The store's name as a headline: its own app name ("Urban Eats") when the tenant set one, else the
@@ -101,16 +106,19 @@ export function useBrandConfig() {
           logoUrl: data.logo_url || staticBrand.assets.logo,
           supportEmail: data.support_email || staticBrand.support.email,
           supportPhone: data.support_phone || staticBrand.support.phone,
-          primaryColor: data.primary_color || data.brand_palette?.primary || staticBrand.palette.primary,
-          secondaryColor: data.secondary_color || data.brand_palette?.secondary || staticBrand.palette.emphasis,
+          primaryColor:
+            data.primary_color || data.brand_palette?.primary || staticBrand.palette.primary,
+          secondaryColor:
+            data.secondary_color || data.brand_palette?.secondary || staticBrand.palette.emphasis,
           features: data.features ?? {},
           useCase: data.use_case,
           useCases: data.use_cases ?? [],
           appName: data.app_name || undefined,
           appIconUrl: data.app_icon_url || undefined,
-          placeholderNames: Array.isArray(data.placeholder_names) && data.placeholder_names.length > 0
-            ? data.placeholder_names.filter((n): n is string => typeof n === "string")
-            : undefined,
+          placeholderNames:
+            Array.isArray(data.placeholder_names) && data.placeholder_names.length > 0
+              ? data.placeholder_names.filter((n): n is string => typeof n === "string")
+              : undefined,
         };
       } catch {
         return staticBrandConfig();

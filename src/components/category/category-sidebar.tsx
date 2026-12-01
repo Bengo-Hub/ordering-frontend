@@ -50,10 +50,17 @@ export function CategoryIcon({
   size?: string;
 }) {
   if (category.emoji) {
-    return <span className={cn("flex items-center justify-center text-lg", size)}>{category.emoji}</span>;
+    return (
+      <span className={cn("flex items-center justify-center text-lg", size)}>{category.emoji}</span>
+    );
   }
   return (
-    <span className={cn("flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted", size)}>
+    <span
+      className={cn(
+        "flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted",
+        size,
+      )}
+    >
       <ImageWithFallback
         src={category.image}
         alt={category.name}
@@ -124,7 +131,9 @@ export function CategoryFlyoutList({
                   aria-label={isExpanded ? `Collapse ${node.name}` : `Expand ${node.name}`}
                   aria-expanded={isExpanded}
                 >
-                  <ChevronDown className={cn("size-3.5 transition-transform", isExpanded && "rotate-180")} />
+                  <ChevronDown
+                    className={cn("size-3.5 transition-transform", isExpanded && "rotate-180")}
+                  />
                 </button>
               )}
             </div>
@@ -177,7 +186,10 @@ function MobileCategoryAccordion({
         const isActive =
           activeCategory === node.id || node.children.some((c) => activeCategory === c.id);
         return (
-          <li key={node.id} className={depth === 0 ? "border-b border-border/60 last:border-b-0" : undefined}>
+          <li
+            key={node.id}
+            className={depth === 0 ? "border-b border-border/60 last:border-b-0" : undefined}
+          >
             <button
               type="button"
               onClick={() => (hasChildren ? toggle(node.id) : onSelect(node.id))}
@@ -242,7 +254,9 @@ export function CategorySidebar({
           const hasChildren = parent.children.length > 0;
           const isActive =
             activeCategory === parent.id ||
-            parent.children.some((c) => c.id === activeCategory || c.children.some((gc) => gc.id === activeCategory));
+            parent.children.some(
+              (c) => c.id === activeCategory || c.children.some((gc) => gc.id === activeCategory),
+            );
 
           if (!hasChildren) {
             return (
@@ -252,7 +266,9 @@ export function CategorySidebar({
                   onClick={() => handleSelect(parent.id)}
                   className={cn(
                     "flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left text-sm transition-colors",
-                    isActive ? "bg-muted font-semibold text-foreground" : "text-foreground hover:bg-muted/50",
+                    isActive
+                      ? "bg-muted font-semibold text-foreground"
+                      : "text-foreground hover:bg-muted/50",
                   )}
                 >
                   <CategoryIcon category={parent} useCase={useCase} size="size-7" />
@@ -275,7 +291,9 @@ export function CategorySidebar({
                     onClick={() => setOpenParentId((cur) => (cur === parent.id ? null : parent.id))}
                     className={cn(
                       "flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left text-sm transition-colors",
-                      isActive ? "bg-muted font-semibold text-foreground" : "text-foreground hover:bg-muted/50",
+                      isActive
+                        ? "bg-muted font-semibold text-foreground"
+                        : "text-foreground hover:bg-muted/50",
                     )}
                   >
                     <CategoryIcon category={parent} useCase={useCase} size="size-7" />

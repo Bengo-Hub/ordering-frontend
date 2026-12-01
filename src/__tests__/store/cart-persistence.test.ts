@@ -31,9 +31,7 @@ describe("useCartStore persistence", () => {
     // Seed localStorage as if a previous session wrote it
     const persisted = {
       state: {
-        items: [
-          { id: "item-2", name: "Espresso", quantity: 1, price: 250, total: 250 },
-        ],
+        items: [{ id: "item-2", name: "Espresso", quantity: 1, price: 250, total: 250 }],
       },
       version: 0,
     };

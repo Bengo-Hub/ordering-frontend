@@ -38,7 +38,9 @@ describe("Google status", () => {
   });
 
   it("drops an unknown review link source", () => {
-    const s = normalizeGoogleStatus({ review_link: { review_url: "https://g.page/r/x", source: "other" } });
+    const s = normalizeGoogleStatus({
+      review_link: { review_url: "https://g.page/r/x", source: "other" },
+    });
     expect(s.review_link.source).toBe("");
   });
 });

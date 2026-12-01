@@ -62,9 +62,7 @@ function mapServiceConfigItem(raw: RawServiceConfigItem): ServiceConfigItem {
  *
  * @param tenantId Tenant UUID (NOT the slug — the backend parses this as a UUID).
  */
-export async function listServiceConfig(
-  tenantId: string,
-): Promise<ServiceConfigItem[]> {
+export async function listServiceConfig(tenantId: string): Promise<ServiceConfigItem[]> {
   const res = await api.get(`${tenantId}/settings/service-config`);
   const items: RawServiceConfigItem[] = res.data?.data ?? [];
   return items.map(mapServiceConfigItem);
@@ -76,9 +74,7 @@ export async function listServiceConfig(
  *
  * @param tenantId Tenant UUID (path segment; the backend gates this on superuser).
  */
-export async function listAdminServiceConfig(
-  tenantId: string,
-): Promise<ServiceConfigItem[]> {
+export async function listAdminServiceConfig(tenantId: string): Promise<ServiceConfigItem[]> {
   const res = await api.get(`${tenantId}/admin/service-config`);
   const items: RawServiceConfigItem[] = res.data?.data ?? [];
   return items.map(mapServiceConfigItem);
@@ -93,8 +89,7 @@ export async function updateAdminServiceConfig(
   key: string,
   value: unknown,
 ): Promise<ServiceConfigResponse> {
-  const configValue =
-    typeof value === "string" ? value : JSON.stringify(value);
+  const configValue = typeof value === "string" ? value : JSON.stringify(value);
   const res = await api.put(`${tenantId}/admin/service-config/${key}`, {
     config_value: configValue,
   });
@@ -114,8 +109,7 @@ export async function updateServiceConfig(
   key: string,
   value: unknown,
 ): Promise<ServiceConfigResponse> {
-  const configValue =
-    typeof value === "string" ? value : JSON.stringify(value);
+  const configValue = typeof value === "string" ? value : JSON.stringify(value);
   const res = await api.put(`${tenantId}/settings/service-config/${key}`, {
     config_value: configValue,
   });

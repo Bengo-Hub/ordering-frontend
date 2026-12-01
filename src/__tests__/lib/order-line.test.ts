@@ -85,7 +85,12 @@ describe("order-line", () => {
   });
 
   it("has no drop-off for pickup orders", () => {
-    const order = normalizeOrder({ id: "o3", fulfillmentType: "pickup", instructions: "No onions", items: [] });
+    const order = normalizeOrder({
+      id: "o3",
+      fulfillmentType: "pickup",
+      instructions: "No onions",
+      items: [],
+    });
     expect(order.dropoff).toBeNull();
     expect(order.deliveryAddress).toBe("");
   });

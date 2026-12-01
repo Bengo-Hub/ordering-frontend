@@ -40,9 +40,14 @@ export async function fetchTopSellers(tenantSlug: string): Promise<TopSellerRow[
  *  recorded sales, so a low-volume/new catalog still fills out the section) and return the top
  *  `limit`. Items are matched by `id` (the SKU, per MenuItem.id's doc comment) or `inventoryId`,
  *  mirroring resolveDealItems' own item-matching in promo-deals.ts. */
-export function rankBestSellers(items: MenuItem[], sales: TopSellerRow[], limit: number): MenuItem[] {
+export function rankBestSellers(
+  items: MenuItem[],
+  sales: TopSellerRow[],
+  limit: number,
+): MenuItem[] {
   const bySku = new Map(sales.map((r) => [r.sku, r.quantitySold]));
-  const quantityFor = (item: MenuItem) => bySku.get(item.id) ?? bySku.get(item.inventoryId ?? "") ?? 0;
+  const quantityFor = (item: MenuItem) =>
+    bySku.get(item.id) ?? bySku.get(item.inventoryId ?? "") ?? 0;
   return items
     .slice()
     .sort((a, b) => quantityFor(b) - quantityFor(a))

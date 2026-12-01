@@ -56,17 +56,31 @@ export function FeeConfigCard({
     const next: Record<string, string> = {};
     for (const f of FEE_CONFIG_FIELDS) {
       const v = existing[f.key];
-      next[f.key] = v === undefined || v === null ? "" : String(f.percent ? Math.round(Number(v) * 10000) / 100 : v);
+      next[f.key] =
+        v === undefined || v === null
+          ? ""
+          : String(f.percent ? Math.round(Number(v) * 10000) / 100 : v);
     }
     setFields(next);
   }, [item?.configValue]);
 
   const handleSave = () => {
-    if (!confirm(scope === "platform" ? "Save the platform default order fees (applies to every tenant without its own)?" : "Save order fee configuration?")) return;
+    if (
+      !confirm(
+        scope === "platform"
+          ? "Save the platform default order fees (applies to every tenant without its own)?"
+          : "Save order fee configuration?",
+      )
+    )
+      return;
     // Preserve any keys we don't surface in the form, but drop the retired delivery-rate keys
     // (delivery pricing lives in Logistics now).
-    const { delivery_fee_base: _base, delivery_fee_per_km: _perKm, packaging_fee: _oldPackaging, ...existing } =
-      parseFeeConfig(item?.configValue);
+    const {
+      delivery_fee_base: _base,
+      delivery_fee_per_km: _perKm,
+      packaging_fee: _oldPackaging,
+      ...existing
+    } = parseFeeConfig(item?.configValue);
     const value: FeeConfigShape = { ...existing };
     for (const f of FEE_CONFIG_FIELDS) {
       const raw = fields[f.key];
@@ -110,18 +124,16 @@ export function FeeConfigCard({
                 min="0"
                 step="any"
                 value={fields[f.key] ?? ""}
-                onChange={(e) =>
-                  setFields((prev) => ({ ...prev, [f.key]: e.target.value }))
-                }
+                onChange={(e) => setFields((prev) => ({ ...prev, [f.key]: e.target.value }))}
               />
             </div>
           ))}
         </div>
         <Button className="mt-4" onClick={handleSave} disabled={update.isPending}>
           {update.isPending ? (
-            <Loader2 className="size-4 animate-spin mr-2" />
+            <Loader2 className="mr-2 size-4 animate-spin" />
           ) : (
-            <Save className="size-4 mr-2" />
+            <Save className="mr-2 size-4" />
           )}
           Save Configuration
         </Button>
@@ -129,4 +141,3 @@ export function FeeConfigCard({
     </Card>
   );
 }
-

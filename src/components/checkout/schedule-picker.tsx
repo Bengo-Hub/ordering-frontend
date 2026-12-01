@@ -138,8 +138,7 @@ export function SchedulePicker({ onSchedule, outletHours }: SchedulePickerProps)
         ) : (
           timeSlots.map((slot) => {
             const key = slot.toISOString();
-            const isSelected =
-              selectedSlot !== null && selectedSlot.getTime() === slot.getTime();
+            const isSelected = selectedSlot !== null && selectedSlot.getTime() === slot.getTime();
             return (
               <button
                 key={key}

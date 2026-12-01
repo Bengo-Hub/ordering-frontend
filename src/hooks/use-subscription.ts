@@ -18,8 +18,7 @@ export function useSubscription() {
   // Bounded retry counter for a FAILED subscription lookup (see the fetch effect). Reset per auth.
   const lookupRetries = useRef(0);
 
-  const tenantSlug =
-    (user as any)?.tenant_slug as string | undefined;
+  const tenantSlug = (user as any)?.tenant_slug as string | undefined;
   const isPlatformOwner = !!(user as any)?.is_platform_owner || tenantSlug === "codevertex";
   const isServiceCharge = (user as any)?.billing_mode === "service_charge";
   const isDemo = !!(user as any)?.is_demo || tenantSlug === "codevertex-demo";
@@ -51,10 +50,9 @@ export function useSubscription() {
         limits: {},
       };
       setSubscriptionInfo(platformInfo as any);
-      useSubscriptionStore.getState().setFromRaw(
-        { plan: "ENTERPRISE", status: "ACTIVE", features: [], limits: {} },
-        slug,
-      );
+      useSubscriptionStore
+        .getState()
+        .setFromRaw({ plan: "ENTERPRISE", status: "ACTIVE", features: [], limits: {} }, slug);
       return;
     }
 
@@ -119,7 +117,13 @@ export function useSubscription() {
       } else {
         // No cache yet: "unknown" is deliberately NOT "none", so needsSubscription stays false
         // and the tenant is never locked out on a transient lookup failure.
-        setSubscriptionInfo({ status: "unknown", planCode: "", planName: "", features: [], limits: {} } as any);
+        setSubscriptionInfo({
+          status: "unknown",
+          planCode: "",
+          planName: "",
+          features: [],
+          limits: {},
+        } as any);
       }
       if (lookupRetries.current < 4) {
         lookupRetries.current += 1;
@@ -148,7 +152,15 @@ export function useSubscription() {
         );
       })
       .catch(() => handleLookupFailure());
-  }, [status, session?.accessToken, user, subscriptionInfo, setSubscriptionInfo, tenantSlug, isPlatformOwner]);
+  }, [
+    status,
+    session?.accessToken,
+    user,
+    subscriptionInfo,
+    setSubscriptionInfo,
+    tenantSlug,
+    isPlatformOwner,
+  ]);
 
   // Refresh subscription on app resume after 5+ minutes away
   const lastHiddenAt = useRef<number | null>(null);
@@ -173,7 +185,9 @@ export function useSubscription() {
             fetchSubscriptionInfo(tenantId, slug, token)
               .then((info) => {
                 if (!info) return;
-                useAuthStore.getState().setSubscriptionInfo(info as unknown as Record<string, unknown>);
+                useAuthStore
+                  .getState()
+                  .setSubscriptionInfo(info as unknown as Record<string, unknown>);
                 useSubscriptionStore.getState().setFromRaw(
                   {
                     plan: info.planCode,

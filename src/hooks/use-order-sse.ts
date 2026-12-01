@@ -30,7 +30,9 @@ interface OrderSSEState {
 // ─── Hook ────────────────────────────────────────────────────────────
 
 const DEFAULT_BASE_URL = serviceUrl("ordering");
-const NORMALISED_BASE_URL = DEFAULT_BASE_URL.endsWith("/") ? DEFAULT_BASE_URL : `${DEFAULT_BASE_URL}/`;
+const NORMALISED_BASE_URL = DEFAULT_BASE_URL.endsWith("/")
+  ? DEFAULT_BASE_URL
+  : `${DEFAULT_BASE_URL}/`;
 
 export function useOrderSSE(orderId: string | null): OrderSSEState {
   const slug = useOrgSlug();

@@ -1,13 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Download,
-  FileText,
-  Loader2,
-  ShieldCheck,
-  Trash2,
-} from "lucide-react";
+import { Download, FileText, Loader2, ShieldCheck, Trash2 } from "lucide-react";
 
 import { RequireAuth } from "@/components/auth/require-auth";
 import { Badge } from "@/components/ui/badge";
@@ -65,8 +59,7 @@ function RequestForm() {
   const [exportFormat, setExportFormat] = useState<"json" | "csv">("json");
   const [deletionType, setDeletionType] = useState<DeletionType>("soft");
 
-  const pending =
-    createDsr.isPending || requestExport.isPending || requestDeletion.isPending;
+  const pending = createDsr.isPending || requestExport.isPending || requestDeletion.isPending;
 
   const handleCreateDsr = () => {
     if (!confirm(`Submit a "${humanize(requestType)}" data subject request?`)) {
@@ -74,9 +67,7 @@ function RequestForm() {
     }
     const trimmed = description.trim();
     createDsr.mutate(
-      trimmed
-        ? { request_type: requestType, description: trimmed }
-        : { request_type: requestType },
+      trimmed ? { request_type: requestType, description: trimmed } : { request_type: requestType },
       {
         onSuccess: () => {
           toast.success("Data subject request submitted");
@@ -112,7 +103,8 @@ function RequestForm() {
       { deletion_type: deletionType, confirmed: true },
       {
         onSuccess: () => toast.success("Data deletion requested"),
-        onError: async (err) => toast.error(await apiErrorMessage(err, "Failed to request deletion")),
+        onError: async (err) =>
+          toast.error(await apiErrorMessage(err, "Failed to request deletion")),
       },
     );
   };
@@ -215,10 +207,7 @@ function RequestForm() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="deletion-type">Deletion type</Label>
-            <Select
-              value={deletionType}
-              onValueChange={(v) => setDeletionType(v as DeletionType)}
-            >
+            <Select value={deletionType} onValueChange={(v) => setDeletionType(v as DeletionType)}>
               <SelectTrigger id="deletion-type">
                 <SelectValue placeholder="Select a type" />
               </SelectTrigger>
@@ -266,9 +255,7 @@ function RequestsTable() {
     return (
       <div className="py-10 text-center">
         <ShieldCheck className="mx-auto mb-2 size-8 text-muted-foreground" />
-        <p className="text-sm text-muted-foreground">
-          No data subject requests yet.
-        </p>
+        <p className="text-sm text-muted-foreground">No data subject requests yet.</p>
       </div>
     );
   }
@@ -296,9 +283,7 @@ function RequestsTable() {
             {r.description || "—"}
           </span>
           <span className="text-xs text-muted-foreground">
-            {r.submitted_at
-              ? new Date(r.submitted_at).toLocaleDateString()
-              : "—"}
+            {r.submitted_at ? new Date(r.submitted_at).toLocaleDateString() : "—"}
           </span>
         </div>
       ))}
@@ -314,9 +299,7 @@ export default function CompliancePage() {
       <>
         <div className="mx-auto w-full max-w-4xl">
           <header className="mb-6">
-            <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-              Compliance
-            </p>
+            <p className="text-sm font-semibold uppercase tracking-wide text-primary">Compliance</p>
             <h1 className="text-2xl font-bold">Data Subject Requests</h1>
             <p className="text-sm text-muted-foreground">
               Manage GDPR/DPA data subject requests, exports, and erasures.

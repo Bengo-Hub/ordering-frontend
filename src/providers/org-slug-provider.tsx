@@ -13,13 +13,7 @@ export function useOrgSlug(): string {
   return slug;
 }
 
-export function OrgSlugProvider({
-  orgSlug,
-  children,
-}: {
-  orgSlug: string;
-  children: ReactNode;
-}) {
+export function OrgSlugProvider({ orgSlug, children }: { orgSlug: string; children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem("tenantSlug", orgSlug);
   }, [orgSlug]);

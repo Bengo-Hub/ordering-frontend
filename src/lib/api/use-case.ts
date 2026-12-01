@@ -30,9 +30,7 @@ export async function getUseCaseConfig(slug: string): Promise<UseCaseConfig> {
   const body = res.data ?? {};
   return {
     use_case: typeof body.use_case === "string" ? body.use_case : "",
-    available_use_cases: Array.isArray(body.available_use_cases)
-      ? body.available_use_cases
-      : [],
+    available_use_cases: Array.isArray(body.available_use_cases) ? body.available_use_cases : [],
     outlets: Array.isArray(body.outlets) ? body.outlets : [],
   };
 }

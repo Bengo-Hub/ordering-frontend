@@ -20,7 +20,11 @@ export function OrderDestinationCard({ order }: { order: Order }) {
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="flex items-center gap-2 text-base">
-          {drop ? <MapPin className="size-4 text-brand-emphasis" /> : <Store className="size-4 text-brand-emphasis" />}
+          {drop ? (
+            <MapPin className="size-4 text-brand-emphasis" />
+          ) : (
+            <Store className="size-4 text-brand-emphasis" />
+          )}
           {drop ? "Delivery" : "Pickup"}
         </CardTitle>
       </CardHeader>
@@ -28,8 +32,12 @@ export function OrderDestinationCard({ order }: { order: Order }) {
         {drop ? (
           <>
             <p className="font-medium">{drop.address || "Location pinned on the map"}</p>
-            {drop.area && drop.area !== drop.address && <p className="text-muted-foreground">Delivery area: {drop.area}</p>}
-            {drop.notes && <p className="whitespace-pre-line text-muted-foreground">{drop.notes}</p>}
+            {drop.area && drop.area !== drop.address && (
+              <p className="text-muted-foreground">Delivery area: {drop.area}</p>
+            )}
+            {drop.notes && (
+              <p className="whitespace-pre-line text-muted-foreground">{drop.notes}</p>
+            )}
             {drop.lat != null && drop.lng != null && (
               <a
                 href={`https://www.google.com/maps/search/?api=1&query=${drop.lat},${drop.lng}`}
@@ -42,7 +50,9 @@ export function OrderDestinationCard({ order }: { order: Order }) {
             )}
           </>
         ) : (
-          <p className="text-muted-foreground">Collect it at the counter. Show your collection code.</p>
+          <p className="text-muted-foreground">
+            Collect it at the counter. Show your collection code.
+          </p>
         )}
         {eta && (
           <p className="text-xs text-muted-foreground">

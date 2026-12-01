@@ -29,8 +29,19 @@ export function DeliveryReturnsBox({ orgSlug, outlet, showReturns }: DeliveryRet
   const posOutlet = usePosOutlet(orgSlug, outlet?.id);
 
   const quote = useQuery({
-    queryKey: ["product-delivery-quote", orgSlug, outlet?.id, location?.latitude, location?.longitude],
-    queryFn: () => fetchDeliveryQuote(orgSlug, { lat: location!.latitude, lng: location!.longitude, outletId: outlet?.id }),
+    queryKey: [
+      "product-delivery-quote",
+      orgSlug,
+      outlet?.id,
+      location?.latitude,
+      location?.longitude,
+    ],
+    queryFn: () =>
+      fetchDeliveryQuote(orgSlug, {
+        lat: location!.latitude,
+        lng: location!.longitude,
+        outletId: outlet?.id,
+      }),
     enabled: !!orgSlug && !!location && modes.includes("delivery"),
     staleTime: 5 * 60 * 1000,
     retry: false,
@@ -55,7 +66,9 @@ export function DeliveryReturnsBox({ orgSlug, outlet, showReturns }: DeliveryRet
         // Inside the outlet's pickup-only radius: not a refusal.
         delivery = atOutletNote(outlet?.name);
       } else {
-        delivery = [notDeliverableNote(place, outletArea(outlet)), reachNote(q)].filter(Boolean).join(" ");
+        delivery = [notDeliverableNote(place, outletArea(outlet)), reachNote(q)]
+          .filter(Boolean)
+          .join(" ");
       }
     } else if (coverage.data && coverage.data.zones.length > 0) {
       const c = coverage.data;
@@ -72,13 +85,37 @@ export function DeliveryReturnsBox({ orgSlug, outlet, showReturns }: DeliveryRet
 
   if (!delivery && !pickup && !returns) return null;
   const rows: { key: string; icon: React.ReactNode; title: string; body: string }[] = [];
-  if (delivery) rows.push({ key: "delivery", icon: <Truck className="size-5" aria-hidden />, title: "Delivery", body: delivery });
-  if (pickup) rows.push({ key: "pickup", icon: <MapPin className="size-5" aria-hidden />, title: "Pickup", body: pickup });
-  if (returns) rows.push({ key: "returns", icon: <RotateCcw className="size-5" aria-hidden />, title: "Returns", body: returns });
+  if (delivery)
+    rows.push({
+      key: "delivery",
+      icon: <Truck className="size-5" aria-hidden />,
+      title: "Delivery",
+      body: delivery,
+    });
+  if (pickup)
+    rows.push({
+      key: "pickup",
+      icon: <MapPin className="size-5" aria-hidden />,
+      title: "Pickup",
+      body: pickup,
+    });
+  if (returns)
+    rows.push({
+      key: "returns",
+      icon: <RotateCcw className="size-5" aria-hidden />,
+      title: "Returns",
+      body: returns,
+    });
 
   return (
-    <section aria-labelledby="delivery-returns-title" className="rounded-2xl border border-border bg-card">
-      <h2 id="delivery-returns-title" className="border-b border-border px-4 py-3 text-sm font-semibold text-foreground">
+    <section
+      aria-labelledby="delivery-returns-title"
+      className="rounded-2xl border border-border bg-card"
+    >
+      <h2
+        id="delivery-returns-title"
+        className="border-b border-border px-4 py-3 text-sm font-semibold text-foreground"
+      >
         Delivery and returns
       </h2>
       <ul className="divide-y divide-border">

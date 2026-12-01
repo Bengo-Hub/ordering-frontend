@@ -16,18 +16,30 @@ import { isDeliveryFulfillment, RIDER_PROGRESS } from "@/lib/order-timeline";
 export function OrderStatusPanel({ order }: { order: Order }) {
   const meta = order.metadata ?? {};
   const delivery = isDeliveryFulfillment(order.fulfillmentType);
-  const finished = ["delivered", "completed", "cancelled", "refunded", "failed"].includes(order.status);
+  const finished = ["delivered", "completed", "cancelled", "refunded", "failed"].includes(
+    order.status,
+  );
   const riderProgress = RIDER_PROGRESS[String(meta.delivery_status ?? "")];
-  const awaitingMpesaCheck = meta.payment_channel === "mpesa_manual" && order.paymentStatus !== "paid";
+  const awaitingMpesaCheck =
+    meta.payment_channel === "mpesa_manual" && order.paymentStatus !== "paid";
   // Delivery: the rider's proof-of-delivery code. Pickup: the code the counter asks for at handover.
   const pickup = order.fulfillmentType === "pickup";
   const showCode = (delivery || pickup) && !finished && !!order.podCode;
   const scheduledFor = order.scheduledFor;
   // Placed and paid (or pay-later) but the outlet has not accepted it yet (manual acceptance).
-  const payLater = /cod|cash/i.test(order.paymentMethod ?? "") || meta.payment_channel === "mpesa_manual";
-  const awaitingAcceptance = order.status === "pending" && (order.paymentStatus === "paid" || payLater);
+  const payLater =
+    /cod|cash/i.test(order.paymentMethod ?? "") || meta.payment_channel === "mpesa_manual";
+  const awaitingAcceptance =
+    order.status === "pending" && (order.paymentStatus === "paid" || payLater);
 
-  if (!showCode && !riderProgress && !awaitingMpesaCheck && !awaitingAcceptance && !(scheduledFor && !finished)) return null;
+  if (
+    !showCode &&
+    !riderProgress &&
+    !awaitingMpesaCheck &&
+    !awaitingAcceptance &&
+    !(scheduledFor && !finished)
+  )
+    return null;
 
   return (
     <Card>
@@ -35,7 +47,9 @@ export function OrderStatusPanel({ order }: { order: Order }) {
         {awaitingAcceptance && (
           <p className="flex items-start gap-2 text-sm">
             <Hourglass className="mt-0.5 size-4 text-primary" />
-            <span>Your order has been sent. We will let you know as soon as the outlet accepts it.</span>
+            <span>
+              Your order has been sent. We will let you know as soon as the outlet accepts it.
+            </span>
           </p>
         )}
         {scheduledFor && !finished && (
@@ -43,7 +57,11 @@ export function OrderStatusPanel({ order }: { order: Order }) {
             <CalendarClock className="size-4 text-primary" />
             Scheduled for{" "}
             <span className="font-semibold">
-              {formatDateTime(scheduledFor, { weekday: "short", hour: "2-digit", minute: "2-digit" })}
+              {formatDateTime(scheduledFor, {
+                weekday: "short",
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
             </span>
           </p>
         )}
@@ -52,8 +70,8 @@ export function OrderStatusPanel({ order }: { order: Order }) {
             <ShieldCheck className="mt-0.5 size-4 text-amber-600" />
             <span>
               We are confirming your M-Pesa payment
-              {typeof meta.mpesa_code === "string" ? ` (${meta.mpesa_code})` : ""}. Your order is being
-              prepared in the meantime.
+              {typeof meta.mpesa_code === "string" ? ` (${meta.mpesa_code})` : ""}. Your order is
+              being prepared in the meantime.
             </span>
           </p>
         )}
@@ -68,7 +86,9 @@ export function OrderStatusPanel({ order }: { order: Order }) {
             <div className="flex items-center gap-2">
               <KeyRound className="size-4 text-primary" />
               <div>
-                <p className="text-sm font-medium">{delivery ? "Delivery code" : "Collection code"}</p>
+                <p className="text-sm font-medium">
+                  {delivery ? "Delivery code" : "Collection code"}
+                </p>
                 <p className="text-xs text-muted-foreground">
                   {delivery
                     ? "Give this code to the rider when you receive your order."
@@ -76,7 +96,9 @@ export function OrderStatusPanel({ order }: { order: Order }) {
                 </p>
               </div>
             </div>
-            <span className="font-mono text-2xl font-bold tracking-[0.3em] text-foreground">{order.podCode}</span>
+            <span className="font-mono text-2xl font-bold tracking-[0.3em] text-foreground">
+              {order.podCode}
+            </span>
           </div>
         )}
       </CardContent>

@@ -21,7 +21,9 @@ export default function OrgNotFound() {
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-4 text-center">
       <h1 className="text-2xl font-semibold">Page not found</h1>
-      <p className="text-muted-foreground">The page you’re looking for doesn’t exist or was moved.</p>
+      <p className="text-muted-foreground">
+        The page you’re looking for doesn’t exist or was moved.
+      </p>
       <div className="flex gap-2">
         <Button asChild variant="default">
           <Link href={orgRoute(orgSlug, "/")}>Home</Link>

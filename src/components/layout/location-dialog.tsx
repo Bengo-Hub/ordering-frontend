@@ -50,17 +50,32 @@ export function LocationDialog({ open, onOpenChange }: LocationDialogProps) {
             allowOutside
             confirmLabel="Use this location"
             onConfirm={(p) => {
-              setDeliveryLocation({ address: p.address, latitude: p.lat, longitude: p.lng, placeName: p.placeName });
+              setDeliveryLocation({
+                address: p.address,
+                latitude: p.lat,
+                longitude: p.lng,
+                placeName: p.placeName,
+              });
               onOpenChange(false);
             }}
           />
         )}
 
         <div className="mt-2 flex gap-2">
-          <Button variant={!isScheduled ? "default" : "outline"} size="sm" className="flex-1" onClick={() => setIsScheduled(false)}>
+          <Button
+            variant={!isScheduled ? "default" : "outline"}
+            size="sm"
+            className="flex-1"
+            onClick={() => setIsScheduled(false)}
+          >
             {diningMode === "pickup" ? "Pick up now" : "Deliver now"}
           </Button>
-          <Button variant={isScheduled ? "default" : "outline"} size="sm" className="flex-1" onClick={() => setIsScheduled(true)}>
+          <Button
+            variant={isScheduled ? "default" : "outline"}
+            size="sm"
+            className="flex-1"
+            onClick={() => setIsScheduled(true)}
+          >
             <Clock className="mr-1.5 size-4" />
             Schedule
           </Button>
@@ -81,7 +96,11 @@ export function LocationDialog({ open, onOpenChange }: LocationDialogProps) {
                       type="button"
                       disabled={!pinned}
                       onClick={() => {
-                        setDeliveryLocation({ address: a.address_line1, latitude: a.latitude!, longitude: a.longitude! });
+                        setDeliveryLocation({
+                          address: a.address_line1,
+                          latitude: a.latitude!,
+                          longitude: a.longitude!,
+                        });
                         onOpenChange(false);
                       }}
                       className={cn(
@@ -102,7 +121,9 @@ export function LocationDialog({ open, onOpenChange }: LocationDialogProps) {
                             </span>
                           )}
                         </p>
-                        <p className="truncate text-sm text-muted-foreground">{pinned ? a.address_line1 : "No map location"}</p>
+                        <p className="truncate text-sm text-muted-foreground">
+                          {pinned ? a.address_line1 : "No map location"}
+                        </p>
                       </div>
                     </button>
                   );

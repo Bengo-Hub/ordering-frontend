@@ -42,11 +42,7 @@ export function SiteShell({
       <div className="flex flex-1">
         {/* Main Content - extra bottom padding on mobile for bottom nav */}
         <main
-          className={cn(
-            "min-w-0 flex-1",
-            !hideBottomNav && "pb-[72px] md:pb-0",
-            mainClassName,
-          )}
+          className={cn("min-w-0 flex-1", !hideBottomNav && "pb-[72px] md:pb-0", mainClassName)}
         >
           {children}
         </main>

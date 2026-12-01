@@ -48,7 +48,7 @@ export function useOrder(
     refetchInterval: (query) => {
       if (!options?.refetchWhilePending || !query.state.data) return false;
       const status = (query.state.data as { status?: string }).status;
-      if (['delivered', 'completed', 'cancelled'].includes(status ?? '')) return false;
+      if (["delivered", "completed", "cancelled"].includes(status ?? "")) return false;
       return intervalMs;
     },
   });
@@ -98,7 +98,10 @@ export function useCreateOrder() {
   });
 }
 
-export function useCancelOrder(opts?: { guest?: boolean | undefined; sessionId?: string | undefined }) {
+export function useCancelOrder(opts?: {
+  guest?: boolean | undefined;
+  sessionId?: string | undefined;
+}) {
   const slug = useOrgSlug();
   const queryClient = useQueryClient();
   return useMutation({
@@ -116,8 +119,15 @@ export function useRateOrder() {
   const slug = useOrgSlug();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ orderId, rating, comment }: { orderId: string; rating: number; comment: string }) =>
-      rateOrder(slug, orderId, rating, comment),
+    mutationFn: ({
+      orderId,
+      rating,
+      comment,
+    }: {
+      orderId: string;
+      rating: number;
+      comment: string;
+    }) => rateOrder(slug, orderId, rating, comment),
     onSuccess: (_data, { orderId }) => {
       queryClient.invalidateQueries({ queryKey: orderKeys.detail(orderId) });
     },
@@ -128,7 +138,10 @@ export function useRateOrder() {
  * Starts another payment for an unpaid online order (signed-in owner route, or the guest route on
  * the public order page). The caller opens the payment modal with the returned intent.
  */
-export function useRetryOrderPayment(opts?: { guest?: boolean | undefined; sessionId?: string | undefined }) {
+export function useRetryOrderPayment(opts?: {
+  guest?: boolean | undefined;
+  sessionId?: string | undefined;
+}) {
   const slug = useOrgSlug();
   const queryClient = useQueryClient();
   return useMutation({
@@ -151,7 +164,16 @@ export function useInitiateMpesaPayment() {
 export function useApplyPromoCode() {
   const slug = useOrgSlug();
   return useMutation({
-    mutationFn: ({ code, cafeId, items, subtotal }: { code: string; cafeId: string; items: PromoValidateLine[]; subtotal: number }) =>
-      applyPromoCode(slug, code, cafeId, items, subtotal),
+    mutationFn: ({
+      code,
+      cafeId,
+      items,
+      subtotal,
+    }: {
+      code: string;
+      cafeId: string;
+      items: PromoValidateLine[];
+      subtotal: number;
+    }) => applyPromoCode(slug, code, cafeId, items, subtotal),
   });
 }

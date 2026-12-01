@@ -7,7 +7,11 @@
  * it to localStorage in this mode.
  */
 
-import { createCookieSession, type CookieSession, type CookieSessionState } from "@bengo-hub/shared-ui-lib/auth";
+import {
+  createCookieSession,
+  type CookieSession,
+  type CookieSessionState,
+} from "@bengo-hub/shared-ui-lib/auth";
 import { serviceUrl } from "@/lib/service-urls";
 import { useAuthStore } from "@/store/auth";
 import type { SessionTokens } from "./types";

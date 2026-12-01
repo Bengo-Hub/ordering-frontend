@@ -34,15 +34,11 @@ export interface UpdateEncryptionKeyRequest {
 // ─── API Functions ───────────────────────────────────────────────────
 
 /** GET the current encryption-key status. */
-export async function getEncryptionKeyStatus(
-  slug: string,
-): Promise<EncryptionKeyStatus> {
+export async function getEncryptionKeyStatus(slug: string): Promise<EncryptionKeyStatus> {
   const res = await api.get(`${slug}/admin/encryption-key`);
   const body = (res.data ?? {}) as Partial<EncryptionKeyStatus>;
   const source: EncryptionKeySource =
-    body.source === "db" || body.source === "env" || body.source === "dev"
-      ? body.source
-      : "dev";
+    body.source === "db" || body.source === "env" || body.source === "dev" ? body.source : "dev";
   return {
     configured: !!body.configured,
     source,

@@ -1,26 +1,26 @@
-'use client';
+"use client";
 
-import { useQuery } from '@tanstack/react-query';
-import { useAuthStore } from '@/store/auth';
-import type { UsageAlert } from '@bengo-hub/shared-ui-lib/subscription';
+import { useQuery } from "@tanstack/react-query";
+import { useAuthStore } from "@/store/auth";
+import type { UsageAlert } from "@bengo-hub/shared-ui-lib/subscription";
 import { serviceUrl } from "@/lib/service-urls";
 
-const SUBSCRIPTIONS_API_URL = serviceUrl('subscriptions');
+const SUBSCRIPTIONS_API_URL = serviceUrl("subscriptions");
 
 export function useUsageAlerts(): UsageAlert[] {
   const token = useAuthStore((s) => s.session?.accessToken);
   const user = useAuthStore((s) => s.user);
   const isPlatformOwner =
-    !!(user as any)?.is_platform_owner || (user as any)?.tenant_slug === 'codevertex';
+    !!(user as any)?.is_platform_owner || (user as any)?.tenant_slug === "codevertex";
 
   const { data } = useQuery<UsageAlert[]>({
-    queryKey: ['usage-alerts', (user as any)?.tenant_id],
+    queryKey: ["usage-alerts", (user as any)?.tenant_id],
     queryFn: async () => {
       const resp = await fetch(`${SUBSCRIPTIONS_API_URL}/api/v1/usage/alerts`, {
         headers: {
           Authorization: `Bearer ${token}`,
-          'X-Tenant-ID': (user as any)?.tenant_id ?? '',
-          'X-Tenant-Slug': (user as any)?.tenant_slug ?? '',
+          "X-Tenant-ID": (user as any)?.tenant_id ?? "",
+          "X-Tenant-Slug": (user as any)?.tenant_slug ?? "",
         },
       });
       if (!resp.ok) return [];

@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from "react";
 
 export function usePWAUpdate() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+    if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
 
     let registration: ServiceWorkerRegistration | null = null;
 
@@ -17,11 +17,11 @@ export function usePWAUpdate() {
         setWaitingWorker(reg.waiting);
         setUpdateAvailable(true);
       }
-      reg.addEventListener('updatefound', () => {
+      reg.addEventListener("updatefound", () => {
         const newWorker = reg.installing;
         if (!newWorker) return;
-        newWorker.addEventListener('statechange', () => {
-          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+        newWorker.addEventListener("statechange", () => {
+          if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
             setWaitingWorker(newWorker);
             setUpdateAvailable(true);
           }
@@ -30,20 +30,24 @@ export function usePWAUpdate() {
     });
 
     const interval = setInterval(() => {
-      registration?.update().catch(() => { /* offline */ });
+      registration?.update().catch(() => {
+        /* offline */
+      });
     }, 60_000);
 
-    const onControllerChange = () => { window.location.reload(); };
-    navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+    const onControllerChange = () => {
+      window.location.reload();
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
 
     return () => {
       clearInterval(interval);
-      navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+      navigator.serviceWorker.removeEventListener("controllerchange", onControllerChange);
     };
   }, []);
 
   const applyUpdate = useCallback(() => {
-    waitingWorker?.postMessage({ type: 'SKIP_WAITING' });
+    waitingWorker?.postMessage({ type: "SKIP_WAITING" });
   }, [waitingWorker]);
 
   return { updateAvailable, applyUpdate };

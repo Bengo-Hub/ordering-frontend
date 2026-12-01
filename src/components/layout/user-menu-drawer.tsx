@@ -168,7 +168,11 @@ export function UserMenuDrawer({ open, onOpenChange }: UserMenuDrawerProps) {
       : []),
     // The store's own top-level categories (a fixed Grocery/Alcohol/Flowers list linked to
     // categories no store has).
-    ...topCategories.map((c) => ({ icon: Store, label: c.name, href: `/catalog?category=${c.id}` })),
+    ...topCategories.map((c) => ({
+      icon: Store,
+      label: c.name,
+      href: `/catalog?category=${c.id}`,
+    })),
   ];
 
   if (!open) return null;

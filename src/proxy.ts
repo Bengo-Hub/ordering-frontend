@@ -9,10 +9,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { SERVICE_URLS, isTenantDomain } from "@/lib/service-urls";
-import { normaliseHost, resolveTenantHost, slugForHost, tenantRewritePath } from "@/lib/tenant-domains";
+import {
+  normaliseHost,
+  resolveTenantHost,
+  slugForHost,
+  tenantRewritePath,
+} from "@/lib/tenant-domains";
 
 export async function proxy(request: NextRequest) {
-  const host = normaliseHost(request.headers.get("x-forwarded-host") ?? request.headers.get("host"));
+  const host = normaliseHost(
+    request.headers.get("x-forwarded-host") ?? request.headers.get("host"),
+  );
   let slug = slugForHost(host);
   if (!slug && isTenantDomain(host)) slug = await resolveTenantHost(host, SERVICE_URLS.sso);
   if (!slug) return NextResponse.next();

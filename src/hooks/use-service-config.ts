@@ -25,10 +25,8 @@ function getTenantId(): string | null {
 
 export const serviceConfigKeys = {
   all: ["service-config"] as const,
-  tenant: (tenantId: string) =>
-    [...serviceConfigKeys.all, "tenant", tenantId] as const,
-  admin: (tenantId: string) =>
-    [...serviceConfigKeys.all, "admin", tenantId] as const,
+  tenant: (tenantId: string) => [...serviceConfigKeys.all, "tenant", tenantId] as const,
+  admin: (tenantId: string) => [...serviceConfigKeys.all, "admin", tenantId] as const,
 };
 
 // ─── Queries ─────────────────────────────────────────────────────────

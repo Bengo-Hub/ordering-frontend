@@ -26,13 +26,18 @@ export function useDeliveryCoverage(outletId?: string | null) {
 }
 
 /** Live delivery quote for a pin. Keyed to about 11 m so dragging does not refetch constantly. */
-export function useDeliveryQuote(point: LatLng | null, outletId?: string | null, orderTotal?: number) {
+export function useDeliveryQuote(
+  point: LatLng | null,
+  outletId?: string | null,
+  orderTotal?: number,
+) {
   const slug = useOrgSlug();
   const lat = point ? round4(point.lat) : null;
   const lng = point ? round4(point.lng) : null;
   return useQuery({
     queryKey: ["delivery-quote", slug, lat, lng, outletId ?? null],
-    queryFn: () => fetchDeliveryQuote(slug, { lat: point!.lat, lng: point!.lng, outletId, orderTotal }),
+    queryFn: () =>
+      fetchDeliveryQuote(slug, { lat: point!.lat, lng: point!.lng, outletId, orderTotal }),
     enabled: !!slug && lat != null && lng != null,
     staleTime: 60_000,
     placeholderData: keepPreviousData,

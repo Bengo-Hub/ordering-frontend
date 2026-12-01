@@ -27,8 +27,10 @@ export function normaliseHost(host: string | null | undefined): string {
 
 /** Framework, API and static paths that must never be prefixed with the tenant slug. */
 function isPassthrough(pathname: string): boolean {
-  if (/^\/(_next|_svc|api|brand|icons|images|illustrations|fonts)(\/|$)/.test(pathname)) return true;
-  if (pathname === "/healthz" || pathname === "/favicon.ico" || pathname === "/robots.txt") return true;
+  if (/^\/(_next|_svc|api|brand|icons|images|illustrations|fonts)(\/|$)/.test(pathname))
+    return true;
+  if (pathname === "/healthz" || pathname === "/favicon.ico" || pathname === "/robots.txt")
+    return true;
   // A last segment with a file extension is a static file (sw.js, manifest.webmanifest, logo.png).
   return /\.[a-z0-9]+$/i.test(pathname.split("/").pop() ?? "");
 }
@@ -54,7 +56,10 @@ const RESOLVE_TTL_MS = 60_000;
  * `/api/v1/domains/resolve` (only domains connected to the ordering storefront count). Cached for a
  * minute per host, misses included, so an unknown host costs one lookup a minute at most.
  */
-export async function resolveTenantHost(host: string, authBase: string): Promise<string | undefined> {
+export async function resolveTenantHost(
+  host: string,
+  authBase: string,
+): Promise<string | undefined> {
   const h = normaliseHost(host);
   if (!h) return undefined;
   const hit = resolved.get(h);
@@ -67,7 +72,8 @@ export async function resolveTenantHost(host: string, authBase: string): Promise
     });
     if (res.ok) {
       const body = (await res.json()) as { tenant_slug?: string; service?: string };
-      if (body.service === "ordering" && body.tenant_slug && /^[a-z0-9-]+$/i.test(body.tenant_slug)) slug = body.tenant_slug;
+      if (body.service === "ordering" && body.tenant_slug && /^[a-z0-9-]+$/i.test(body.tenant_slug))
+        slug = body.tenant_slug;
     }
   } catch {
     slug = undefined; // auth-api unreachable: serve the host as is and try again next minute

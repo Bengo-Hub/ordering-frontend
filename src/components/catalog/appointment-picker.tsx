@@ -62,7 +62,11 @@ interface BookedSlots {
 }
 
 /** Booked intervals at the outlet for a day (public, no customer data) from the POS calendar. */
-function useBookedSlots(tenantSlug: string | undefined, outletId: string | null | undefined, date: string) {
+function useBookedSlots(
+  tenantSlug: string | undefined,
+  outletId: string | null | undefined,
+  date: string,
+) {
   return useQuery<BookedSlots>({
     queryKey: ["appointment-booked-slots", tenantSlug, outletId, date],
     queryFn: async () => {
@@ -78,7 +82,12 @@ function useBookedSlots(tenantSlug: string | undefined, outletId: string | null 
 }
 
 /** A slot is taken when the bookings overlapping it already fill the outlet's parallel capacity. */
-function slotTaken(date: string, time: string, durationMinutes: number, booked?: BookedSlots): boolean {
+function slotTaken(
+  date: string,
+  time: string,
+  durationMinutes: number,
+  booked?: BookedSlots,
+): boolean {
   if (!booked?.booked_slots?.length) return false;
   const start = new Date(`${date}T${time}:00`).getTime();
   const end = start + durationMinutes * 60_000;
@@ -95,7 +104,12 @@ function generateDays(): { date: string; label: string; dayLabel: string }[] {
     const d = new Date(now);
     d.setDate(d.getDate() + i);
     const dateStr = localDate(d);
-    const dayLabel = i === 0 ? "Today" : i === 1 ? "Tomorrow" : d.toLocaleDateString("en-US", { weekday: "short" });
+    const dayLabel =
+      i === 0
+        ? "Today"
+        : i === 1
+          ? "Tomorrow"
+          : d.toLocaleDateString("en-US", { weekday: "short" });
     const label = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
     days.push({ date: dateStr, label, dayLabel });
   }
@@ -178,9 +192,7 @@ export function AppointmentPicker({
                 <SelectItem key={s.id} value={s.id}>
                   {s.name}
                   {s.specialization && (
-                    <span className="ml-1 text-xs text-muted-foreground">
-                      ({s.specialization})
-                    </span>
+                    <span className="ml-1 text-xs text-muted-foreground">({s.specialization})</span>
                   )}
                 </SelectItem>
               ))}

@@ -18,10 +18,15 @@ export function ServiceSteps({ orgSlug }: { orgSlug: string }) {
         <h2 id="service-steps-title" className="text-lg font-bold text-foreground sm:text-xl">
           How it works
         </h2>
-        {outlet.serviceProfileLabel && <p className="mt-1 text-sm text-muted-foreground">{outlet.serviceProfileLabel}</p>}
+        {outlet.serviceProfileLabel && (
+          <p className="mt-1 text-sm text-muted-foreground">{outlet.serviceProfileLabel}</p>
+        )}
         <ol className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {outlet.serviceStages.map((stage, i) => (
-            <li key={stage} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
+            <li
+              key={stage}
+              className="flex items-center gap-3 rounded-xl border border-border bg-card p-3"
+            >
               <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-muted text-sm font-bold text-brand-emphasis">
                 {i + 1}
               </span>

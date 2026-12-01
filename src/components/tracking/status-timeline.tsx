@@ -29,7 +29,8 @@ const STEPS = [
 
 function stepIndex(status: string): number {
   // Map alternative status names to canonical step keys
-  const normalised = status === "out_for_delivery" ? "enroute" : status === "completed" ? "delivered" : status;
+  const normalised =
+    status === "out_for_delivery" ? "enroute" : status === "completed" ? "delivered" : status;
   return STEPS.findIndex((s) => s.key === normalised);
 }
 
@@ -69,9 +70,7 @@ export function StatusTimeline({ currentStatus, events }: StatusTimelineProps) {
                 <div
                   className={cn(
                     "my-1 h-6 w-0.5 rounded-full",
-                    isCompleted
-                      ? "bg-green-600 dark:bg-green-400"
-                      : "bg-muted-foreground/20",
+                    isCompleted ? "bg-green-600 dark:bg-green-400" : "bg-muted-foreground/20",
                   )}
                 />
               )}

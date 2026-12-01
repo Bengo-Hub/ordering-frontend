@@ -1,7 +1,15 @@
 import { describe, it, expect } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 
-import { useCatalogItems, useCatalogItem, useFeaturedItems, useCategories, useOutlets, catalogKeys, outletKeys } from "@/hooks/use-catalog";
+import {
+  useCatalogItems,
+  useCatalogItem,
+  useFeaturedItems,
+  useCategories,
+  useOutlets,
+  catalogKeys,
+  outletKeys,
+} from "@/hooks/use-catalog";
 import { TestWrapper } from "../utils/test-wrapper";
 import { mockData } from "../mocks/handlers";
 
@@ -19,10 +27,10 @@ describe("useCatalogItems", () => {
   });
 
   it("keeps previous data on refetch (placeholderData)", async () => {
-    const { result, rerender } = renderHook(
-      ({ filters }) => useCatalogItems(tenantSlug, filters),
-      { wrapper: TestWrapper, initialProps: { filters: undefined as undefined } },
-    );
+    const { result, rerender } = renderHook(({ filters }) => useCatalogItems(tenantSlug, filters), {
+      wrapper: TestWrapper,
+      initialProps: { filters: undefined as undefined },
+    });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data?.data).toHaveLength(2);
@@ -34,7 +42,9 @@ describe("useCatalogItems", () => {
 
 describe("useCatalogItem", () => {
   it("fetches single item by id", async () => {
-    const { result } = renderHook(() => useCatalogItem(tenantSlug, "item-1"), { wrapper: TestWrapper });
+    const { result } = renderHook(() => useCatalogItem(tenantSlug, "item-1"), {
+      wrapper: TestWrapper,
+    });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 

@@ -39,7 +39,10 @@ export function retryUntilClock(info: PaymentRetryInfo | undefined): string {
  * Staff label for an order still waiting for an online payment, or null when the order is not
  * waiting. Such an order can never be accepted until it is paid.
  */
-export function awaitingPaymentLabel(info: PaymentRetryInfo | undefined, now: number): string | null {
+export function awaitingPaymentLabel(
+  info: PaymentRetryInfo | undefined,
+  now: number,
+): string | null {
   if (!info) return null;
   const clock = retryUntilClock(info);
   if (canRetryPayment(info, now) && clock) return `Awaiting payment (retry open until ${clock})`;

@@ -15,12 +15,7 @@ import { api } from "./base";
 // every other ordering route via useOrgSlug().
 
 /** RefundStatus — domain.go:60–64. */
-export type RefundStatus =
-  | "pending"
-  | "processing"
-  | "succeeded"
-  | "failed"
-  | "cancelled";
+export type RefundStatus = "pending" | "processing" | "succeeded" | "failed" | "cancelled";
 
 /** RefundReason — domain.go:71–76. */
 export type RefundReason =
@@ -89,10 +84,7 @@ export async function getRefund(slug: string, id: string): Promise<Refund> {
 }
 
 /** Create a refund against a payment. */
-export async function createRefund(
-  slug: string,
-  body: CreateRefundRequest,
-): Promise<Refund> {
+export async function createRefund(slug: string, body: CreateRefundRequest): Promise<Refund> {
   const res = await api.post(`${slug}/admin/refunds`, body);
   return res.data;
 }

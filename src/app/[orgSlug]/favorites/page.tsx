@@ -9,7 +9,7 @@ type FavoritesPageProps = {
 
 export default async function FavoritesPage({ searchParams }: FavoritesPageProps) {
   const params = await searchParams;
-  
+
   return (
     <SiteShell>
       <section className="border-b border-border bg-brand-surface/60 py-6 sm:py-10 md:py-16">
@@ -22,12 +22,13 @@ export default async function FavoritesPage({ searchParams }: FavoritesPageProps
               Your Favorite Items
             </h1>
             <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Quickly access the items you love most. Browse your curated list and add them to your cart in one click.
+              Quickly access the items you love most. Browse your curated list and add them to your
+              cart in one click.
             </p>
           </div>
         </div>
       </section>
-      
+
       <div id="favorites-browser">
         <MenuDiscovery
           initialCategory={params.category}

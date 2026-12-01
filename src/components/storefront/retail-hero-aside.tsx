@@ -37,7 +37,10 @@ export function RetailHeroAside({ orgSlug, supportPhone, outlet }: RetailHeroAsi
       title: "Call or WhatsApp to order",
       body: (
         <span className="flex flex-wrap gap-x-3">
-          <a className="font-semibold text-brand-emphasis hover:underline" href={`tel:${supportPhone.replace(/\s+/g, "")}`}>
+          <a
+            className="font-semibold text-brand-emphasis hover:underline"
+            href={`tel:${supportPhone.replace(/\s+/g, "")}`}
+          >
             {supportPhone}
           </a>
           <a
@@ -61,8 +64,13 @@ export function RetailHeroAside({ orgSlug, supportPhone, outlet }: RetailHeroAsi
         outlet.deliveryFee === "at-outlet"
           ? atOutletNote(outlet.name)
           : outlet.deliveryFee === "not-deliverable"
-          ? notDeliverableNote(place, outletArea(outlet))
-          : [outlet.deliveryTime, outlet.deliveryFee ? deliveryFeeLabel(outlet.deliveryFee, place) : ""].filter(Boolean).join(", "),
+            ? notDeliverableNote(place, outletArea(outlet))
+            : [
+                outlet.deliveryTime,
+                outlet.deliveryFee ? deliveryFeeLabel(outlet.deliveryFee, place) : "",
+              ]
+                .filter(Boolean)
+                .join(", "),
     });
   }
   if (outlet?.address) {
@@ -78,7 +86,10 @@ export function RetailHeroAside({ orgSlug, supportPhone, outlet }: RetailHeroAsi
     icon: <PackageSearch className="size-5" aria-hidden />,
     title: "Track your order",
     body: (
-      <Link className="font-semibold text-brand-emphasis hover:underline" href={orgRoute(orgSlug, "/orders")}>
+      <Link
+        className="font-semibold text-brand-emphasis hover:underline"
+        href={orgRoute(orgSlug, "/orders")}
+      >
         See your orders
       </Link>
     ),
@@ -87,8 +98,13 @@ export function RetailHeroAside({ orgSlug, supportPhone, outlet }: RetailHeroAsi
   return (
     <ul className="grid h-full gap-3" aria-label="How to shop with us">
       {tiles.slice(0, 4).map((t) => (
-        <li key={t.key} className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-muted text-brand-emphasis">{t.icon}</span>
+        <li
+          key={t.key}
+          className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4"
+        >
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-muted text-brand-emphasis">
+            {t.icon}
+          </span>
           <span className="min-w-0 text-sm">
             <span className="block font-semibold text-foreground">{t.title}</span>
             <span className="block break-words text-muted-foreground">{t.body}</span>

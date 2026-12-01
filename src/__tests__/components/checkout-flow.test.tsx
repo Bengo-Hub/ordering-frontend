@@ -19,7 +19,9 @@ vi.mock("next/navigation", () => ({
 
 // Mock SiteShell to simplify rendering
 vi.mock("@/components/layout/site-shell", () => ({
-  SiteShell: ({ children }: { children: React.ReactNode }) => <div data-testid="site-shell">{children}</div>,
+  SiteShell: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="site-shell">{children}</div>
+  ),
 }));
 
 // The map is WebGL; jsdom cannot render it.
@@ -99,11 +101,25 @@ describe("CheckoutPage", () => {
       user: { id: "u1", email: "test@test.com", name: "Test" } as never,
     });
     useCartStore.setState({
-      items: [{ id: "item-1", name: "Latte", quantity: 1, price: 350, total: 350, outletId: "outlet-1" } as never],
+      items: [
+        {
+          id: "item-1",
+          name: "Latte",
+          quantity: 1,
+          price: 350,
+          total: 350,
+          outletId: "outlet-1",
+        } as never,
+      ],
     });
     useDiningModeStore.setState({
       mode: "delivery",
-      deliveryLocation: { address: "Bugengi Market", latitude: 0.47, longitude: 34.16, placeName: "Bugengi Market" },
+      deliveryLocation: {
+        address: "Bugengi Market",
+        latitude: 0.47,
+        longitude: 34.16,
+        placeName: "Bugengi Market",
+      },
     });
 
     renderCheckout();
@@ -139,7 +155,9 @@ describe("CheckoutPage", () => {
 
     renderCheckout();
 
-    expect(await screen.findByText("Pay now with M-Pesa (prompt on your phone)")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Pay now with M-Pesa (prompt on your phone)"),
+    ).toBeInTheDocument();
     expect(await screen.findByText("Pay on delivery")).toBeInTheDocument();
   });
 });

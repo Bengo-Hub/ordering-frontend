@@ -17,25 +17,28 @@
  * Usage:
  *   catch (e) { toast.error(await apiErrorMessage(e, 'Failed to save')); }
  */
-export async function apiErrorMessage(err: unknown, fallback = 'Something went wrong'): Promise<string> {
+export async function apiErrorMessage(
+  err: unknown,
+  fallback = "Something went wrong",
+): Promise<string> {
   try {
     if (err == null) return fallback;
-    if (typeof err === 'string') return err.trim() || fallback;
+    if (typeof err === "string") return err.trim() || fallback;
 
     const anyErr = err as Record<string, unknown>;
 
-    if (typeof anyErr.normalizedMessage === 'string' && anyErr.normalizedMessage.trim()) {
+    if (typeof anyErr.normalizedMessage === "string" && anyErr.normalizedMessage.trim()) {
       return anyErr.normalizedMessage.trim();
     }
 
     const response = anyErr.response as { data?: unknown; statusText?: string } | undefined;
-    if (response && 'data' in response) {
+    if (response && "data" in response) {
       const fromData = await messageFromBody(response.data);
       if (fromData) return fromData;
       if (response.statusText) return response.statusText;
     }
 
-    if (typeof anyErr.message === 'string' && anyErr.message.trim()) {
+    if (typeof anyErr.message === "string" && anyErr.message.trim()) {
       return anyErr.message.trim();
     }
   } catch {
@@ -46,30 +49,30 @@ export async function apiErrorMessage(err: unknown, fallback = 'Something went w
 
 async function messageFromBody(data: unknown): Promise<string | null> {
   if (data == null) return null;
-  if (typeof Blob !== 'undefined' && data instanceof Blob) {
+  if (typeof Blob !== "undefined" && data instanceof Blob) {
     return messageFromString(await data.text());
   }
-  if (typeof data === 'string') return messageFromString(data);
-  if (typeof data === 'object') return messageFromObject(data as Record<string, unknown>);
+  if (typeof data === "string") return messageFromString(data);
+  if (typeof data === "object") return messageFromObject(data as Record<string, unknown>);
   return null;
 }
 
 function messageFromString(text: string): string | null {
   const trimmed = text?.trim();
   if (!trimmed) return null;
-  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+  if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
     try {
       return messageFromObject(JSON.parse(trimmed));
     } catch {
       /* not JSON */
     }
   }
-  if (trimmed.startsWith('<')) return null;
+  if (trimmed.startsWith("<")) return null;
   return trimmed;
 }
 
 function messageFromObject(obj: unknown): string | null {
-  if (!obj || typeof obj !== 'object') return null;
+  if (!obj || typeof obj !== "object") return null;
   const o = obj as Record<string, unknown>;
   return (
     pickString(o.message) ??
@@ -81,5 +84,5 @@ function messageFromObject(obj: unknown): string | null {
 }
 
 function pickString(v: unknown): string | null {
-  return typeof v === 'string' && v.trim() ? v.trim() : null;
+  return typeof v === "string" && v.trim() ? v.trim() : null;
 }

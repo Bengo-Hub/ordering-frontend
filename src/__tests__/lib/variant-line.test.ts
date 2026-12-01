@@ -25,7 +25,13 @@ describe("variantCartFields", () => {
   });
 
   it("adds the product name when the variant name is only the option", () => {
-    const line = variantCartFields(item, { id: "v2", sku: "S2", name: "Large", price: 1, attributes: { size: "L" } });
+    const line = variantCartFields(item, {
+      id: "v2",
+      sku: "S2",
+      name: "Large",
+      price: 1,
+      attributes: { size: "L" },
+    });
     expect(line.name).toBe("T-shirt, L");
   });
 

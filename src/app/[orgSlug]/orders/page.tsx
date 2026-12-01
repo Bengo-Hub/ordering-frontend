@@ -88,8 +88,7 @@ export default function OrdersPage() {
 
   // "active" is not a real backend status — fetch all and filter client-side.
   // "completed" maps to both "delivered" and "completed" statuses.
-  const backendStatus =
-    tab === "cancelled" ? "cancelled" : undefined;
+  const backendStatus = tab === "cancelled" ? "cancelled" : undefined;
 
   const filters: { status?: string; limit?: number } = { limit: 50 };
   if (backendStatus) filters.status = backendStatus;
@@ -118,12 +117,12 @@ export default function OrdersPage() {
   const completedCount = allOrders.filter((o) =>
     ["delivered", "completed"].includes(o.status),
   ).length;
-  const cancelledCount = allOrders.filter((o) =>
-    ["cancelled", "failed"].includes(o.status),
-  ).length;
+  const cancelledCount = allOrders.filter((o) => ["cancelled", "failed"].includes(o.status)).length;
 
   return (
-    <RequireAuth roles={["customer", "member", "staff", "admin", "superuser", "manager", "cashier"]}>
+    <RequireAuth
+      roles={["customer", "member", "staff", "admin", "superuser", "manager", "cashier"]}
+    >
       <SiteShell>
         <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-4 sm:gap-6 sm:py-8">
           {/* Header */}
@@ -131,9 +130,7 @@ export default function OrdersPage() {
             <p className="text-sm font-semibold uppercase tracking-wide text-brand-emphasis">
               My Orders
             </p>
-            <h1 className="text-2xl font-semibold text-foreground sm:text-3xl">
-              Order History
-            </h1>
+            <h1 className="text-2xl font-semibold text-foreground sm:text-3xl">Order History</h1>
             <p className="text-sm text-muted-foreground">
               Track, reorder, and manage all your orders in one place.
             </p>
@@ -213,10 +210,7 @@ export default function OrdersPage() {
                 const isCompleted = ["delivered", "completed"].includes(order.status);
                 return (
                   <div key={order.id} className="group">
-                    <Link
-                      href={orgRoute(orgSlug, `/orders/${order.id}`)}
-                      className="block"
-                    >
+                    <Link href={orgRoute(orgSlug, `/orders/${order.id}`)} className="block">
                       <Card className="transition-colors hover:border-brand-emphasis/40 hover:bg-muted/30">
                         <CardContent className="flex items-center gap-4 py-4">
                           {/* Icon */}
@@ -238,9 +232,7 @@ export default function OrdersPage() {
                           {/* Details */}
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
-                              <p className="font-semibold text-foreground">
-                                #{order.orderNumber}
-                              </p>
+                              <p className="font-semibold text-foreground">#{order.orderNumber}</p>
                               <Badge variant={statusVariant(order.status)} className="gap-1">
                                 {statusIcon(order.status)}
                                 {order.status.replace(/_/g, " ")}

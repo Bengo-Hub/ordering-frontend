@@ -7,8 +7,19 @@ import type { ZoneShape } from "@bengo-hub/maps";
 import { useDebouncedSearch } from "@bengo-hub/shared-ui-lib/search";
 
 import { Button } from "@/components/ui/button";
-import { useDeliveryCoverage, useDeliveryQuote, usePlaceSearch, useReversePlace } from "@/hooks/use-delivery";
-import { NOT_SERVICEABLE_TEXT, quoteLabel, reachNote, type DeliveryQuote, type LatLng } from "@/lib/api/delivery";
+import {
+  useDeliveryCoverage,
+  useDeliveryQuote,
+  usePlaceSearch,
+  useReversePlace,
+} from "@/hooks/use-delivery";
+import {
+  NOT_SERVICEABLE_TEXT,
+  quoteLabel,
+  reachNote,
+  type DeliveryQuote,
+  type LatLng,
+} from "@/lib/api/delivery";
 import { cn } from "@/lib/utils";
 
 const DeliveryMap = dynamic(() => import("./delivery-map"), {
@@ -51,7 +62,9 @@ export function DeliveryLocationPicker({
   allowOutside = false,
   className,
 }: DeliveryLocationPickerProps) {
-  const [point, setPoint] = useState<LatLng | null>(value ? { lat: value.lat, lng: value.lng } : null);
+  const [point, setPoint] = useState<LatLng | null>(
+    value ? { lat: value.lat, lng: value.lng } : null,
+  );
   // Geocoding runs once typing pauses (or on Enter), and only from the third character.
   const search = useDebouncedSearch({ minChars: 3 });
   const [locateError, setLocateError] = useState<string | null>(null);
@@ -77,9 +90,11 @@ export function DeliveryLocationPicker({
   );
 
   const placeName = pickedName ?? reverse.data?.name ?? null;
-  const areaHint = reverse.data?.area && reverse.data.area.name !== placeName ? reverse.data.area.name : null;
+  const areaHint =
+    reverse.data?.area && reverse.data.area.name !== placeName ? reverse.data.area.name : null;
   const address =
-    [placeName, areaHint].filter(Boolean).join(", ") || (point ? `${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}` : "");
+    [placeName, areaHint].filter(Boolean).join(", ") ||
+    (point ? `${point.lat.toFixed(5)}, ${point.lng.toFixed(5)}` : "");
 
   const q = quote.data;
   const quoting = !!point && quote.isFetching && !q;
@@ -103,7 +118,9 @@ export function DeliveryLocationPicker({
               </p>
             )}
             {!placesLoading && (places.data ?? []).length === 0 && (
-              <p className="px-3 py-2 text-sm text-muted-foreground">No places found. Drag the pin instead.</p>
+              <p className="px-3 py-2 text-sm text-muted-foreground">
+                No places found. Drag the pin instead.
+              </p>
             )}
             {(places.data ?? []).map((p, i) => (
               <button
@@ -120,9 +137,13 @@ export function DeliveryLocationPicker({
                 <span className="min-w-0">
                   <span className="font-medium">{p.name}</span>
                   {p.source === "zone" && (
-                    <span className="ml-2 rounded bg-primary/10 px-1.5 text-[10px] text-primary">Delivery area</span>
+                    <span className="ml-2 rounded bg-primary/10 px-1.5 text-[10px] text-primary">
+                      Delivery area
+                    </span>
                   )}
-                  <span className="block truncate text-xs text-muted-foreground">{p.display_name}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {p.display_name}
+                  </span>
                 </span>
               </button>
             ))}
@@ -146,7 +167,9 @@ export function DeliveryLocationPicker({
         />
       </div>
       {locateError && !point && (
-        <p className="text-xs text-muted-foreground">{locateError} Search above or tap the map to set your location.</p>
+        <p className="text-xs text-muted-foreground">
+          {locateError} Search above or tap the map to set your location.
+        </p>
       )}
 
       {point && (
@@ -154,7 +177,9 @@ export function DeliveryLocationPicker({
           <p className="flex items-start gap-2">
             <Navigation className="mt-0.5 size-4 shrink-0 text-primary" />
             <span className="min-w-0">
-              <span className="block font-medium">{reverse.isFetching && !placeName ? "Finding the place..." : address}</span>
+              <span className="block font-medium">
+                {reverse.isFetching && !placeName ? "Finding the place..." : address}
+              </span>
               <span className="block text-xs text-muted-foreground">
                 {point.lat.toFixed(5)}, {point.lng.toFixed(5)}
               </span>
@@ -169,7 +194,11 @@ export function DeliveryLocationPicker({
               q.serviceable ? (
                 <span className="flex items-center gap-2 font-medium text-green-700 dark:text-green-400">
                   <CheckCircle2 className="size-4" /> {quoteLabel(q)}
-                  {q.eta_minutes ? <span className="font-normal text-muted-foreground">about {q.eta_minutes} min</span> : null}
+                  {q.eta_minutes ? (
+                    <span className="font-normal text-muted-foreground">
+                      about {q.eta_minutes} min
+                    </span>
+                  ) : null}
                 </span>
               ) : (
                 <span className="flex flex-wrap items-center gap-2 text-destructive">
@@ -178,7 +207,11 @@ export function DeliveryLocationPicker({
                   {reachNote(q) ? (
                     <span className="text-muted-foreground">{reachNote(q)}</span>
                   ) : (
-                    q.nearest_area && <span className="text-muted-foreground">Nearest area: {q.nearest_area.name}</span>
+                    q.nearest_area && (
+                      <span className="text-muted-foreground">
+                        Nearest area: {q.nearest_area.name}
+                      </span>
+                    )
                   )}
                 </span>
               )
@@ -188,13 +221,14 @@ export function DeliveryLocationPicker({
           </div>
           {q?.serviceable && q.method === "per_km" && q.needs_confirmation && (
             <p className="mt-1 text-xs text-muted-foreground">
-              This place is outside our listed areas, so the fee comes from the distance. We email you the distance and fee with your
-              order confirmation so you can check them.
+              This place is outside our listed areas, so the fee comes from the distance. We email
+              you the distance and fee with your order confirmation so you can check them.
             </p>
           )}
           {q?.below_min_order && (
             <p className="mt-1 text-xs text-amber-600">
-              Orders to {q.zone?.name ?? "this area"} need at least {q.currency} {Math.round(q.min_order).toLocaleString()}.
+              Orders to {q.zone?.name ?? "this area"} need at least {q.currency}{" "}
+              {Math.round(q.min_order).toLocaleString()}.
             </p>
           )}
         </div>
@@ -203,9 +237,19 @@ export function DeliveryLocationPicker({
       <Button
         className="w-full"
         disabled={blocked}
-        onClick={() => point && onConfirm({ lat: point.lat, lng: point.lng, address, placeName: placeName ?? undefined }, q)}
+        onClick={() =>
+          point &&
+          onConfirm(
+            { lat: point.lat, lng: point.lng, address, placeName: placeName ?? undefined },
+            q,
+          )
+        }
       >
-        {quoting ? <Loader2 className="mr-2 size-4 animate-spin" /> : <MapPin className="mr-2 size-4" />}
+        {quoting ? (
+          <Loader2 className="mr-2 size-4 animate-spin" />
+        ) : (
+          <MapPin className="mr-2 size-4" />
+        )}
         {outside ? "Outside the delivery area" : confirmLabel}
       </Button>
     </div>

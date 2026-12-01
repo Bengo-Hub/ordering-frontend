@@ -23,7 +23,9 @@ export function CheckoutModeChooser({ onChooseGuest, onChooseSignIn }: CheckoutM
           </div>
           <div>
             <p className="font-semibold">Continue as Guest</p>
-            <p className="text-sm text-muted-foreground">Quick checkout with your name and an email or phone</p>
+            <p className="text-sm text-muted-foreground">
+              Quick checkout with your name and an email or phone
+            </p>
           </div>
         </button>
 
@@ -36,7 +38,9 @@ export function CheckoutModeChooser({ onChooseGuest, onChooseSignIn }: CheckoutM
           </div>
           <div>
             <p className="font-semibold">Sign In</p>
-            <p className="text-sm text-muted-foreground">Access saved addresses, order history & loyalty</p>
+            <p className="text-sm text-muted-foreground">
+              Access saved addresses, order history & loyalty
+            </p>
           </div>
         </button>
 

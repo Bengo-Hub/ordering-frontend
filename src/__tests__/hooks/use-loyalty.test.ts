@@ -1,7 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 
-import { useLoyaltyAccount, useLoyaltyTransactions, useTierBenefits, loyaltyKeys } from "@/hooks/use-loyalty";
+import {
+  useLoyaltyAccount,
+  useLoyaltyTransactions,
+  useTierBenefits,
+  loyaltyKeys,
+} from "@/hooks/use-loyalty";
 import { TestWrapper } from "../utils/test-wrapper";
 
 describe("useLoyaltyAccount", () => {
@@ -59,7 +64,11 @@ describe("loyaltyKeys", () => {
   });
 
   it("transactions includes filters", () => {
-    expect(loyaltyKeys.transactions({ limit: 10 })).toEqual(["loyalty", "transactions", { limit: 10 }]);
+    expect(loyaltyKeys.transactions({ limit: 10 })).toEqual([
+      "loyalty",
+      "transactions",
+      { limit: 10 },
+    ]);
   });
 
   it("tierBenefits extends all", () => {

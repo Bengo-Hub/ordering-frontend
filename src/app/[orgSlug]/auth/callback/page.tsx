@@ -69,9 +69,11 @@ function AuthCallbackContent() {
       // Read sso_return_to early — must be captured before any redirect clears it.
       // Sanitized: if the user switched organisation mid-login the stored URL
       // still carries the old slug.
-      const returnTo = typeof window !== "undefined"
-        ? sanitizedReturnTo(sessionStorage.getItem("sso_return_to"), orgSlug) ?? orgRoute(orgSlug, "/")
-        : orgRoute(orgSlug, "/");
+      const returnTo =
+        typeof window !== "undefined"
+          ? (sanitizedReturnTo(sessionStorage.getItem("sso_return_to"), orgSlug) ??
+            orgRoute(orgSlug, "/"))
+          : orgRoute(orgSlug, "/");
 
       // --- Outlet context setup ---
       // Only applies to staff/admin users who need outlet context for backend calls.
@@ -79,9 +81,8 @@ function AuthCallbackContent() {
         userHasRole(user, ["staff", "admin", "superuser"]) &&
         !userHasRole(user, ["customer", "member"])
       ) {
-        const storedOutlet = typeof window !== "undefined"
-          ? localStorage.getItem(ORDERING_SELECTED_OUTLET_KEY)
-          : null;
+        const storedOutlet =
+          typeof window !== "undefined" ? localStorage.getItem(ORDERING_SELECTED_OUTLET_KEY) : null;
 
         if (!storedOutlet) {
           // Check for JWT outlet_id (non-HQ users auto-preselect)
@@ -92,17 +93,18 @@ function AuthCallbackContent() {
             // Auto-preselect from JWT — no selector needed
             useOutletFilterStore.getState().selectOutlet({
               id: jwtOutletId,
-              code: (user as any)?.outlet_code ?? '',
-              name: (user as any)?.outlet_code ?? '',
+              code: (user as any)?.outlet_code ?? "",
+              name: (user as any)?.outlet_code ?? "",
               useCase: (user as any)?.outlet_use_case,
             });
             localStorage.setItem(ORDERING_SELECTED_OUTLET_KEY, jwtOutletId);
           } else if (isHqUser) {
             // HQ user: redirect to outlet selector before proceeding
             sessionStorage.removeItem("sso_return_to");
-            const next = returnTo !== orgRoute(orgSlug, "/")
-              ? `?returnTo=${encodeURIComponent(returnTo)}`
-              : '';
+            const next =
+              returnTo !== orgRoute(orgSlug, "/")
+                ? `?returnTo=${encodeURIComponent(returnTo)}`
+                : "";
             router.replace(orgRoute(orgSlug, `/auth/select-outlet${next}`));
             return;
           }
@@ -113,9 +115,10 @@ function AuthCallbackContent() {
       // Check if profile needs completion — skip for privileged roles (they use SSO profile page)
       if (!user.phone && !userHasRole(user, ["staff", "admin", "superuser", "member"])) {
         const profileUrl = orgRoute(orgSlug, "/profile");
-        const dest = returnTo !== orgRoute(orgSlug, "/")
-          ? `${profileUrl}?next=${encodeURIComponent(returnTo)}`
-          : profileUrl;
+        const dest =
+          returnTo !== orgRoute(orgSlug, "/")
+            ? `${profileUrl}?next=${encodeURIComponent(returnTo)}`
+            : profileUrl;
         sessionStorage.removeItem("sso_return_to");
         router.replace(dest);
         return;
@@ -150,15 +153,19 @@ function AuthCallbackContent() {
       // service-level RBAC is not available yet at callback time (JIT sync pending).
       if (
         userHasRole(user, ["member"]) &&
-        userHasPermission(user, [
-          "ordering.orders.manage",
-          "ordering.orders.add",
-          "ordering.orders.read",      // can view all orders (not own-only)
-          "ordering.orders.change",    // can update any order status
-          "ordering.catalog.manage",
-          "ordering.catalog.change",
-          "ordering.operations.manage",
-        ], "or")
+        userHasPermission(
+          user,
+          [
+            "ordering.orders.manage",
+            "ordering.orders.add",
+            "ordering.orders.read", // can view all orders (not own-only)
+            "ordering.orders.change", // can update any order status
+            "ordering.catalog.manage",
+            "ordering.catalog.change",
+            "ordering.operations.manage",
+          ],
+          "or",
+        )
       ) {
         router.replace(orgRoute(orgSlug, "/dashboard/staff"));
         return;
@@ -203,9 +210,7 @@ function AuthCallbackContent() {
           <User className="size-5 text-brand-emphasis" />
           <div className="text-left">
             <p className="text-sm font-medium text-foreground">{user.email}</p>
-            <p className="text-xs capitalize text-muted-foreground">
-              {user.roles.join(", ")}
-            </p>
+            <p className="text-xs capitalize text-muted-foreground">{user.roles.join(", ")}</p>
           </div>
         </div>
         <p className="text-xs text-muted-foreground">Redirecting you now...</p>
@@ -216,7 +221,7 @@ function AuthCallbackContent() {
   // Default: syncing/loading
   return (
     <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-4 text-center">
-      <Loader2 className="size-10 text-brand-emphasis animate-spin" />
+      <Loader2 className="size-10 animate-spin text-brand-emphasis" />
       <h1 className="text-2xl font-semibold text-foreground">
         {status === "syncing" ? "Syncing your account..." : "Completing sign-in..."}
       </h1>
@@ -229,11 +234,13 @@ function AuthCallbackContent() {
 
 export default function AuthCallbackPage() {
   return (
-    <Suspense fallback={
-      <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="size-8 animate-spin text-muted-foreground" />
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="flex min-h-[50vh] items-center justify-center">
+          <Loader2 className="size-8 animate-spin text-muted-foreground" />
+        </div>
+      }
+    >
       <AuthCallbackContent />
     </Suspense>
   );

@@ -8,7 +8,8 @@ export function deliveryFeeLabel(fee: string, place?: string | null): string {
   if (f === "free") return "Free delivery";
   if (f === "free-nearby") return "Free delivery nearby";
   // The shopper's chosen delivery location is outside every delivery zone of this store.
-  if (f === "not-deliverable") return place ? `No delivery to ${place}` : "No delivery to your location";
+  if (f === "not-deliverable")
+    return place ? `No delivery to ${place}` : "No delivery to your location";
   // The shopper is at the outlet itself: order here, collect at the counter.
   if (f === "at-outlet") return "You're here: pick up at the counter";
   if (f.startsWith("from ")) return `Delivery from KES ${fee.slice(5)}`;
@@ -21,8 +22,13 @@ export function deliveryFeeLabel(fee: string, place?: string | null): string {
  * out of reach and where the store does deliver, so the shopper knows to change the location or
  * pick up. `area` is the outlet's name and address ("Urban Loft Cafe Busia, Busia town").
  */
-export function notDeliverableNote(place: string | null | undefined, area: string | null | undefined): string {
-  const where = place ? `We don't deliver to ${place}.` : "We don't deliver to the location you chose.";
+export function notDeliverableNote(
+  place: string | null | undefined,
+  area: string | null | undefined,
+): string {
+  const where = place
+    ? `We don't deliver to ${place}.`
+    : "We don't deliver to the location you chose.";
   return area ? `${where} Deliveries cover the area around ${area}.` : where;
 }
 
@@ -32,7 +38,9 @@ export function atOutletNote(outletName: string | null | undefined): string {
 }
 
 /** "Urban Loft Cafe Busia (Busia town)" from an outlet's name and address, whichever it has. */
-export function outletArea(outlet: { name?: string; address?: string } | null | undefined): string | null {
+export function outletArea(
+  outlet: { name?: string; address?: string } | null | undefined,
+): string | null {
   const name = outlet?.name?.trim();
   const address = outlet?.address?.trim();
   if (name && address) return `${name} (${address})`;

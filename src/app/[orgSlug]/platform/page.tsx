@@ -32,10 +32,7 @@ import { useAdminOrderCounts, useAdminOrders } from "@/hooks/use-admin";
 import { DeliveryAreasCard } from "@/components/delivery/delivery-areas-card";
 import { TREASURY_UI_URL } from "@/lib/app-urls";
 import { useUseCaseConfig } from "@/lib/api/use-case";
-import {
-  useEncryptionKeyStatus,
-  useUpdateEncryptionKey,
-} from "@/lib/api/encryption-key";
+import { useEncryptionKeyStatus, useUpdateEncryptionKey } from "@/lib/api/encryption-key";
 import { useAdminServiceConfig } from "@/hooks/use-service-config";
 import { FeeConfigCard } from "@/components/settings/fee-config-card";
 import { orgRoute } from "@/lib/routes";
@@ -43,11 +40,7 @@ import { toast } from "@/lib/toast";
 
 /* ─── Page ───────────────────────────────────────────────────────────── */
 
-export default function PlatformDashboardPage({
-  params,
-}: {
-  params: { orgSlug?: string };
-}) {
+export default function PlatformDashboardPage({ params }: { params: { orgSlug?: string } }) {
   const orgSlug = params?.orgSlug as string;
   const user = useAuthStore((s) => s.user);
   const isPlatformOwner = !!(
@@ -57,7 +50,6 @@ export default function PlatformDashboardPage({
   );
 
   const [search, setSearch] = useState("");
-
 
   const { data, isLoading } = useAdminOrders({ limit: 100 });
 
@@ -174,14 +166,23 @@ export default function PlatformDashboardPage({
                 <CardContent>
                   <div className="space-y-4">
                     {orders.slice(0, 10).map((order) => (
-                      <div key={order.id} className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0">
+                      <div
+                        key={order.id}
+                        className="flex items-center justify-between border-b pb-4 last:border-0 last:pb-0"
+                      >
                         <div>
-                          <p className="font-medium">#{order.orderNumber} - {order.customerName}</p>
-                          <p className="text-xs text-muted-foreground">Status: {order.status.replace(/_/g, " ")}</p>
+                          <p className="font-medium">
+                            #{order.orderNumber} - {order.customerName}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Status: {order.status.replace(/_/g, " ")}
+                          </p>
                         </div>
                         <div className="text-right">
                           <p className="font-medium">KES {order.grandTotal.toLocaleString()}</p>
-                          <p className="text-xs text-muted-foreground">{new Date(order.createdAt).toLocaleTimeString()}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {new Date(order.createdAt).toLocaleTimeString()}
+                          </p>
                         </div>
                       </div>
                     ))}
@@ -237,11 +238,15 @@ function TreasuryGatewaysCard({ orgSlug }: { orgSlug: string }) {
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm text-muted-foreground">
-          Gateways, their credentials and which one is primary are set up in Treasury. The
-          checkout offers whatever Treasury has enabled for this business.
+          Gateways, their credentials and which one is primary are set up in Treasury. The checkout
+          offers whatever Treasury has enabled for this business.
         </p>
         <Button asChild>
-          <a href={`${TREASURY_UI_URL}/${orgSlug}/settings?tab=payments`} target="_blank" rel="noopener noreferrer">
+          <a
+            href={`${TREASURY_UI_URL}/${orgSlug}/settings?tab=payments`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Open payment settings in Treasury
             <ExternalLink className="ml-1.5 size-4" />
           </a>
@@ -277,10 +282,19 @@ function EncryptionKeyTab({ orgSlug, enabled }: { orgSlug: string; enabled: bool
   const source = data?.source;
   const badge =
     source === "db"
-      ? { label: "Configured (database)", className: "border-transparent bg-green-500/15 text-green-600 dark:text-green-400" }
+      ? {
+          label: "Configured (database)",
+          className: "border-transparent bg-green-500/15 text-green-600 dark:text-green-400",
+        }
       : source === "env"
-        ? { label: "Using environment fallback", className: "border-transparent bg-amber-500/15 text-amber-600 dark:text-amber-400" }
-        : { label: "Insecure dev key — set a key", className: "border-transparent bg-red-500/15 text-red-600 dark:text-red-400" };
+        ? {
+            label: "Using environment fallback",
+            className: "border-transparent bg-amber-500/15 text-amber-600 dark:text-amber-400",
+          }
+        : {
+            label: "Insecure dev key — set a key",
+            className: "border-transparent bg-red-500/15 text-red-600 dark:text-red-400",
+          };
 
   const handleGenerate = () => {
     setKeyError(null);
@@ -346,9 +360,7 @@ function EncryptionKeyTab({ orgSlug, enabled }: { orgSlug: string; enabled: bool
                   <div className="flex gap-2">
                     <dt className="text-muted-foreground">Last updated:</dt>
                     <dd>
-                      {data?.updated_at
-                        ? new Date(data.updated_at).toLocaleString()
-                        : "Never"}
+                      {data?.updated_at ? new Date(data.updated_at).toLocaleString() : "Never"}
                     </dd>
                   </div>
                 </dl>
@@ -365,9 +377,8 @@ function EncryptionKeyTab({ orgSlug, enabled }: { orgSlug: string; enabled: bool
 
             {/* Info note */}
             <p className="rounded-lg border bg-muted/40 p-3 text-xs text-muted-foreground">
-              New tokens encrypt with the active key; existing tokens stay
-              readable (decryption tries previous keys). The raw key is never
-              shown.
+              New tokens encrypt with the active key; existing tokens stay readable (decryption
+              tries previous keys). The raw key is never shown.
             </p>
 
             {/* Advanced: paste key */}
@@ -381,9 +392,7 @@ function EncryptionKeyTab({ orgSlug, enabled }: { orgSlug: string; enabled: bool
               </button>
               {showAdvanced && (
                 <div className="mt-3 space-y-2">
-                  <Label htmlFor="encryption-key-input">
-                    Base64-encoded 32-byte key
-                  </Label>
+                  <Label htmlFor="encryption-key-input">Base64-encoded 32-byte key</Label>
                   <Textarea
                     id="encryption-key-input"
                     value={manualKey}
@@ -396,18 +405,10 @@ function EncryptionKeyTab({ orgSlug, enabled }: { orgSlug: string; enabled: bool
                     className="font-mono text-xs"
                     spellCheck={false}
                   />
-                  {keyError && (
-                    <p className="text-xs text-destructive">{keyError}</p>
-                  )}
+                  {keyError && <p className="text-xs text-destructive">{keyError}</p>}
                   <div className="flex justify-end">
-                    <Button
-                      size="sm"
-                      onClick={handleSaveManual}
-                      disabled={isPending}
-                    >
-                      {isPending ? (
-                        <Loader2 className="mr-1.5 size-4 animate-spin" />
-                      ) : null}
+                    <Button size="sm" onClick={handleSaveManual} disabled={isPending}>
+                      {isPending ? <Loader2 className="mr-1.5 size-4 animate-spin" /> : null}
                       Save key
                     </Button>
                   </div>
@@ -461,15 +462,10 @@ function UseCaseTab({ orgSlug, enabled }: { orgSlug: string; enabled: boolean })
               </div>
               <div className="flex flex-wrap gap-2">
                 {available.length === 0 ? (
-                  <span className="text-sm text-muted-foreground">
-                    No use-cases available
-                  </span>
+                  <span className="text-sm text-muted-foreground">No use-cases available</span>
                 ) : (
                   available.map((uc) => (
-                    <Badge
-                      key={uc}
-                      variant={uc === useCase ? "default" : "outline"}
-                    >
+                    <Badge key={uc} variant={uc === useCase ? "default" : "outline"}>
                       {formatUseCase(uc)}
                     </Badge>
                   ))
@@ -486,10 +482,7 @@ function UseCaseTab({ orgSlug, enabled }: { orgSlug: string; enabled: boolean })
               ) : (
                 <div className="divide-y rounded-lg border">
                   {outlets.map((o) => (
-                    <div
-                      key={o.id}
-                      className="flex items-center justify-between px-4 py-3"
-                    >
+                    <div key={o.id} className="flex items-center justify-between px-4 py-3">
                       <p className="text-sm font-medium">{o.name}</p>
                       <Badge variant="outline">{formatUseCase(o.use_case)}</Badge>
                     </div>

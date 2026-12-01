@@ -48,11 +48,7 @@ export function PermissionActionButton({
   if (!hasPermission && hideWhenUnauthorized) return null;
 
   return (
-    <button
-      onClick={onClick}
-      disabled={disabled || !hasPermission}
-      className={className}
-    >
+    <button onClick={onClick} disabled={disabled || !hasPermission} className={className}>
       {children}
     </button>
   );

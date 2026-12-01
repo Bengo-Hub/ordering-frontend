@@ -45,7 +45,15 @@ function hoursNote(outlet: Outlet): string | null {
  * one dish. Every fact shown is the outlet's own: open state and hours, delivery time and fee,
  * rating; nothing is shown when the data is missing.
  */
-export function FoodHero({ brandName, tagline, outlet, spotlight, menuHref, supportPhone, useCase }: FoodHeroProps) {
+export function FoodHero({
+  brandName,
+  tagline,
+  outlet,
+  spotlight,
+  menuHref,
+  supportPhone,
+  useCase,
+}: FoodHeroProps) {
   const mode = useDiningModeStore((s) => s.mode);
   const modes = useDiningModeStore((s) => s.supportedModes);
   const setMode = useDiningModeStore((s) => s.setMode);
@@ -56,25 +64,46 @@ export function FoodHero({ brandName, tagline, outlet, spotlight, menuHref, supp
   const hasSidePanel = !!spotlight || !!outlet?.image;
 
   return (
-    <section aria-labelledby="food-hero-title" className="mx-auto w-full max-w-6xl px-3 pt-4 sm:px-4 sm:pt-6 lg:px-8">
-      <div className={cn("grid overflow-hidden rounded-3xl border border-border bg-card", hasSidePanel && "md:grid-cols-[1.15fr_1fr]")}>
+    <section
+      aria-labelledby="food-hero-title"
+      className="mx-auto w-full max-w-6xl px-3 pt-4 sm:px-4 sm:pt-6 lg:px-8"
+    >
+      <div
+        className={cn(
+          "grid overflow-hidden rounded-3xl border border-border bg-card",
+          hasSidePanel && "md:grid-cols-[1.15fr_1fr]",
+        )}
+      >
         <div className="flex flex-col gap-5 bg-brand p-6 text-brand-contrast sm:p-8">
           {outlet && (
             <p className="inline-flex w-fit items-center gap-2 rounded-full bg-black/15 px-3 py-1 text-xs font-semibold">
-              <span className={cn("size-2 rounded-full", outlet.isOpen ? "bg-emerald-400" : "bg-red-400")} aria-hidden />
+              <span
+                className={cn(
+                  "size-2 rounded-full",
+                  outlet.isOpen ? "bg-emerald-400" : "bg-red-400",
+                )}
+                aria-hidden
+              />
               {outlet.isOpen ? "Open now" : "Closed now"}
               {note && <span className="font-normal opacity-90">· {note}</span>}
             </p>
           )}
           <div className="space-y-2">
-            <h1 id="food-hero-title" className="font-display text-3xl font-bold leading-tight text-balance sm:text-4xl">
+            <h1
+              id="food-hero-title"
+              className="text-balance font-display text-3xl font-bold leading-tight sm:text-4xl"
+            >
               {brandName}
             </h1>
             {tagline && <p className="max-w-prose text-sm opacity-90 sm:text-base">{tagline}</p>}
           </div>
 
           {modes.length > 1 && (
-            <div role="radiogroup" aria-label="How do you want your order?" className="inline-flex w-fit rounded-full bg-black/15 p-1">
+            <div
+              role="radiogroup"
+              aria-label="How do you want your order?"
+              className="inline-flex w-fit rounded-full bg-black/15 p-1"
+            >
               {modes.map((m) => (
                 <button
                   key={m}
@@ -96,33 +125,47 @@ export function FoodHero({ brandName, tagline, outlet, spotlight, menuHref, supp
           {outlet && (
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
               {outlet.deliveryTime && mode === "delivery" && (
-                <li className="inline-flex items-center gap-1.5"><Clock className="size-4" aria-hidden /> {outlet.deliveryTime} min</li>
+                <li className="inline-flex items-center gap-1.5">
+                  <Clock className="size-4" aria-hidden /> {outlet.deliveryTime} min
+                </li>
               )}
-              {outlet.deliveryFee && mode === "delivery" && outlet.deliveryFee !== "not-deliverable" && outlet.deliveryFee !== "at-outlet" && (
-                <li>{deliveryFeeLabel(outlet.deliveryFee, place)}</li>
-              )}
+              {outlet.deliveryFee &&
+                mode === "delivery" &&
+                outlet.deliveryFee !== "not-deliverable" &&
+                outlet.deliveryFee !== "at-outlet" && (
+                  <li>{deliveryFeeLabel(outlet.deliveryFee, place)}</li>
+                )}
               {mode === "pickup" && outlet.address && <li>Pick up at {outlet.address}</li>}
               {outlet.rating > 0 && (
                 <li className="inline-flex items-center gap-1.5">
                   <Star className="size-4 fill-current" aria-hidden /> {outlet.rating.toFixed(1)}
-                  {outlet.reviewCount > 0 && <span className="opacity-80">({outlet.reviewCount})</span>}
+                  {outlet.reviewCount > 0 && (
+                    <span className="opacity-80">({outlet.reviewCount})</span>
+                  )}
                 </li>
               )}
             </ul>
           )}
 
-          {(outlet?.deliveryFee === "not-deliverable" || outlet?.deliveryFee === "at-outlet") && mode === "delivery" && (
-            <p role="status" className="max-w-prose rounded-xl bg-black/20 px-4 py-3 text-sm">
-              {outlet.deliveryFee === "at-outlet" ? atOutletNote(outlet.name) : notDeliverableNote(place, outletArea(outlet))}{" "}
-              {modes.includes("pickup") ? (
-                <button type="button" onClick={() => setMode("pickup")} className="font-semibold underline underline-offset-4">
-                  Pick up instead
-                </button>
-              ) : (
-                "Change your delivery location at the top of the page."
-              )}
-            </p>
-          )}
+          {(outlet?.deliveryFee === "not-deliverable" || outlet?.deliveryFee === "at-outlet") &&
+            mode === "delivery" && (
+              <p role="status" className="max-w-prose rounded-xl bg-black/20 px-4 py-3 text-sm">
+                {outlet.deliveryFee === "at-outlet"
+                  ? atOutletNote(outlet.name)
+                  : notDeliverableNote(place, outletArea(outlet))}{" "}
+                {modes.includes("pickup") ? (
+                  <button
+                    type="button"
+                    onClick={() => setMode("pickup")}
+                    className="font-semibold underline underline-offset-4"
+                  >
+                    Pick up instead
+                  </button>
+                ) : (
+                  "Change your delivery location at the top of the page."
+                )}
+              </p>
+            )}
 
           <div className="mt-auto flex flex-wrap gap-3">
             <Link
@@ -143,7 +186,10 @@ export function FoodHero({ brandName, tagline, outlet, spotlight, menuHref, supp
         </div>
 
         {spotlight ? (
-          <Link href={spotlight.href} className="group relative block min-h-56 bg-muted md:min-h-full">
+          <Link
+            href={spotlight.href}
+            className="group relative block min-h-56 bg-muted md:min-h-full"
+          >
             <ImageWithFallback
               src={spotlight.image}
               alt={spotlight.name}
@@ -154,7 +200,9 @@ export function FoodHero({ brandName, tagline, outlet, spotlight, menuHref, supp
             />
             <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-black/75 to-transparent p-5 text-white">
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-wider opacity-90">Popular right now</p>
+                <p className="text-xs font-semibold uppercase tracking-wider opacity-90">
+                  Popular right now
+                </p>
                 <p className="truncate text-lg font-bold">{spotlight.name}</p>
               </div>
               <span className="shrink-0 rounded-full bg-white px-3 py-1 text-sm font-bold text-black">
@@ -164,7 +212,14 @@ export function FoodHero({ brandName, tagline, outlet, spotlight, menuHref, supp
           </Link>
         ) : outlet?.image ? (
           <div className="relative hidden min-h-56 md:block">
-            <ImageWithFallback src={outlet.image} alt={outlet.name} useCase={useCase} fill sizes="45vw" className="object-cover" />
+            <ImageWithFallback
+              src={outlet.image}
+              alt={outlet.name}
+              useCase={useCase}
+              fill
+              sizes="45vw"
+              className="object-cover"
+            />
           </div>
         ) : null}
       </div>

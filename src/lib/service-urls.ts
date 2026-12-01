@@ -15,7 +15,9 @@ export { SERVICE_URLS, type ServiceName };
 
 function appHost(): string {
   try {
-    return new URL(process.env.NEXT_PUBLIC_APP_URL || "https://ordering.codevertexafrica.com").host.toLowerCase();
+    return new URL(
+      process.env.NEXT_PUBLIC_APP_URL || "https://ordering.codevertexafrica.com",
+    ).host.toLowerCase();
   } catch {
     return "";
   }

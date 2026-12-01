@@ -71,7 +71,6 @@ export function OutletCard({
 
   const outletUrl = href || `/${orgSlug}/outlet/${id}`;
 
-
   // Format review count
   const formatReviewCount = (count: number) => {
     if (count >= 1000) return `${(count / 1000).toFixed(count >= 10000 ? 0 : 1)}k+`;
@@ -108,9 +107,7 @@ export function OutletCard({
           <div className="absolute inset-0 flex items-center justify-center bg-black/40">
             <div className="rounded-md bg-black/70 px-3 py-1.5 text-center">
               <p className="text-xs font-semibold text-white">Closed</p>
-              {opensAt && (
-                <p className="text-[10px] text-white/80">Opens at {opensAt}</p>
-              )}
+              {opensAt && <p className="text-[10px] text-white/80">Opens at {opensAt}</p>}
             </div>
           </div>
         )}
@@ -205,11 +202,7 @@ export function OutletCard({
           {rating > 0 && deliveryTime && <span className="text-muted-foreground">&bull;</span>}
 
           {/* Time */}
-          {deliveryTime && (
-            <span className="text-muted-foreground">
-              {deliveryTime} min
-            </span>
-          )}
+          {deliveryTime && <span className="text-muted-foreground">{deliveryTime} min</span>}
 
           {/* Distance for delivery mode */}
           {!isPickupMode && distance && (

@@ -62,16 +62,34 @@ export const useCartStore = create<CartState>()(
     (set, get) => ({
       items: [],
       updatedAt: Date.now(),
-      sessionId: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      sessionId:
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
       requestUtensils: false,
       orderNotes: "",
-      addItem: ({ id, name, price, outletId, outletName, quantity = 1, modifiers, notes, image, inventorySku, metadata }) => {
+      addItem: ({
+        id,
+        name,
+        price,
+        outletId,
+        outletName,
+        quantity = 1,
+        modifiers,
+        notes,
+        image,
+        inventorySku,
+        metadata,
+      }) => {
         const items = get().items;
         // Tickets must be purchased on their own — block mixing event tickets with food/menu items.
         const addingTicket = isTicketLine(metadata);
         const cartHasTickets = items.some((i) => isTicketLine(i.metadata));
         const cartHasFood = items.some((i) => !isTicketLine(i.metadata));
-        if (items.length > 0 && ((addingTicket && cartHasFood) || (!addingTicket && cartHasTickets))) {
+        if (
+          items.length > 0 &&
+          ((addingTicket && cartHasFood) || (!addingTicket && cartHasTickets))
+        ) {
           toast.error(
             addingTicket
               ? "Finish or clear your current order before buying event tickets — tickets are purchased separately."
@@ -84,7 +102,11 @@ export const useCartStore = create<CartState>()(
           set({
             items: items.map((i) =>
               i.id === id
-                ? { ...i, quantity: i.quantity + quantity, total: (i.quantity + quantity) * i.price }
+                ? {
+                    ...i,
+                    quantity: i.quantity + quantity,
+                    total: (i.quantity + quantity) * i.price,
+                  }
                 : i,
             ),
             updatedAt: Date.now(),
@@ -110,7 +132,9 @@ export const useCartStore = create<CartState>()(
       removeItem: (id) => set(({ items }) => ({ items: items.filter((i) => i.id !== id) })),
       updateQuantity: (id, quantity) =>
         set(({ items }) => ({
-          items: items.map((i) => (i.id === id ? { ...i, quantity, total: i.price * quantity } : i)),
+          items: items.map((i) =>
+            i.id === id ? { ...i, quantity, total: i.price * quantity } : i,
+          ),
         })),
       updateItemMetadata: (id, patch) =>
         set(({ items }) => ({
@@ -139,9 +163,10 @@ export const useCartStore = create<CartState>()(
         }
         if (version <= 1) {
           // v1 → v2: add sessionId for guest checkout
-          const sid = typeof crypto !== "undefined" && crypto.randomUUID
-            ? crypto.randomUUID()
-            : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+          const sid =
+            typeof crypto !== "undefined" && crypto.randomUUID
+              ? crypto.randomUUID()
+              : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
           return { ...state, sessionId: sid };
         }
         return state as CartState;

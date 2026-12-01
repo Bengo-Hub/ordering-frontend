@@ -161,7 +161,9 @@ export function resolveCategoryIcon(
   const trimmed = icon?.trim();
   if (trimmed) {
     const looksLikeImagePath =
-      IMAGE_PATH_PATTERN.test(trimmed) || trimmed.startsWith("/") || IMAGE_EXTENSION_PATTERN.test(trimmed);
+      IMAGE_PATH_PATTERN.test(trimmed) ||
+      trimmed.startsWith("/") ||
+      IMAGE_EXTENSION_PATTERN.test(trimmed);
     if (looksLikeImagePath) {
       const resolved = getMediaUrl(trimmed);
       if (resolved) return { image: resolved };

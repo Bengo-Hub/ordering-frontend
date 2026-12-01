@@ -62,7 +62,15 @@ const orders = {
       id: "order-1",
       orderNumber: "ULC-001",
       status: "confirmed",
-      items: [{ menuItemId: "item-1", name: "Caramel Latte", quantity: 2, unitPrice: 450, totalPrice: 900 }],
+      items: [
+        {
+          menuItemId: "item-1",
+          name: "Caramel Latte",
+          quantity: 2,
+          unitPrice: 450,
+          totalPrice: 900,
+        },
+      ],
       subtotal: 900,
       deliveryFee: 150,
       discount: 0,
@@ -82,7 +90,9 @@ const orderDetail = {
   id: "order-1",
   orderNumber: "ULC-001",
   status: "confirmed",
-  items: [{ menuItemId: "item-1", name: "Caramel Latte", quantity: 2, unitPrice: 450, totalPrice: 900 }],
+  items: [
+    { menuItemId: "item-1", name: "Caramel Latte", quantity: 2, unitPrice: 450, totalPrice: 900 },
+  ],
   subtotal: 900,
   deliveryFee: 150,
   discount: 0,
@@ -110,8 +120,20 @@ const loyaltyAccount = {
 
 const loyaltyTransactions = {
   transactions: [
-    { id: "lt-1", type: "earn", points: 90, description: "Order #ULC-001", createdAt: "2026-02-16T10:05:00Z" },
-    { id: "lt-2", type: "redeem", points: -200, description: "Free coffee", createdAt: "2026-02-15T14:30:00Z" },
+    {
+      id: "lt-1",
+      type: "earn",
+      points: 90,
+      description: "Order #ULC-001",
+      createdAt: "2026-02-16T10:05:00Z",
+    },
+    {
+      id: "lt-2",
+      type: "redeem",
+      points: -200,
+      description: "Free coffee",
+      createdAt: "2026-02-15T14:30:00Z",
+    },
   ],
   total: 2,
   page: 1,
@@ -121,8 +143,16 @@ const loyaltyTransactions = {
 const tierBenefits = {
   tier: "silver",
   benefits: [
-    { id: "b-1", name: "5% discount on all orders", description: "Applied automatically at checkout" },
-    { id: "b-2", name: "Free delivery on orders over KES 1,500", description: "Delivery fee waived" },
+    {
+      id: "b-1",
+      name: "5% discount on all orders",
+      description: "Applied automatically at checkout",
+    },
+    {
+      id: "b-2",
+      name: "Free delivery on orders over KES 1,500",
+      description: "Delivery fee waived",
+    },
   ],
 };
 
@@ -190,10 +220,22 @@ export const handlers = [
 
   // Payments
   http.post("*/payments/mpesa/stk-push", () =>
-    HttpResponse.json({ id: "pi-1", status: "pending", paymentMethod: "mpesa", amount: 1050, currency: "KES" }),
+    HttpResponse.json({
+      id: "pi-1",
+      status: "pending",
+      paymentMethod: "mpesa",
+      amount: 1050,
+      currency: "KES",
+    }),
   ),
   http.get("*/payments/intents/:id", () =>
-    HttpResponse.json({ id: "pi-1", status: "completed", paymentMethod: "mpesa", amount: 1050, currency: "KES" }),
+    HttpResponse.json({
+      id: "pi-1",
+      status: "completed",
+      paymentMethod: "mpesa",
+      amount: 1050,
+      currency: "KES",
+    }),
   ),
   http.post("*/promo-codes/validate", () =>
     HttpResponse.json({ valid: true, discountAmount: 100, errorMessage: "" }),
@@ -208,7 +250,9 @@ export const handlers = [
   http.get("*/test-org/config", () => HttpResponse.json({})),
   http.get("*/payment-methods", () => HttpResponse.json(paymentMethods)),
   // Server cart preview: empty cart, so checkout computes the breakdown locally.
-  http.get("*/cart/fee-breakdown", () => HttpResponse.json({ item_total: 0, delivery_fee: 0, grand_total: 0 })),
+  http.get("*/cart/fee-breakdown", () =>
+    HttpResponse.json({ item_total: 0, delivery_fee: 0, grand_total: 0 }),
+  ),
 
   // Logistics delivery areas, quotes and place names (logistics-api owns delivery pricing)
   http.get("*/zones/coverage", () => HttpResponse.json(deliveryCoverage)),
@@ -228,10 +272,28 @@ const paymentMethods = {
 
 const deliveryCoverage = {
   zones: [
-    { id: "z-town", name: "Busia Town", zone_type: "delivery", color: "#16a34a", fee: 0, free: true, boundary: [] },
-    { id: "z-bugengi", name: "Bugengi", zone_type: "delivery", color: "#3b82f6", fee: 150, free: false, boundary: [] },
+    {
+      id: "z-town",
+      name: "Busia Town",
+      zone_type: "delivery",
+      color: "#16a34a",
+      fee: 0,
+      free: true,
+      boundary: [],
+    },
+    {
+      id: "z-bugengi",
+      name: "Bugengi",
+      zone_type: "delivery",
+      color: "#3b82f6",
+      fee: 150,
+      free: false,
+      boundary: [],
+    },
   ],
-  outlets: [{ id: "outlet-1", name: "Urban Loft Busia", location: { lat: 0.4545662, lng: 34.1272854 } }],
+  outlets: [
+    { id: "outlet-1", name: "Urban Loft Busia", location: { lat: 0.4545662, lng: 34.1272854 } },
+  ],
   center: { lat: 0.4545662, lng: 34.1272854 },
   min_fee: 0,
   has_free_zone: true,

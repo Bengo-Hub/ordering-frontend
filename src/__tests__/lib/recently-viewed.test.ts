@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { pushRecent, RECENT_LIMIT, type RecentItem } from "@/store/recently-viewed";
 
-const item = (id: string, viewedAt = 0): RecentItem => ({ id, name: id, priceLabel: "KES 1", viewedAt });
+const item = (id: string, viewedAt = 0): RecentItem => ({
+  id,
+  name: id,
+  priceLabel: "KES 1",
+  viewedAt,
+});
 
 describe("recently viewed", () => {
   it("puts the latest view first and drops its older copy", () => {

@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { create } from "zustand";
 
 export interface OutletOption {
   id: string;
@@ -31,5 +31,5 @@ export const useOutletFilterStore = create<OutletFilterState>((set, get) => ({
 
   clearOutlet: () => set({ selectedOutlet: null }),
 
-  outletIdHeader: () => get().selectedOutlet?.id ?? '',
+  outletIdHeader: () => get().selectedOutlet?.id ?? "",
 }));

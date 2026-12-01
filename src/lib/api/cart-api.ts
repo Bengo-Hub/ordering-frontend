@@ -59,7 +59,11 @@ export interface CheckoutRequest {
 
 // ─── API Functions ───────────────────────────────────────────────────
 
-export async function getCartSummary(slug: string, outletId: string, fulfillmentType = "delivery"): Promise<FeeBreakdown> {
+export async function getCartSummary(
+  slug: string,
+  outletId: string,
+  fulfillmentType = "delivery",
+): Promise<FeeBreakdown> {
   const res = await api.get(`${slug}/cart/fee-breakdown`, {
     params: { outlet_id: outletId, fulfillment_type: fulfillmentType },
   });
@@ -142,7 +146,10 @@ export interface GuestCheckoutRequest {
   requestUtensils?: boolean;
 }
 
-export async function guestCheckout(slug: string, data: GuestCheckoutRequest): Promise<CheckoutResponse> {
+export async function guestCheckout(
+  slug: string,
+  data: GuestCheckoutRequest,
+): Promise<CheckoutResponse> {
   const res = await api.post(`${slug}/checkout/guest`, data);
   const raw = res.data;
   return {

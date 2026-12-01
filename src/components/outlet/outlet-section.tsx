@@ -51,9 +51,7 @@ function SectionHeader({
         {icon && <span className="text-primary">{icon}</span>}
         <div>
           <h2 className="text-base font-bold text-foreground sm:text-xl">{title}</h2>
-          {subtitle && (
-            <p className="text-xs text-muted-foreground sm:text-sm">{subtitle}</p>
-          )}
+          {subtitle && <p className="text-xs text-muted-foreground sm:text-sm">{subtitle}</p>}
         </div>
       </div>
       {seeAllHref && (
@@ -268,9 +266,7 @@ function LogosVariant({ outlets }: { outlets: OutletCardProps[] }) {
             {o.name}
           </span>
           {o.deliveryTime && (
-            <span className="-mt-1 text-[10px] text-muted-foreground">
-              {o.deliveryTime} min
-            </span>
+            <span className="-mt-1 text-[10px] text-muted-foreground">{o.deliveryTime} min</span>
           )}
         </Link>
       ))}
@@ -290,10 +286,7 @@ function NumberedVariant({
   return (
     <HorizontalScroll>
       {outlets.slice(0, 10).map((o, idx) => (
-        <div
-          key={o.id}
-          className="flex w-[200px] shrink-0 items-start gap-2 sm:w-[240px] sm:gap-3"
-        >
+        <div key={o.id} className="flex w-[200px] shrink-0 items-start gap-2 sm:w-[240px] sm:gap-3">
           {/* Rank number */}
           <span className="mt-1 text-3xl font-black leading-none text-primary/20 sm:text-4xl">
             {idx + 1}

@@ -78,9 +78,7 @@ export function PickupLayout() {
           onClick={() => setMobileShowMap(false)}
           className={cn(
             "flex-1 py-2.5 text-center text-sm font-medium transition",
-            !mobileShowMap
-              ? "border-b-2 border-primary text-primary"
-              : "text-muted-foreground",
+            !mobileShowMap ? "border-b-2 border-primary text-primary" : "text-muted-foreground",
           )}
         >
           List ({outlets.length})
@@ -89,9 +87,7 @@ export function PickupLayout() {
           onClick={() => setMobileShowMap(true)}
           className={cn(
             "flex-1 py-2.5 text-center text-sm font-medium transition",
-            mobileShowMap
-              ? "border-b-2 border-primary text-primary"
-              : "text-muted-foreground",
+            mobileShowMap ? "border-b-2 border-primary text-primary" : "text-muted-foreground",
           )}
         >
           Map
@@ -110,11 +106,7 @@ export function PickupLayout() {
           <h1 className="text-lg font-bold sm:text-xl">Pickup nearby</h1>
 
           {/* Filters */}
-          <FilterBar
-            filters={filters}
-            onFilterChange={handleFilterChange}
-            className="!pb-0"
-          />
+          <FilterBar filters={filters} onFilterChange={handleFilterChange} className="!pb-0" />
 
           {/* Categories */}
           <CategoryCarousel
@@ -149,7 +141,7 @@ export function PickupLayout() {
                   id={`outlet-card-${outlet.id}`}
                   className={cn(
                     "rounded-lg transition-shadow",
-                    selectedOutletId === outlet.id && "ring-2 ring-primary shadow-md",
+                    selectedOutletId === outlet.id && "shadow-md ring-2 ring-primary",
                   )}
                   onClick={() => setSelectedOutletId(outlet.id)}
                 >
@@ -177,9 +169,7 @@ export function PickupLayout() {
       <div
         className={cn(
           "lg:flex-1",
-          mobileShowMap
-            ? "flex-1"
-            : "hidden lg:block",
+          mobileShowMap ? "flex-1" : "hidden lg:block",
           "min-h-[300px] lg:min-h-0",
         )}
       >

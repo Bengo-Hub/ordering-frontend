@@ -115,9 +115,7 @@ export function FilterBar({
 
   const toggleCategory = (catId: string) => {
     const current = filters.categories;
-    const next = current.includes(catId)
-      ? current.filter((c) => c !== catId)
-      : [...current, catId];
+    const next = current.includes(catId) ? current.filter((c) => c !== catId) : [...current, catId];
     update({ categories: next });
   };
 

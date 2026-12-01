@@ -108,9 +108,8 @@ function PermissionCatalog() {
   return (
     <div className="space-y-5">
       <p className="text-xs text-muted-foreground">
-        Read-only catalog of all ordering permissions. The API does not expose
-        per-role permission grants, so permissions are grouped by module rather
-        than mapped to individual roles.
+        Read-only catalog of all ordering permissions. The API does not expose per-role permission
+        grants, so permissions are grouped by module rather than mapped to individual roles.
       </p>
       {Object.entries(byModule)
         .sort(([a], [b]) => a.localeCompare(b))
@@ -187,8 +186,8 @@ function AssignRoleForm({ roles }: { roles: OrderingRole[] }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <p className="text-xs text-muted-foreground">
-        Search for a user by name or email, then choose a role from this
-        organization&apos;s ordering roles.
+        Search for a user by name or email, then choose a role from this organization&apos;s
+        ordering roles.
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
@@ -370,8 +369,7 @@ export default function RolesAndPermissionsPage() {
             </p>
             <h1 className="text-2xl font-bold">Roles &amp; Permissions</h1>
             <p className="text-sm text-muted-foreground">
-              Review roles and the permission catalog, and manage which users hold
-              which roles.
+              Review roles and the permission catalog, and manage which users hold which roles.
             </p>
           </header>
 

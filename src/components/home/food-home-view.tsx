@@ -273,7 +273,9 @@ export function FoodHomeView() {
         brandName={storefrontName(brandConfig) || firstOutletName || "Our menu"}
         tagline={brandConfig?.tagline}
         outlet={firstOutlet}
-        spotlight={featuredItems[0]?.href ? { ...featuredItems[0], href: featuredItems[0].href } : undefined}
+        spotlight={
+          featuredItems[0]?.href ? { ...featuredItems[0], href: featuredItems[0].href } : undefined
+        }
         menuHref={orgRoute(orgSlug, "/catalog")}
         supportPhone={brandConfig?.supportPhone}
         useCase={profile}

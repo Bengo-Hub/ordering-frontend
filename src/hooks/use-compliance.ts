@@ -43,8 +43,7 @@ export function useCreateDataSubjectRequest() {
   const slug = useOrgSlug();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: CreateDataSubjectRequestBody) =>
-      createDataSubjectRequest(slug, body),
+    mutationFn: (body: CreateDataSubjectRequestBody) => createDataSubjectRequest(slug, body),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: complianceKeys.all });
     },

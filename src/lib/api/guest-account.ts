@@ -40,7 +40,12 @@ export async function createGuestAccount(
   password: string,
   emailCode: string,
 ): Promise<GuestAccountResult> {
-  const body: GuestAccountBody = { order_id: orderId, session_id: sessionId, password, email_code: emailCode };
+  const body: GuestAccountBody = {
+    order_id: orderId,
+    session_id: sessionId,
+    password,
+    email_code: emailCode,
+  };
   const res = await api.post<GuestAccountResult>(`${tenantSlug}/guest/account`, body);
   return res.data;
 }

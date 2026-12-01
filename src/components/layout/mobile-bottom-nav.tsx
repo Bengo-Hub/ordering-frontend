@@ -34,7 +34,7 @@ export function MobileBottomNav() {
 
   return (
     <nav
-      className="glass-bar fixed inset-x-0 bottom-0 z-40 border-t border-border/70 md:hidden safe-area-pb safe-area-px"
+      className="glass-bar safe-area-pb safe-area-px fixed inset-x-0 bottom-0 z-40 border-t border-border/70 md:hidden"
       role="navigation"
       aria-label="Main navigation"
     >
@@ -53,9 +53,7 @@ export function MobileBottomNav() {
               href={href}
               className={cn(
                 "relative flex min-h-[56px] flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-medium transition-colors",
-                active
-                  ? "text-primary"
-                  : "text-muted-foreground active:text-foreground",
+                active ? "text-primary" : "text-muted-foreground active:text-foreground",
               )}
               aria-current={active ? "page" : undefined}
             >
@@ -69,7 +67,7 @@ export function MobileBottomNav() {
               </span>
               <span>{item.label}</span>
               {active && (
-                <span className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-8 rounded-full bg-primary" />
+                <span className="absolute left-1/2 top-0 h-0.5 w-8 -translate-x-1/2 rounded-full bg-primary" />
               )}
             </Link>
           );

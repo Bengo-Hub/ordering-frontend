@@ -51,7 +51,11 @@ export function useFeeBreakdown(
  * (item_total 0) the total is the items alone. Delivery is priced at checkout once a location is
  * picked, so it is never part of the running total here.
  */
-export function useCartTotals(outletId: string | null, fulfillmentType: string, noFulfillment: boolean) {
+export function useCartTotals(
+  outletId: string | null,
+  fulfillmentType: string,
+  noFulfillment: boolean,
+) {
   const sessionId = useCartStore((s) => s.sessionId);
   const subtotal = useCartStore((s) => s.subtotal)();
   const { data } = useFeeBreakdown(outletId, fulfillmentType, sessionId);

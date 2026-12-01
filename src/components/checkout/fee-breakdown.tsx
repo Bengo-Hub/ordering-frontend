@@ -48,7 +48,9 @@ function FeeRow({
   const display = negative ? `-${formatted}` : formatted;
 
   return (
-    <div className={`flex items-center justify-between ${bold ? "text-base font-bold" : "text-sm"}`}>
+    <div
+      className={`flex items-center justify-between ${bold ? "text-base font-bold" : "text-sm"}`}
+    >
       <span className={`flex items-center gap-1 ${bold ? "" : "text-muted-foreground"}`}>
         {label}
         {tooltip && (
@@ -62,15 +64,11 @@ function FeeRow({
                 <Info className="size-3.5" />
               </button>
             </PopoverTrigger>
-            <PopoverContent className="w-64 text-xs">
-              {tooltip}
-            </PopoverContent>
+            <PopoverContent className="w-64 text-xs">{tooltip}</PopoverContent>
           </Popover>
         )}
       </span>
-      <span className={green ? "text-green-600" : negative ? "text-green-600" : ""}>
-        {display}
-      </span>
+      <span className={green ? "text-green-600" : negative ? "text-green-600" : ""}>{display}</span>
     </div>
   );
 }

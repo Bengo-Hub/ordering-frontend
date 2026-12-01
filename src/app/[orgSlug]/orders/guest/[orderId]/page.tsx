@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  CheckCircle2,
-  Clock,
-  CreditCard,
-  Loader2,
-  MapPin,
-  Star,
-} from "lucide-react";
+import { CheckCircle2, Clock, CreditCard, Loader2, MapPin, Star } from "lucide-react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -45,7 +38,11 @@ function guestDetailsFromOrder(order: Order): SavedGuestDetails {
     email: text("contactEmail"),
   };
   if (order.deliveryAddress && order.deliveryLat != null && order.deliveryLng != null) {
-    details.address = { address: order.deliveryAddress, lat: order.deliveryLat, lng: order.deliveryLng };
+    details.address = {
+      address: order.deliveryAddress,
+      lat: order.deliveryLat,
+      lng: order.deliveryLng,
+    };
   }
   return details;
 }
@@ -440,8 +437,8 @@ function GuestOrderContent() {
           onClick={() => setPayOpen(true)}
         >
           <CreditCard className="size-5" />
-          {paymentBanner === "cod" ? "Pay online now instead" : "Pay now"} · {order.currency ?? "KES"}{" "}
-          {order.grandTotal.toLocaleString()}
+          {paymentBanner === "cod" ? "Pay online now instead" : "Pay now"} ·{" "}
+          {order.currency ?? "KES"} {order.grandTotal.toLocaleString()}
         </Button>
       )}
 

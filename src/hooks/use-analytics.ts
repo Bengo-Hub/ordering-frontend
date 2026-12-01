@@ -18,10 +18,8 @@ import { useOrgSlug } from "@/providers/org-slug-provider";
 export const analyticsKeys = {
   all: ["analytics"] as const,
   status: (slug: string) => [...analyticsKeys.all, "status", slug] as const,
-  dashboards: (slug: string) =>
-    [...analyticsKeys.all, "dashboards", slug] as const,
-  embed: (slug: string, module: string) =>
-    [...analyticsKeys.all, "embed", slug, module] as const,
+  dashboards: (slug: string) => [...analyticsKeys.all, "dashboards", slug] as const,
+  embed: (slug: string, module: string) => [...analyticsKeys.all, "embed", slug, module] as const,
 };
 
 // Don't retry when the feature is gated off — the answer won't change.

@@ -40,7 +40,13 @@ export interface AdminNavGroup {
 }
 
 /** Roles that may open the staff dashboard. */
-export const STAFF_ROLES: UserRole[] = ["staff", "admin", "superuser", "manager", "member"] as UserRole[];
+export const STAFF_ROLES: UserRole[] = [
+  "staff",
+  "admin",
+  "superuser",
+  "manager",
+  "member",
+] as UserRole[];
 
 /** True for platform owners and superusers (the /platform section). */
 export function useIsPlatformOwner(): boolean {
@@ -70,20 +76,33 @@ export function useAdminNav(): AdminNavGroup[] {
   const groups: AdminNavGroup[] = [];
 
   if (isPlatformOwner) {
-    groups.push({ label: "Platform", items: [{ label: "Platform admin", href: "/platform", icon: Shield }] });
+    groups.push({
+      label: "Platform",
+      items: [{ label: "Platform admin", href: "/platform", icon: Shield }],
+    });
   }
   if (!isStaff) return groups;
 
   const operations: AdminNavItem[] = [
     { label: "Order queue", href: "/dashboard/staff", icon: ClipboardList },
     // The menu, prices and stock live in inventory; ordering only sells what it publishes.
-    { label: "Menu", href: `${INVENTORY_UI_URL}/${orgSlug}/catalog`, icon: UtensilsCrossed, external: true },
+    {
+      label: "Menu",
+      href: `${INVENTORY_UI_URL}/${orgSlug}/catalog`,
+      icon: UtensilsCrossed,
+      external: true,
+    },
   ];
   if (can(["ordering.orders.delete"], ["admin", "superuser"])) {
     operations.push({ label: "Refunds", href: "/dashboard/staff/refunds", icon: RotateCcw });
   }
   // Senders, templates and message branding are managed in notifications.
-  operations.push({ label: "Notifications", href: `${NOTIFICATIONS_UI_URL}/settings`, icon: Bell, external: true });
+  operations.push({
+    label: "Notifications",
+    href: `${NOTIFICATIONS_UI_URL}/settings`,
+    icon: Bell,
+    external: true,
+  });
   groups.push({ label: "Operations", items: operations });
 
   if (can(["ordering.analytics.view"])) {
@@ -104,8 +123,18 @@ export function useAdminNav(): AdminNavGroup[] {
   groups.push({
     label: "Delivery",
     items: [
-      { label: "Riders", href: `${LOGISTICS_UI_URL}/${orgSlug}/riders`, icon: Bike, external: true },
-      { label: "Delivery areas", href: `${LOGISTICS_UI_URL}/${orgSlug}/zones`, icon: MapPinned, external: true },
+      {
+        label: "Riders",
+        href: `${LOGISTICS_UI_URL}/${orgSlug}/riders`,
+        icon: Bike,
+        external: true,
+      },
+      {
+        label: "Delivery areas",
+        href: `${LOGISTICS_UI_URL}/${orgSlug}/zones`,
+        icon: MapPinned,
+        external: true,
+      },
     ],
   });
 
@@ -116,7 +145,8 @@ export function useAdminNav(): AdminNavGroup[] {
   if (can(["ordering.config.manage"], ["admin", "superuser"])) {
     admin.push({ label: "Google Business", href: "/dashboard/staff/integrations", icon: MapPin });
   }
-  if (isAdmin) admin.push({ label: "Compliance", href: "/dashboard/staff/compliance", icon: FileLock });
+  if (isAdmin)
+    admin.push({ label: "Compliance", href: "/dashboard/staff/compliance", icon: FileLock });
   groups.push({ label: "Administration", items: admin });
 
   return groups;

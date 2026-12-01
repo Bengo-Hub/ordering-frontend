@@ -92,7 +92,11 @@ export default function CheckoutPage() {
     content = (
       <OrderSuccess
         orderHref={state.orderPageHref(state.orderId!)}
-        paid={!state.selectedOption || state.selectedOption.payNow || state.selectedOption.method === "wallet"}
+        paid={
+          !state.selectedOption ||
+          state.selectedOption.payNow ||
+          state.selectedOption.method === "wallet"
+        }
         extra={
           state.isGuestMode ? (
             <SaveDetailsCard
@@ -180,7 +184,9 @@ export default function CheckoutPage() {
                   orderTotal={state.cartSubtotal}
                   isGuest={state.isGuestMode}
                   scheduled={state.fulfillmentMode === "schedule"}
-                  {...(showScheduledDelivery ? { onTimingChange: state.handleFulfillmentChange } : {})}
+                  {...(showScheduledDelivery
+                    ? { onTimingChange: state.handleFulfillmentChange }
+                    : {})}
                 />
               ) : state.outlets.length > 0 ? (
                 <PickupOutletSelector
@@ -199,10 +205,15 @@ export default function CheckoutPage() {
                       You&apos;re at {state.deliveryQuote?.outlet?.name ?? "our outlet"}
                     </p>
                     <p className="mt-1 text-muted-foreground">
-                      There is nothing to deliver here, so pick up your order at the counter. If you want it sent somewhere
-                      else, choose that location on the map.
+                      There is nothing to deliver here, so pick up your order at the counter. If you
+                      want it sent somewhere else, choose that location on the map.
                     </p>
-                    <Button type="button" size="sm" className="mt-3" onClick={() => state.handleFulfillmentChange("pickup")}>
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="mt-3"
+                      onClick={() => state.handleFulfillmentChange("pickup")}
+                    >
                       Pick up instead
                     </Button>
                   </div>

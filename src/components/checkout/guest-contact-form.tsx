@@ -47,7 +47,11 @@ export function GuestContactForm({
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-sm font-medium">Contact Information</h2>
         {prefilled && onClearSaved && (
-          <button type="button" onClick={onClearSaved} className="text-xs font-medium text-primary hover:underline">
+          <button
+            type="button"
+            onClick={onClearSaved}
+            className="text-xs font-medium text-primary hover:underline"
+          >
             Not you? Clear
           </button>
         )}
@@ -83,7 +87,9 @@ export function GuestContactForm({
 
         <div className="space-y-1.5">
           <p className="text-sm font-medium">Email or phone</p>
-          <p className="text-xs text-muted-foreground">Give at least one so we can reach you about this order.</p>
+          <p className="text-xs text-muted-foreground">
+            Give at least one so we can reach you about this order.
+          </p>
         </div>
         <div className="relative">
           <Mail className="absolute left-3 top-3 size-4 text-muted-foreground" />
@@ -105,7 +111,11 @@ export function GuestContactForm({
         />
         <p className="text-xs text-muted-foreground">
           We&apos;ll use these to send your order confirmation and delivery updates.{" "}
-          <button type="button" onClick={onSignIn} className="font-medium text-primary hover:underline">
+          <button
+            type="button"
+            onClick={onSignIn}
+            className="font-medium text-primary hover:underline"
+          >
             Sign in instead
           </button>
         </p>

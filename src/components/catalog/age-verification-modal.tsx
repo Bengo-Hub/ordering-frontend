@@ -75,16 +75,13 @@ export function useAgeVerification() {
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
   const showModal = pendingAction !== null;
 
-  const requireVerification = useCallback(
-    (action: () => void) => {
-      if (isAgeVerified()) {
-        action();
-      } else {
-        setPendingAction(() => action);
-      }
-    },
-    [],
-  );
+  const requireVerification = useCallback((action: () => void) => {
+    if (isAgeVerified()) {
+      action();
+    } else {
+      setPendingAction(() => action);
+    }
+  }, []);
 
   const onConfirm = useCallback(() => {
     pendingAction?.();

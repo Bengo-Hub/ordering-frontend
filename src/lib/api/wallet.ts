@@ -84,11 +84,8 @@ export interface WalletTransaction {
  * the URL param is also set to the tenant UUID so chi routing resolves correctly.
  */
 export async function getWalletBalance(_slug: string): Promise<WalletBalance> {
-  const tenantId =
-    typeof window !== "undefined" ? localStorage.getItem("tenantId") : null;
-  const path = tenantId
-    ? `api/v1/${tenantId}/wallets/me`
-    : `api/v1/me/wallets/me`; // fallback: TenantV2 will resolve from header
+  const tenantId = typeof window !== "undefined" ? localStorage.getItem("tenantId") : null;
+  const path = tenantId ? `api/v1/${tenantId}/wallets/me` : `api/v1/me/wallets/me`; // fallback: TenantV2 will resolve from header
   const res = await treasuryAuthApi.get(path);
   const data = res.data;
   return {
@@ -105,8 +102,7 @@ export async function getWalletTransactions(
   _slug: string,
   params?: { limit?: number; offset?: number },
 ): Promise<{ transactions: WalletTransaction[]; total: number }> {
-  const tenantId =
-    typeof window !== "undefined" ? localStorage.getItem("tenantId") : null;
+  const tenantId = typeof window !== "undefined" ? localStorage.getItem("tenantId") : null;
   const path = tenantId
     ? `api/v1/${tenantId}/wallets/me/transactions`
     : `api/v1/me/wallets/me/transactions`;
@@ -121,9 +117,7 @@ export async function getWalletTransactions(
       id: String(t.id ?? ""),
       type: String(t.transaction_type ?? t.type ?? ""),
       amount:
-        typeof t.amount === "string"
-          ? parseFloat(t.amount as string)
-          : ((t.amount as number) ?? 0),
+        typeof t.amount === "string" ? parseFloat(t.amount as string) : ((t.amount as number) ?? 0),
       currency: String(t.currency ?? "KES"),
       description: String(t.description ?? ""),
       createdAt: String(t.created_at ?? t.createdAt ?? ""),
@@ -145,8 +139,7 @@ export async function initiateWalletTopUp(
   customerEmail?: string,
   paymentMethod: string = "paystack",
 ): Promise<{ authorizationUrl?: string; intentId: string; status: string }> {
-  const tenantId =
-    typeof window !== "undefined" ? localStorage.getItem("tenantId") : null;
+  const tenantId = typeof window !== "undefined" ? localStorage.getItem("tenantId") : null;
 
   const walletPath = tenantId
     ? `api/v1/${tenantId}/wallets/me/top-up`
@@ -173,9 +166,7 @@ export async function initiateWalletTopUp(
     source_service: "ordering",
   });
 
-  const authUrl =
-    intentRes.data.authorization_url ||
-    intentRes.data.initiate_url;
+  const authUrl = intentRes.data.authorization_url || intentRes.data.initiate_url;
 
   const result: { authorizationUrl?: string; intentId: string; status: string } = {
     intentId: intentRes.data.id,

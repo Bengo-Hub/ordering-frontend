@@ -29,7 +29,8 @@ function str(v: unknown): string {
 function readAddress(v: unknown): SavedGuestAddress | undefined {
   if (!v || typeof v !== "object") return undefined;
   const a = v as Record<string, unknown>;
-  if (typeof a.address !== "string" || typeof a.lat !== "number" || typeof a.lng !== "number") return undefined;
+  if (typeof a.address !== "string" || typeof a.lat !== "number" || typeof a.lng !== "number")
+    return undefined;
   const out: SavedGuestAddress = { address: a.address, lat: a.lat, lng: a.lng };
   if (typeof a.placeName === "string" && a.placeName) out.placeName = a.placeName;
   return out;
@@ -41,7 +42,11 @@ export function loadGuestDetails(orgSlug: string): SavedGuestDetails | null {
     const raw = window.localStorage.getItem(detailsKey(orgSlug));
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Record<string, unknown>;
-    const details: SavedGuestDetails = { name: str(parsed.name), phone: str(parsed.phone), email: str(parsed.email) };
+    const details: SavedGuestDetails = {
+      name: str(parsed.name),
+      phone: str(parsed.phone),
+      email: str(parsed.email),
+    };
     const address = readAddress(parsed.address);
     if (address) details.address = address;
     if (!details.name && !details.phone && !details.email) return null;

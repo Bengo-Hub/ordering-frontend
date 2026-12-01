@@ -23,7 +23,13 @@ import { OutletSection } from "@/components/outlet/outlet-section";
 import { FlashSaleStrip } from "@/components/promo/flash-sale-strip";
 import { PromoBannerCarousel, type PromoBanner } from "@/components/promo/promo-banner-carousel";
 import { Button } from "@/components/ui/button";
-import { useBrands, useCategories, useCatalogItems, useItemsByCategory, useOutlets } from "@/hooks/use-catalog";
+import {
+  useBrands,
+  useCategories,
+  useCatalogItems,
+  useItemsByCategory,
+  useOutlets,
+} from "@/hooks/use-catalog";
 
 import { useOrderingConfig } from "@/hooks/use-ordering-config";
 import { usePromoBanners } from "@/hooks/use-promo-banners";
@@ -41,7 +47,6 @@ import { RetailHeroAside } from "@/components/storefront/retail-hero-aside";
 import { usePosOutlet } from "@/hooks/use-pos-outlet";
 import { retailKind, retailKindLayout } from "@/lib/storefront-profile";
 import { useDiningModeStore } from "@/store/dining-mode";
-
 
 /** Number of top-level categories to render a "Products by Category" row for — capped so the
  *  homepage doesn't grow unbounded on tenants with many categories. */
@@ -130,7 +135,11 @@ export function RetailHomeView() {
   // The kind of shop (beauty, auto parts, electronics ...) from its own category names; it sets
   // the section order and copy, never new claims.
   const layout = useMemo(
-    () => retailKindLayout(retailKind(categories.map((c) => c.name)), copy.itemLabelPlural.toLowerCase()),
+    () =>
+      retailKindLayout(
+        retailKind(categories.map((c) => c.name)),
+        copy.itemLabelPlural.toLowerCase(),
+      ),
     [categories, copy.itemLabelPlural],
   );
   const posOutlet = usePosOutlet(orgSlug, undefined);
@@ -140,8 +149,12 @@ export function RetailHomeView() {
     { icon: ShieldCheck, label: "Pay with M-Pesa" },
     { icon: PackageSearch, label: "Track every order" },
     ...(supportedModes.includes("pickup") ? [{ icon: Store, label: "Pick up in store" }] : []),
-    ...(posOutlet?.returnWindowDays ? [{ icon: RotateCcw, label: `Returns within ${posOutlet.returnWindowDays} days` }] : []),
-    ...(brandConfig?.supportPhone ? [{ icon: Headset, label: `Call ${brandConfig.supportPhone}` }] : []),
+    ...(posOutlet?.returnWindowDays
+      ? [{ icon: RotateCcw, label: `Returns within ${posOutlet.returnWindowDays} days` }]
+      : []),
+    ...(brandConfig?.supportPhone
+      ? [{ icon: Headset, label: `Call ${brandConfig.supportPhone}` }]
+      : []),
   ].slice(0, 4);
 
   // Flash Sales: discount-driven (per the explicit spec, falls back to any item with a
@@ -261,7 +274,9 @@ export function RetailHomeView() {
   const brandsRow =
     brands != null && brands.length > 0 ? (
       <div>
-        <h2 className="mb-3 text-base font-bold text-foreground sm:mb-4 sm:text-xl">{layout.brandsTitle}</h2>
+        <h2 className="mb-3 text-base font-bold text-foreground sm:mb-4 sm:text-xl">
+          {layout.brandsTitle}
+        </h2>
         <div className="scrollbar-hide flex gap-3 overflow-x-auto pb-2 sm:gap-4">
           {brands.map((brand) => (
             <Link
@@ -280,7 +295,9 @@ export function RetailHomeView() {
                     className="size-full object-cover"
                   />
                 ) : (
-                  <span className="text-lg font-bold text-muted-foreground">{brand.name.charAt(0).toUpperCase()}</span>
+                  <span className="text-lg font-bold text-muted-foreground">
+                    {brand.name.charAt(0).toUpperCase()}
+                  </span>
                 )}
               </span>
               <span className="line-clamp-1 text-xs font-medium text-foreground">{brand.name}</span>
@@ -324,7 +341,11 @@ export function RetailHomeView() {
           {/* Service tiles (Jumia's "Call or WhatsApp to order" column): beside the banner on
               wide screens, under it in two columns on tablets and phones. */}
           <div className="min-w-0 md:col-span-2 lg:col-span-1 lg:h-[440px] lg:overflow-y-auto [&>ul]:sm:grid-cols-2 [&>ul]:lg:grid-cols-1">
-            <RetailHeroAside orgSlug={orgSlug} supportPhone={brandConfig?.supportPhone} outlet={outletsPage?.data?.[0]} />
+            <RetailHeroAside
+              orgSlug={orgSlug}
+              supportPhone={brandConfig?.supportPhone}
+              outlet={outletsPage?.data?.[0]}
+            />
           </div>
         </div>
 
@@ -364,7 +385,9 @@ export function RetailHomeView() {
               <div className="mb-3 flex items-center justify-between sm:mb-4">
                 <div>
                   <h2 className="text-base font-bold text-foreground sm:text-xl">Top Deals</h2>
-                  <p className="text-xs text-muted-foreground sm:text-sm">{layout.topDealsSubtitle}</p>
+                  <p className="text-xs text-muted-foreground sm:text-sm">
+                    {layout.topDealsSubtitle}
+                  </p>
                 </div>
                 <Button variant="ghost" size="sm" className="h-9 text-primary" asChild>
                   <Link href={orgRoute(orgSlug, "/catalog?sort=best_selling")}>See all</Link>

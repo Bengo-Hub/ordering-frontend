@@ -8,14 +8,24 @@
  * electronics and parts look for the brand first). It never adds claims.
  */
 
-export type RetailKind = "beauty" | "auto_parts" | "electronics" | "supermarket" | "fashion" | "hardware";
+export type RetailKind =
+  | "beauty"
+  | "auto_parts"
+  | "electronics"
+  | "supermarket"
+  | "fashion"
+  | "hardware";
 
 // Word starts, so plurals match ("Brakes", "Filters", "Speakers").
 const KEYWORDS: Record<RetailKind, RegExp> = {
-  beauty: /\b(beauty|cosmetic|skin ?care|make ?up|hair|fragrance|perfume|nail|lotion|serum|salon|braid)/i,
-  auto_parts: /\b(auto|spare|engine|brake|filter|suspension|tyre|tire|lubricant|clutch|gearbox|exhaust|gasket|bearing|spark plug|wiper|bush|stabili[sz]er|cv joint)/i,
-  electronics: /\b(electronic|phone|smart ?phone|mobile|laptop|computer|tv\b|television|audio|speaker|sound ?bar|camera|charger|gadget|usb|memory|flash|radio|satel+ite)/i,
-  supermarket: /\b(grocer|beverage|drink|snack|dairy|bakery|cereal|cleaning|toiletr|food ?stuff|cooking|confectioner)/i,
+  beauty:
+    /\b(beauty|cosmetic|skin ?care|make ?up|hair|fragrance|perfume|nail|lotion|serum|salon|braid)/i,
+  auto_parts:
+    /\b(auto|spare|engine|brake|filter|suspension|tyre|tire|lubricant|clutch|gearbox|exhaust|gasket|bearing|spark plug|wiper|bush|stabili[sz]er|cv joint)/i,
+  electronics:
+    /\b(electronic|phone|smart ?phone|mobile|laptop|computer|tv\b|television|audio|speaker|sound ?bar|camera|charger|gadget|usb|memory|flash|radio|satel+ite)/i,
+  supermarket:
+    /\b(grocer|beverage|drink|snack|dairy|bakery|cereal|cleaning|toiletr|food ?stuff|cooking|confectioner)/i,
   fashion: /\b(fashion|cloth|apparel|shoe|footwear|dress|shirt|jewel|wear\b)/i,
   hardware: /\b(hardware|tool|plumbing|paint|cement|building|construction|timber)/i,
 };
@@ -54,14 +64,34 @@ export interface RetailKindLayout {
 export function retailKindLayout(kind: RetailKind | null, itemsLabel: string): RetailKindLayout {
   switch (kind) {
     case "auto_parts":
-      return { brandsFirst: true, brandsTitle: "Shop by brand", topDealsSubtitle: "Parts our customers buy most" };
+      return {
+        brandsFirst: true,
+        brandsTitle: "Shop by brand",
+        topDealsSubtitle: "Parts our customers buy most",
+      };
     case "electronics":
-      return { brandsFirst: true, brandsTitle: "Shop by brand", topDealsSubtitle: "Our best-selling devices and accessories" };
+      return {
+        brandsFirst: true,
+        brandsTitle: "Shop by brand",
+        topDealsSubtitle: "Our best-selling devices and accessories",
+      };
     case "beauty":
-      return { brandsFirst: true, brandsTitle: "Shop by brand", topDealsSubtitle: "Our customers' favourites" };
+      return {
+        brandsFirst: true,
+        brandsTitle: "Shop by brand",
+        topDealsSubtitle: "Our customers' favourites",
+      };
     case "supermarket":
-      return { brandsFirst: false, brandsTitle: "Shop by brand", topDealsSubtitle: "What our customers buy most often" };
+      return {
+        brandsFirst: false,
+        brandsTitle: "Shop by brand",
+        topDealsSubtitle: "What our customers buy most often",
+      };
     default:
-      return { brandsFirst: false, brandsTitle: "Shop by brand", topDealsSubtitle: `Our best-selling ${itemsLabel}` };
+      return {
+        brandsFirst: false,
+        brandsTitle: "Shop by brand",
+        topDealsSubtitle: `Our best-selling ${itemsLabel}`,
+      };
   }
 }

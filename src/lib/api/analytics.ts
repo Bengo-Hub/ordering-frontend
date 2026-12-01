@@ -80,9 +80,7 @@ function isFeatureDisabled(err: unknown): boolean {
 // ─── API Functions ───────────────────────────────────────────────────
 
 /** List available analytics dashboards. Unwraps the { data } envelope. */
-export async function listAnalyticsDashboards(
-  slug: string,
-): Promise<AnalyticsDashboardInfo[]> {
+export async function listAnalyticsDashboards(slug: string): Promise<AnalyticsDashboardInfo[]> {
   try {
     const res = await api.get(`${slug}/analytics/dashboards`);
     // The body is { data: [...] }, but { data: null } when no dashboard is configured.
@@ -122,9 +120,7 @@ export async function getAnalyticsDashboardEmbed(
 }
 
 /** Get analytics service status (whether Superset is wired up). */
-export async function getAnalyticsStatus(
-  slug: string,
-): Promise<AnalyticsStatus> {
+export async function getAnalyticsStatus(slug: string): Promise<AnalyticsStatus> {
   try {
     const res = await api.get(`${slug}/analytics/status`);
     const body = res.data ?? {};

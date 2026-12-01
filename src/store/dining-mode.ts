@@ -13,7 +13,9 @@ export interface LocationInfo {
 }
 
 /** A short name for the chosen delivery location ("Kinoo ward"), for notes like "No delivery to ...". */
-export function selectDeliveryPlace(s: { deliveryLocation: LocationInfo | null }): string | undefined {
+export function selectDeliveryPlace(s: {
+  deliveryLocation: LocationInfo | null;
+}): string | undefined {
   const loc = s.deliveryLocation;
   return loc?.placeName || loc?.address?.split(",")[0]?.trim() || undefined;
 }

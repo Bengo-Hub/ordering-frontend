@@ -32,13 +32,22 @@ export function OutletSidebar({
 
   const handleJump = (category: string) => {
     onCategorySelect(category);
-    document.getElementById(categoryAnchorId(category))?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document
+      .getElementById(categoryAnchorId(category))
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
     <aside className={cn("space-y-4", className)}>
       <div className="relative size-16 overflow-hidden rounded-2xl border border-border bg-card">
-        <ImageWithFallback src={outlet.image} alt={outlet.name} useCase={useCase} fill className="object-cover" sizes="64px" />
+        <ImageWithFallback
+          src={outlet.image}
+          alt={outlet.name}
+          useCase={useCase}
+          fill
+          className="object-cover"
+          sizes="64px"
+        />
       </div>
 
       <div>
@@ -57,7 +66,9 @@ export function OutletSidebar({
             outlet.isOpen ? "text-green-600" : "text-destructive",
           )}
         >
-          <span className={cn("size-2 rounded-full", outlet.isOpen ? "bg-green-500" : "bg-destructive")} />
+          <span
+            className={cn("size-2 rounded-full", outlet.isOpen ? "bg-green-500" : "bg-destructive")}
+          />
           {outlet.isOpen ? "Open Now" : "Closed"}
         </div>
       </div>
@@ -78,21 +89,28 @@ export function OutletSidebar({
             </div>
           )}
           {outlet.phone && (
-            <a href={`tel:${outlet.phone}`} className="flex items-center gap-2 text-primary hover:underline">
+            <a
+              href={`tel:${outlet.phone}`}
+              className="flex items-center gap-2 text-primary hover:underline"
+            >
               <Phone className="size-4 shrink-0" />
               <span>{outlet.phone}</span>
             </a>
           )}
           <div className="flex items-center gap-2">
             <Clock className="size-4 shrink-0" />
-            <span>{outlet.deliveryTime} min · {outlet.deliveryFee}</span>
+            <span>
+              {outlet.deliveryTime} min · {outlet.deliveryFee}
+            </span>
           </div>
         </div>
       )}
 
       {categories.length > 0 && (
         <nav className="space-y-1 border-t border-border pt-4">
-          <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Menu</p>
+          <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Menu
+          </p>
           {categories.map((category) => (
             <button
               key={category}

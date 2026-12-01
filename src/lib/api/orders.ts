@@ -1,4 +1,9 @@
-import { orderDropoff, toOrderLineView, type OrderDropoff, type OrderLineView } from "@/lib/order-line";
+import {
+  orderDropoff,
+  toOrderLineView,
+  type OrderDropoff,
+  type OrderLineView,
+} from "@/lib/order-line";
 
 import { api } from "./base";
 
@@ -146,7 +151,11 @@ export async function getOrder(tenantSlug: string, orderId: string): Promise<Ord
   return normalizeOrder(res.data);
 }
 
-export async function getGuestOrder(tenantSlug: string, orderId: string, sessionId?: string): Promise<Order> {
+export async function getGuestOrder(
+  tenantSlug: string,
+  orderId: string,
+  sessionId?: string,
+): Promise<Order> {
   const params = sessionId ? { session_id: sessionId } : undefined;
   const res = await api.get(`${tenantSlug}/orders/guest/${orderId}`, { params });
   return normalizeOrder(res.data);
@@ -157,7 +166,10 @@ export async function listOrders(
   params?: { status?: string; limit?: number; offset?: number },
 ): Promise<{ orders: Order[]; total: number }> {
   const res = await api.get(`${tenantSlug}/orders`, { params });
-  return { orders: ((res.data.data ?? []) as unknown[]).map(normalizeOrder), total: res.data.total ?? 0 };
+  return {
+    orders: ((res.data.data ?? []) as unknown[]).map(normalizeOrder),
+    total: res.data.total ?? 0,
+  };
 }
 
 /**
@@ -171,7 +183,11 @@ export async function cancelOrder(
   opts?: { guest?: boolean | undefined; sessionId?: string | undefined },
 ): Promise<void> {
   if (opts?.guest) {
-    await api.post(`${tenantSlug}/orders/guest/${orderId}/cancel`, { reason }, { params: { session_id: opts.sessionId ?? "" } });
+    await api.post(
+      `${tenantSlug}/orders/guest/${orderId}/cancel`,
+      { reason },
+      { params: { session_id: opts.sessionId ?? "" } },
+    );
     return;
   }
   await api.post(`${tenantSlug}/orders/${orderId}/cancel`, { reason });
@@ -244,7 +260,12 @@ export async function applyPromoCode(
   items: PromoValidateLine[],
   subtotal: number,
 ): Promise<{ valid: boolean; discount: number; message: string }> {
-  const res = await api.post(`${tenantSlug}/promo-codes/validate`, { code, cafeId, items, subtotal });
+  const res = await api.post(`${tenantSlug}/promo-codes/validate`, {
+    code,
+    cafeId,
+    items,
+    subtotal,
+  });
   // Normalize pos-api's ordering.PromoValidationResult shape ({valid, discountAmount,
   // errorMessage}) into this function's stable {valid, discount, message} contract — the two
   // never matched (a pre-existing bug: the caller read result.discount/.message, which were
@@ -253,7 +274,7 @@ export async function applyPromoCode(
   return {
     valid: !!data.valid,
     discount: Number(data.discountAmount) || 0,
-    message: data.errorMessage || (data.valid ? 'Promo code applied' : 'Invalid promo code'),
+    message: data.errorMessage || (data.valid ? "Promo code applied" : "Invalid promo code"),
   };
 }
 

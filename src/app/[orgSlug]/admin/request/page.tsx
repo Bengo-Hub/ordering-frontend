@@ -154,8 +154,7 @@ export default function AdminRequestPage() {
               {state === "success" ? (
                 <span className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground">
                   <MailIcon className="size-4 text-brand-emphasis" aria-hidden />
-                  Your email client should be open now. If not, email
-                  {" "}{ADMIN_REQUEST_EMAIL}.
+                  Your email client should be open now. If not, email {ADMIN_REQUEST_EMAIL}.
                 </span>
               ) : null}
             </div>

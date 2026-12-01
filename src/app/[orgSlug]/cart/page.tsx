@@ -32,7 +32,6 @@ export default function CartPage() {
   const diningMode = useDiningModeStore((s) => s.mode);
   const { config: cfg, copy } = useOrderingConfig();
 
-
   // Event tickets are bought on their own — no delivery/pickup, fees, or utensils.
   const ticketOnly =
     items.length > 0 &&
@@ -47,7 +46,11 @@ export default function CartPage() {
 
   // Fetch fee breakdown from backend using the first item's outlet and current dining mode
   const outletId = items[0]?.outletId ?? null;
-  const { subtotal: cartSubtotal, serviceFee, total } = useCartTotals(outletId, diningMode, noFulfillment);
+  const {
+    subtotal: cartSubtotal,
+    serviceFee,
+    total,
+  } = useCartTotals(outletId, diningMode, noFulfillment);
 
   // Outlet details for the address line. Called before the empty-cart return so the hook order
   // never changes when the last item is removed (a hook after an early return crashes React).

@@ -77,7 +77,9 @@ function ReviewLinkCard({ status }: { status: GoogleStatus }) {
   };
 
   const handleRemove = () => {
-    if (!confirm("Remove the review link? Customers will stop seeing the Review us on Google button.")) {
+    if (
+      !confirm("Remove the review link? Customers will stop seeing the Review us on Google button.")
+    ) {
       return;
     }
     remove.mutate(undefined, {
@@ -100,8 +102,8 @@ function ReviewLinkCard({ status }: { status: GoogleStatus }) {
         </CardTitle>
         <CardDescription>
           When an order is delivered or completed, customers see a{" "}
-          <span className="font-medium text-foreground">Review us on Google</span> button on
-          their order page and in the order email.
+          <span className="font-medium text-foreground">Review us on Google</span> button on their
+          order page and in the order email.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -257,9 +259,9 @@ function ConnectionCard({ status }: { status: GoogleStatus }) {
         <CardHeader>
           {title}
           <CardDescription>
-            Connecting your Google account lets you read and reply to your Google reviews from
-            this page. It isn&apos;t available yet; we&apos;ll switch it on once Google approves
-            it. Your review link above works without it.
+            Connecting your Google account lets you read and reply to your Google reviews from this
+            page. It isn&apos;t available yet; we&apos;ll switch it on once Google approves it. Your
+            review link above works without it.
           </CardDescription>
         </CardHeader>
       </Card>
@@ -358,9 +360,12 @@ function ConnectionCard({ status }: { status: GoogleStatus }) {
 function LocationPicker({ status }: { status: GoogleStatus }) {
   // Once a location is chosen the list folds away behind "Switch location".
   const [open, setOpen] = useState(!status.connected);
-  const { data: locations = [], isLoading, isError, refetch } = useGoogleLocations(
-    status.linked && open,
-  );
+  const {
+    data: locations = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useGoogleLocations(status.linked && open);
   const select = useSelectGoogleLocation();
   const [selectingName, setSelectingName] = useState<string | null>(null);
 
@@ -378,7 +383,8 @@ function LocationPicker({ status }: { status: GoogleStatus }) {
           toast.success(`Showing reviews for ${loc.title || "this location"}`);
           setOpen(false);
         },
-        onError: async (err) => toast.error(await apiErrorMessage(err, "Failed to choose the location")),
+        onError: async (err) =>
+          toast.error(await apiErrorMessage(err, "Failed to choose the location")),
         onSettled: () => setSelectingName(null),
       },
     );
@@ -402,9 +408,7 @@ function LocationPicker({ status }: { status: GoogleStatus }) {
         </div>
       ) : isError ? (
         <div className="space-y-2 py-4 text-center">
-          <p className="text-sm text-muted-foreground">
-            Couldn&apos;t load your Google locations.
-          </p>
+          <p className="text-sm text-muted-foreground">Couldn&apos;t load your Google locations.</p>
           <Button size="sm" variant="outline" onClick={() => void refetch()}>
             Try again
           </Button>
@@ -425,7 +429,9 @@ function LocationPicker({ status }: { status: GoogleStatus }) {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{loc.title || loc.name}</p>
                 {loc.storeCode ? (
-                  <p className="truncate text-xs text-muted-foreground">Store code {loc.storeCode}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    Store code {loc.storeCode}
+                  </p>
                 ) : null}
               </div>
               {isCurrent ? (
@@ -439,7 +445,9 @@ function LocationPicker({ status }: { status: GoogleStatus }) {
                   disabled={selectingName !== null}
                   onClick={() => handleSelect(loc)}
                 >
-                  {selectingName === loc.name ? <Loader2 className="size-3.5 animate-spin" /> : null}
+                  {selectingName === loc.name ? (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  ) : null}
                   Choose
                 </Button>
               )}
@@ -522,7 +530,9 @@ function ReviewRow({ review }: { review: GoogleReview }) {
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Your reply
           </p>
-          <p className="mt-1 whitespace-pre-line break-words text-sm">{review.reviewReply?.comment}</p>
+          <p className="mt-1 whitespace-pre-line break-words text-sm">
+            {review.reviewReply?.comment}
+          </p>
           <Button
             size="sm"
             variant="ghost"
@@ -697,9 +707,7 @@ export default function GoogleIntegrationsPage() {
     >
       <div className="mx-auto w-full max-w-3xl">
         <header className="mb-6">
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-            Integrations
-          </p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-primary">Integrations</p>
           <h1 className="text-2xl font-bold">Google reviews</h1>
           <p className="text-sm text-muted-foreground">
             Get more Google reviews from your customers, and read and answer them here.

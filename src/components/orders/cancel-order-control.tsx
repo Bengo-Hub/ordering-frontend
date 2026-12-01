@@ -44,7 +44,8 @@ export function CancelOrderControl({
           toast.success("Order cancelled");
           setOpen(false);
         },
-        onError: async (err) => toast.error(await apiErrorMessage(err, "Could not cancel the order")),
+        onError: async (err) =>
+          toast.error(await apiErrorMessage(err, "Could not cancel the order")),
       },
     );
   };
@@ -73,7 +74,12 @@ export function CancelOrderControl({
           className="min-h-[80px] w-full rounded-md border border-border bg-background p-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
         />
         <div className="flex gap-2">
-          <Button size="sm" variant="destructive" disabled={!reason.trim() || cancel.isPending} onClick={submit}>
+          <Button
+            size="sm"
+            variant="destructive"
+            disabled={!reason.trim() || cancel.isPending}
+            onClick={submit}
+          >
             {cancel.isPending ? <Loader2 className="mr-1 size-4 animate-spin" /> : null}
             Confirm cancel
           </Button>

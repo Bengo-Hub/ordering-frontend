@@ -51,12 +51,9 @@ export function CategoryTopNav({
   return (
     <nav
       aria-label="Browse categories"
-      className={cn(
-        "border-b border-border bg-background",
-        className,
-      )}
+      className={cn("border-b border-border bg-background", className)}
     >
-      <div className="mx-auto flex w-full max-w-7xl items-center gap-1 overflow-x-auto px-3 py-1.5 scrollbar-hide [scrollbar-width:none] [-ms-overflow-style:none] sm:gap-2 sm:px-4 md:px-6 lg:px-8">
+      <div className="scrollbar-hide mx-auto flex w-full max-w-7xl items-center gap-1 overflow-x-auto px-3 py-1.5 [-ms-overflow-style:none] [scrollbar-width:none] sm:gap-2 sm:px-4 md:px-6 lg:px-8">
         <button
           type="button"
           onClick={onAllClick}
@@ -74,7 +71,9 @@ export function CategoryTopNav({
           const hasChildren = parent.children.length > 0;
           const isActive =
             activeCategory === parent.id ||
-            parent.children.some((c) => c.id === activeCategory || c.children.some((gc) => gc.id === activeCategory));
+            parent.children.some(
+              (c) => c.id === activeCategory || c.children.some((gc) => gc.id === activeCategory),
+            );
 
           if (!hasChildren) {
             return (

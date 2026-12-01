@@ -36,7 +36,11 @@ describe("payment retry window", () => {
   it("labels the order for staff", () => {
     const info = { open: true, until, attempts: 0, retries: 0 };
     expect(awaitingPaymentLabel(undefined, untilMs)).toBeNull();
-    expect(awaitingPaymentLabel(info, untilMs - 60_000)).toMatch(/^Awaiting payment \(retry open until /);
-    expect(awaitingPaymentLabel(info, untilMs + 60_000)).toBe("Awaiting payment (retry window closed)");
+    expect(awaitingPaymentLabel(info, untilMs - 60_000)).toMatch(
+      /^Awaiting payment \(retry open until /,
+    );
+    expect(awaitingPaymentLabel(info, untilMs + 60_000)).toBe(
+      "Awaiting payment (retry window closed)",
+    );
   });
 });

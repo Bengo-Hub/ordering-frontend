@@ -73,21 +73,20 @@ function CartItemRow({ item, useCase }: { item: CartItem; useCase?: string }) {
           <div className="space-y-0.5">
             {item.modifiers.map((mod) => (
               <p key={mod.groupId} className="text-xs text-muted-foreground">
-                {mod.options.map((opt) => {
-                  const label = opt.price > 0 ? `${opt.name} +${formatCurrency(opt.price)}` : opt.name;
-                  return label;
-                }).join(", ")}
+                {mod.options
+                  .map((opt) => {
+                    const label =
+                      opt.price > 0 ? `${opt.name} +${formatCurrency(opt.price)}` : opt.name;
+                    return label;
+                  })
+                  .join(", ")}
               </p>
             ))}
           </div>
         )}
 
         {/* Per-item notes */}
-        {item.notes && (
-          <p className="text-xs italic text-muted-foreground">
-            Note: {item.notes}
-          </p>
-        )}
+        {item.notes && <p className="text-xs italic text-muted-foreground">Note: {item.notes}</p>}
 
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold text-foreground">
@@ -133,7 +132,9 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
   const noFulfillment =
     items.length > 0 &&
     (items.every((i) => (i.metadata as { is_ticket?: boolean } | undefined)?.is_ticket === true) ||
-      items.every((i) => (i.metadata as { is_service?: boolean } | undefined)?.is_service === true));
+      items.every(
+        (i) => (i.metadata as { is_service?: boolean } | undefined)?.is_service === true,
+      ));
 
   const handleClose = () => {
     onOpenChange(false);
@@ -259,7 +260,7 @@ export function CartDrawer({ open, onOpenChange }: CartDrawerProps) {
 
             {/* Checkout Button - always visible at bottom with safe area padding */}
             <div className="shrink-0 border-t border-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4 sm:pb-[max(1rem,env(safe-area-inset-bottom))]">
-              <Button asChild className="w-full min-h-[48px]" size="lg">
+              <Button asChild className="min-h-[48px] w-full" size="lg">
                 <Link href={orgRoute(orgSlug, "/checkout")} onClick={handleClose}>
                   Proceed to Checkout
                 </Link>

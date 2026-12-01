@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * Post-login outlet selection for ordering-frontend.
@@ -10,31 +10,31 @@
  *   to X-Outlet-ID header via outletIdGetter in base.ts.
  */
 
-import { useOutletFilterStore, type OutletOption } from '@/store/outlet-filter';
-import { useAuthStore } from '@/store/auth';
-import { Building2, CheckCircle2, ChevronRight, Crown, MapPin } from 'lucide-react';
-import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { useOutletFilterStore, type OutletOption } from "@/store/outlet-filter";
+import { useAuthStore } from "@/store/auth";
+import { Building2, CheckCircle2, ChevronRight, Crown, MapPin } from "lucide-react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { serviceUrl } from "@/lib/service-urls";
 
-const AUTH_API_URL = serviceUrl('sso');
+const AUTH_API_URL = serviceUrl("sso");
 
-export const ORDERING_SELECTED_OUTLET_KEY = 'ordering-selected-outlet-id';
+export const ORDERING_SELECTED_OUTLET_KEY = "ordering-selected-outlet-id";
 
 const USE_CASE_LABELS: Record<string, string> = {
-  hospitality: 'Hospitality',
-  quick_service: 'Quick Service',
-  retail: 'Retail',
-  pharmacy: 'Pharmacy',
-  services: 'Services',
+  hospitality: "Hospitality",
+  quick_service: "Quick Service",
+  retail: "Retail",
+  pharmacy: "Pharmacy",
+  services: "Services",
 };
 
 const USE_CASE_COLORS: Record<string, string> = {
-  hospitality: 'bg-blue-500/20 text-blue-300',
-  quick_service: 'bg-orange-500/20 text-orange-300',
-  retail: 'bg-green-500/20 text-green-300',
-  pharmacy: 'bg-purple-500/20 text-purple-300',
-  services: 'bg-yellow-500/20 text-yellow-300',
+  hospitality: "bg-blue-500/20 text-blue-300",
+  quick_service: "bg-orange-500/20 text-orange-300",
+  retail: "bg-green-500/20 text-green-300",
+  pharmacy: "bg-purple-500/20 text-purple-300",
+  services: "bg-yellow-500/20 text-yellow-300",
 };
 
 interface OutletItem {
@@ -47,8 +47,12 @@ interface OutletItem {
 }
 
 function getLastSelectedOutletId(): string | null {
-  if (typeof window === 'undefined') return null;
-  try { return localStorage.getItem(ORDERING_SELECTED_OUTLET_KEY); } catch { return null; }
+  if (typeof window === "undefined") return null;
+  try {
+    return localStorage.getItem(ORDERING_SELECTED_OUTLET_KEY);
+  } catch {
+    return null;
+  }
 }
 
 function SelectOutletContent() {
@@ -56,11 +60,11 @@ function SelectOutletContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const orgSlug = params?.orgSlug as string;
-  const returnTo = searchParams?.get('returnTo') ?? `/${orgSlug}`;
+  const returnTo = searchParams?.get("returnTo") ?? `/${orgSlug}`;
 
   const { user, session, status } = useAuthStore();
   const { selectOutlet } = useOutletFilterStore();
-  const tenantSlug = (user as any)?.tenant_slug || (user as any)?.tenantSlug || '';
+  const tenantSlug = (user as any)?.tenant_slug || (user as any)?.tenantSlug || "";
 
   const [outlets, setOutlets] = useState<OutletItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -72,7 +76,7 @@ function SelectOutletContent() {
   const redirect = useCallback((path: string) => router.replace(path), [router]);
 
   useEffect(() => {
-    if (status === 'idle') {
+    if (status === "idle") {
       useAuthStore.getState().redirectToSSO(window.location.href, orgSlug);
     }
   }, [status, orgSlug]);
@@ -91,7 +95,7 @@ function SelectOutletContent() {
       localStorage.setItem(ORDERING_SELECTED_OUTLET_KEY, outlet.id);
       redirect(returnTo);
     },
-    [selectOutlet, redirect, returnTo]
+    [selectOutlet, redirect, returnTo],
   );
 
   useEffect(() => {
@@ -102,13 +106,13 @@ function SelectOutletContent() {
         const res = await fetch(`${AUTH_API_URL}/api/v1/tenants/${tenantSlug}/outlets`, {
           headers: {
             Authorization: `Bearer ${session!.accessToken}`,
-            Accept: 'application/json',
+            Accept: "application/json",
           },
         });
         if (!res.ok) throw new Error(`Failed to load outlets: ${res.status}`);
         const data = await res.json();
-        const list: OutletItem[] = Array.isArray(data) ? data : data.outlets ?? data.data ?? [];
-        const active = list.filter((o) => o.status !== 'archived');
+        const list: OutletItem[] = Array.isArray(data) ? data : (data.outlets ?? data.data ?? []);
+        const active = list.filter((o) => o.status !== "archived");
         setOutlets(active);
 
         if (active.length === 0) {
@@ -120,14 +124,14 @@ function SelectOutletContent() {
           return;
         }
       } catch {
-        setError('Could not load outlets. Please try again.');
+        setError("Could not load outlets. Please try again.");
       } finally {
         setLoading(false);
       }
     }
 
     loadOutlets();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tenantSlug, session?.accessToken]);
 
   const orderedOutlets = useMemo(() => {
@@ -139,7 +143,7 @@ function SelectOutletContent() {
     return [last, ...copy];
   }, [outlets, lastOutletId]);
 
-  if (loading || status === 'loading' || status === 'syncing') {
+  if (loading || status === "loading" || status === "syncing") {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="text-center">
@@ -183,9 +187,9 @@ function SelectOutletContent() {
           {orderedOutlets.map((outlet) => {
             const isLastUsed = outlet.id === lastOutletId;
             const isSelecting = selecting === outlet.id;
-            const useCase = outlet.use_case ?? '';
+            const useCase = outlet.use_case ?? "";
             const useCaseLabel = USE_CASE_LABELS[useCase] ?? useCase;
-            const useCaseColor = USE_CASE_COLORS[useCase] ?? 'bg-muted text-muted-foreground';
+            const useCaseColor = USE_CASE_COLORS[useCase] ?? "bg-muted text-muted-foreground";
 
             return (
               <button
@@ -194,21 +198,27 @@ function SelectOutletContent() {
                 disabled={!!selecting}
                 onClick={() => handleSelect(outlet)}
                 className={[
-                  'group flex w-full items-center justify-between rounded-xl border px-5 py-4 text-left transition-all duration-150 disabled:opacity-60',
+                  "group flex w-full items-center justify-between rounded-xl border px-5 py-4 text-left transition-all duration-150 disabled:opacity-60",
                   isLastUsed
-                    ? 'border-primary/50 bg-primary/10 hover:bg-primary/15'
-                    : 'border-border bg-card hover:border-primary/40 hover:bg-primary/10',
-                ].join(' ')}
+                    ? "border-primary/50 bg-primary/10 hover:bg-primary/15"
+                    : "border-border bg-card hover:border-primary/40 hover:bg-primary/10",
+                ].join(" ")}
               >
                 <div className="flex items-center gap-4">
-                  <div className={[
-                    'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors',
-                    isLastUsed ? 'bg-primary/20' : 'bg-muted group-hover:bg-primary/20',
-                  ].join(' ')}>
-                    <MapPin className={[
-                      'h-5 w-5 transition-colors',
-                      isLastUsed ? 'text-primary' : 'text-muted-foreground group-hover:text-primary',
-                    ].join(' ')} />
+                  <div
+                    className={[
+                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors",
+                      isLastUsed ? "bg-primary/20" : "bg-muted group-hover:bg-primary/20",
+                    ].join(" ")}
+                  >
+                    <MapPin
+                      className={[
+                        "h-5 w-5 transition-colors",
+                        isLastUsed
+                          ? "text-primary"
+                          : "text-muted-foreground group-hover:text-primary",
+                      ].join(" ")}
+                    />
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
@@ -227,7 +237,9 @@ function SelectOutletContent() {
                     <div className="mt-1 flex items-center gap-2">
                       <span className="text-xs text-muted-foreground">{outlet.code}</span>
                       {useCaseLabel && (
-                        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${useCaseColor}`}>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-xs font-medium ${useCaseColor}`}
+                        >
                           {useCaseLabel}
                         </span>
                       )}
@@ -250,7 +262,7 @@ function SelectOutletContent() {
         </div>
 
         <p className="text-center text-xs text-muted-foreground">
-          Not sure?{' '}
+          Not sure?{" "}
           <button
             type="button"
             onClick={() => redirect(returnTo)}

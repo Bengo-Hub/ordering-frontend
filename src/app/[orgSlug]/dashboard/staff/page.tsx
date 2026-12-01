@@ -23,13 +23,24 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Pagination } from "@/components/ui/pagination";
 import {
-  useAdminOrderCounts, useAdminOrders, useAssignRider, useAvailableRiders, useCancelAdminOrder,
-  useUpdateOrderStatus, useDeleteAdminOrder, useVerifyOrderPayment,
+  useAdminOrderCounts,
+  useAdminOrders,
+  useAssignRider,
+  useAvailableRiders,
+  useCancelAdminOrder,
+  useUpdateOrderStatus,
+  useDeleteAdminOrder,
+  useVerifyOrderPayment,
 } from "@/hooks/use-admin";
 import { toast } from "@/lib/toast";
 import { apiErrorMessage } from "@/lib/api/error-message";
@@ -76,7 +87,13 @@ function nextActions(order: AdminOrder): StatusAction[] {
     case "confirmed":
       return [{ next: "preparing", label: "Start preparing", variant: "default" }];
     case "preparing":
-      return [{ next: "ready", label: delivery ? "Ready for the rider" : "Ready for pickup", variant: "default" }];
+      return [
+        {
+          next: "ready",
+          label: delivery ? "Ready for the rider" : "Ready for pickup",
+          variant: "default",
+        },
+      ];
     case "ready":
       return delivery ? [] : [{ next: "completed", label: "Collected", variant: "default" }];
     default:
@@ -90,8 +107,13 @@ function nextActions(order: AdminOrder): StatusAction[] {
  * same rule; this only hides the button.
  */
 function canDelete(order: AdminOrder): boolean {
-  if (["cancelled", "refunded", "payment_timeout", "completed", "delivered"].includes(order.status)) return true;
-  return order.status === "pending" && !order.metadata?.outlet_offered_at && !order.metadata?.outlet_handoff_at;
+  if (["cancelled", "refunded", "payment_timeout", "completed", "delivered"].includes(order.status))
+    return true;
+  return (
+    order.status === "pending" &&
+    !order.metadata?.outlet_offered_at &&
+    !order.metadata?.outlet_handoff_at
+  );
 }
 
 const RIDER_STATE: Record<string, string> = {
@@ -168,7 +190,9 @@ export default function StaffDashboardPage() {
   const updateStatus = useUpdateOrderStatus();
   const deleteOrder = useDeleteAdminOrder();
   const assignRider = useAssignRider();
-  const { data: availableRiders = [], isLoading: ridersLoading } = useAvailableRiders(riderPickerOrderId !== null);
+  const { data: availableRiders = [], isLoading: ridersLoading } = useAvailableRiders(
+    riderPickerOrderId !== null,
+  );
 
   const orders = data?.orders ?? [];
   const total = data?.total ?? 0;
@@ -297,23 +321,22 @@ export default function StaffDashboardPage() {
                   order={order}
                   onStatusUpdate={handleStatusUpdate}
                   onDelete={(id) => deleteOrder.mutate(id)}
-                  isUpdating={updateStatus.isPending || deleteOrder.isPending || assignRider.isPending}
+                  isUpdating={
+                    updateStatus.isPending || deleteOrder.isPending || assignRider.isPending
+                  }
                   onAssignRider={handleAssignRider}
                   availableRiders={availableRiders}
                   ridersLoading={ridersLoading}
                   showRiderPicker={riderPickerOrderId === order.id}
-                  onToggleRiderPicker={(id) => setRiderPickerOrderId(riderPickerOrderId === id ? null : id)}
+                  onToggleRiderPicker={(id) =>
+                    setRiderPickerOrderId(riderPickerOrderId === id ? null : id)
+                  }
                 />
               ))}
             </div>
           )}
 
-          <Pagination
-            page={page}
-            totalPages={totalPages}
-            onPageChange={setPage}
-            className="mt-6"
-          />
+          <Pagination page={page} totalPages={totalPages} onPageChange={setPage} className="mt-6" />
         </div>
       </>
     </RequireAuth>
@@ -350,7 +373,8 @@ function OrderCard({
   const cancelOrder = useCancelAdminOrder();
   const verifyPayment = useVerifyOrderPayment();
   const needsPaymentCheck = isManualMpesaOrder(order) && order.paymentStatus !== "paid";
-  const awaitingOnlinePayment = order.status === "pending" && !isOfflinePaid(order) && order.paymentStatus !== "paid";
+  const awaitingOnlinePayment =
+    order.status === "pending" && !isOfflinePaid(order) && order.paymentStatus !== "paid";
   const canReject = ["pending", "confirmed", "preparing", "ready"].includes(order.status);
   const riderState = RIDER_STATE[String(order.metadata?.delivery_status ?? "")];
 
@@ -386,16 +410,18 @@ function OrderCard({
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <CardTitle className="text-base">
-              #{order.orderNumber}
-            </CardTitle>
+            <CardTitle className="text-base">#{order.orderNumber}</CardTitle>
             <p className="text-sm text-muted-foreground">
               {order.customerName || "—"} &middot; {timeLabel}
               {order.source === "guest" && (
-                <span className="ml-1.5 inline-flex items-center rounded px-1.5 py-0.5 text-[9px] font-bold uppercase bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400">Guest</span>
+                <span className="ml-1.5 inline-flex items-center rounded bg-purple-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-purple-600 dark:bg-purple-900/30 dark:text-purple-400">
+                  Guest
+                </span>
               )}
               {order.channel && (
-                <span className="ml-1 inline-flex items-center rounded px-1.5 py-0.5 text-[9px] font-bold uppercase bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">{order.channel}</span>
+                <span className="ml-1 inline-flex items-center rounded bg-blue-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-blue-600 dark:bg-blue-900/30 dark:text-blue-400">
+                  {order.channel}
+                </span>
               )}
             </p>
           </div>
@@ -425,8 +451,7 @@ function OrderCard({
           {(order.items ?? []).map((item, idx) => (
             <div key={idx} className="flex items-start justify-between gap-2 text-sm">
               <span className="min-w-0">
-                <span className="text-muted-foreground">{item.quantity}x</span>{" "}
-                {item.name}
+                <span className="text-muted-foreground">{item.quantity}x</span> {item.name}
                 <OrderLineDetails line={item} />
               </span>
               <span className="font-medium">KES {item.totalPrice.toLocaleString()}</span>
@@ -436,32 +461,35 @@ function OrderCard({
 
         <div className="flex items-center justify-between border-t border-border pt-3">
           <div>
-            <span className="text-sm font-bold">
-              KES {order.grandTotal.toLocaleString()}
-            </span>
+            <span className="text-sm font-bold">KES {order.grandTotal.toLocaleString()}</span>
             {order.deliveryAddress && order.deliveryAddress !== "Pickup" && (
               <p className="mt-0.5 text-xs text-muted-foreground">
                 Deliver to: {order.deliveryAddress}
               </p>
             )}
             {isDeliveryOrder && riderState && (
-              <p className="mt-0.5 text-xs font-medium text-green-700 dark:text-green-400">{riderState}</p>
+              <p className="mt-0.5 text-xs font-medium text-green-700 dark:text-green-400">
+                {riderState}
+              </p>
             )}
             {awaitingOnlinePayment && (
               <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-400">
-                {awaitingPaymentLabel(order.paymentRetry, Date.now()) ?? "Awaiting payment"}.{" "}
-                It goes to the kitchen once paid.
-                {order.paymentRetry?.attempts ? ` Failed attempts: ${order.paymentRetry.attempts}.` : ""}
+                {awaitingPaymentLabel(order.paymentRetry, Date.now()) ?? "Awaiting payment"}. It
+                goes to the kitchen once paid.
+                {order.paymentRetry?.attempts
+                  ? ` Failed attempts: ${order.paymentRetry.attempts}.`
+                  : ""}
               </p>
             )}
             {needsPaymentCheck && (
               <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-400">
-                M-Pesa code {String(order.metadata?.mpesa_code ?? "")}: confirm it before handing the order over.
+                M-Pesa code {String(order.metadata?.mpesa_code ?? "")}: confirm it before handing
+                the order over.
               </p>
             )}
           </div>
 
-          <div className="flex gap-2 flex-wrap justify-end">
+          <div className="flex flex-wrap justify-end gap-2">
             {actions.map((action) => (
               <Button
                 key={action.next}
@@ -513,13 +541,15 @@ function OrderCard({
                         return (
                           <button
                             key={rider.id}
-                            className="flex w-full items-center gap-2 px-3 py-2 text-sm hover:bg-muted text-left"
+                            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-muted"
                             onClick={() => onAssignRider(order.id, rider.id)}
                           >
-                            <UserCheck className="size-3.5 text-muted-foreground shrink-0" />
+                            <UserCheck className="size-3.5 shrink-0 text-muted-foreground" />
                             <span className="truncate">{name}</span>
                             {rider.employment === "staff" && (
-                              <Badge variant="outline" className="ml-auto shrink-0 text-[10px]">Staff</Badge>
+                              <Badge variant="outline" className="ml-auto shrink-0 text-[10px]">
+                                Staff
+                              </Badge>
                             )}
                           </button>
                         );
@@ -576,10 +606,18 @@ function OrderCard({
                   The customer is told why. A prepaid order is refunded to them.
                 </DialogDescription>
               </DialogHeader>
-              <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. An item is out of stock" />
+              <Input
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="e.g. An item is out of stock"
+              />
               <DialogFooter>
-                <Button variant="outline" onClick={() => setDialog(null)}>Back</Button>
-                <Button onClick={submitReject} disabled={!reason.trim() || cancelOrder.isPending}>Reject order</Button>
+                <Button variant="outline" onClick={() => setDialog(null)}>
+                  Back
+                </Button>
+                <Button onClick={submitReject} disabled={!reason.trim() || cancelOrder.isPending}>
+                  Reject order
+                </Button>
               </DialogFooter>
             </>
           )}
@@ -588,17 +626,32 @@ function OrderCard({
               <DialogHeader>
                 <DialogTitle>Confirm M-Pesa payment</DialogTitle>
                 <DialogDescription>
-                  Find this code in the business M-Pesa messages and check the amount ({order.currency} {order.grandTotal.toLocaleString()}).
+                  Find this code in the business M-Pesa messages and check the amount (
+                  {order.currency} {order.grandTotal.toLocaleString()}).
                 </DialogDescription>
               </DialogHeader>
               <Input
                 value={mpesaCode}
-                onChange={(e) => setMpesaCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10))}
+                onChange={(e) =>
+                  setMpesaCode(
+                    e.target.value
+                      .toUpperCase()
+                      .replace(/[^A-Z0-9]/g, "")
+                      .slice(0, 10),
+                  )
+                }
                 className="font-semibold tracking-widest"
               />
               <DialogFooter>
-                <Button variant="outline" onClick={() => setDialog("reject")}>Not received</Button>
-                <Button onClick={submitVerify} disabled={mpesaCode.length !== 10 || verifyPayment.isPending}>Payment received</Button>
+                <Button variant="outline" onClick={() => setDialog("reject")}>
+                  Not received
+                </Button>
+                <Button
+                  onClick={submitVerify}
+                  disabled={mpesaCode.length !== 10 || verifyPayment.isPending}
+                >
+                  Payment received
+                </Button>
               </DialogFooter>
             </>
           )}
@@ -606,14 +659,22 @@ function OrderCard({
             <>
               <DialogHeader>
                 <DialogTitle>Delete order #{order.orderNumber}?</DialogTitle>
-                <DialogDescription>This cannot be undone. Use Reject to cancel an order the customer should hear about.</DialogDescription>
+                <DialogDescription>
+                  This cannot be undone. Use Reject to cancel an order the customer should hear
+                  about.
+                </DialogDescription>
               </DialogHeader>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setDialog(null)}>Keep</Button>
+                <Button variant="outline" onClick={() => setDialog(null)}>
+                  Keep
+                </Button>
                 <Button
                   variant="outline"
                   className="border-destructive text-destructive hover:bg-destructive/10"
-                  onClick={() => { onDelete(order.id); setDialog(null); }}
+                  onClick={() => {
+                    onDelete(order.id);
+                    setDialog(null);
+                  }}
                 >
                   Delete
                 </Button>

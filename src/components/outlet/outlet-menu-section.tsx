@@ -11,7 +11,12 @@ import type { MenuItem } from "@/types/catalog";
 
 /** Deterministic anchor id for a category section, shared with OutletSidebar's nav links. */
 export function categoryAnchorId(category: string): string {
-  return `menu-cat-${category.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "other"}`;
+  return `menu-cat-${
+    category
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "other"
+  }`;
 }
 
 interface OutletMenuSectionProps {
@@ -27,7 +32,13 @@ interface OutletMenuSectionProps {
  * navigation — the sidebar's jump links — scrolls to a section rather than hiding the rest,
  * since every section must stay mounted for scroll-spy/jump-to-category to work).
  */
-export function OutletMenuSection({ items, search, onSearchChange, onAddToCart, useCase }: OutletMenuSectionProps) {
+export function OutletMenuSection({
+  items,
+  search,
+  onSearchChange,
+  onAddToCart,
+  useCase,
+}: OutletMenuSectionProps) {
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return items;
@@ -62,7 +73,9 @@ export function OutletMenuSection({ items, search, onSearchChange, onAddToCart, 
       {filteredItems.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-8 text-center">
           <p className="text-muted-foreground">
-            {items.length === 0 ? "This outlet has no items available right now." : "No items match your search."}
+            {items.length === 0
+              ? "This outlet has no items available right now."
+              : "No items match your search."}
           </p>
         </div>
       ) : (
@@ -71,7 +84,12 @@ export function OutletMenuSection({ items, search, onSearchChange, onAddToCart, 
             <h2 className="mb-4 text-lg font-semibold text-foreground">{category}</h2>
             <div className="space-y-4">
               {categoryItems.map((item) => (
-                <OutletMenuItemCard key={item.id} item={item} useCase={useCase} onAddToCart={() => onAddToCart(item)} />
+                <OutletMenuItemCard
+                  key={item.id}
+                  item={item}
+                  useCase={useCase}
+                  onAddToCart={() => onAddToCart(item)}
+                />
               ))}
             </div>
           </section>
@@ -117,7 +135,9 @@ function OutletMenuItemCard({
           </Button>
         </div>
       </div>
-      <div className={cn("relative size-24 shrink-0 overflow-hidden rounded-lg bg-muted sm:size-28")}>
+      <div
+        className={cn("relative size-24 shrink-0 overflow-hidden rounded-lg bg-muted sm:size-28")}
+      >
         <ImageWithFallback
           src={item.image}
           alt={item.name}

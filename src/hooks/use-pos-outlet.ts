@@ -33,11 +33,15 @@ interface PosOutletRow {
 const HOUR = 60 * 60 * 1000;
 
 async function fetchPosOutlets(slug: string): Promise<PosOutletInfo[]> {
-  const tenantRes = await fetch(`${serviceUrl("sso").replace(/\/+$/, "")}/api/v1/tenants/by-slug/${encodeURIComponent(slug)}`);
+  const tenantRes = await fetch(
+    `${serviceUrl("sso").replace(/\/+$/, "")}/api/v1/tenants/by-slug/${encodeURIComponent(slug)}`,
+  );
   if (!tenantRes.ok) return [];
   const tenant = (await tenantRes.json()) as { id?: string };
   if (!tenant.id) return [];
-  const res = await fetch(`${serviceUrl("pos").replace(/\/+$/, "")}/api/v1/${tenant.id}/pos/outlets`);
+  const res = await fetch(
+    `${serviceUrl("pos").replace(/\/+$/, "")}/api/v1/${tenant.id}/pos/outlets`,
+  );
   if (!res.ok) return [];
   const body = (await res.json()) as { data?: PosOutletRow[] };
   return (body.data ?? []).map((o) => ({
@@ -63,7 +67,10 @@ export function usePosOutlets(slug: string | undefined) {
 }
 
 /** One POS outlet by id, else the store's first outlet. */
-export function usePosOutlet(slug: string | undefined, outletId: string | null | undefined): PosOutletInfo | undefined {
+export function usePosOutlet(
+  slug: string | undefined,
+  outletId: string | null | undefined,
+): PosOutletInfo | undefined {
   const { data } = usePosOutlets(slug);
   if (!data?.length) return undefined;
   return (outletId && data.find((o) => o.id === outletId)) || data[0];

@@ -130,9 +130,19 @@ export interface OrderDropoff {
  */
 export function orderDropoff(o: Raw): OrderDropoff | null {
   // Without a fulfilment type (older responses) a saved address still marks a delivery.
-  if (o.fulfillmentType ? !isDeliveryOrder(o.fulfillmentType) : !formatDeliveryAddress(o.deliveryAddress)) return null;
-  const quote = (o.metadata && typeof o.metadata === "object" ? (o.metadata as Raw).delivery_quote : undefined) as Raw | undefined;
-  const lines = str(o.instructions).split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (
+    o.fulfillmentType
+      ? !isDeliveryOrder(o.fulfillmentType)
+      : !formatDeliveryAddress(o.deliveryAddress)
+  )
+    return null;
+  const quote = (
+    o.metadata && typeof o.metadata === "object" ? (o.metadata as Raw).delivery_quote : undefined
+  ) as Raw | undefined;
+  const lines = str(o.instructions)
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
   const saved = formatDeliveryAddress(o.deliveryAddress);
   const address = saved || lines[0] || str(quote?.place_name) || "";
   const notes = (saved ? lines : lines.slice(1)).join("\n");

@@ -18,7 +18,11 @@ export function loadAuthState(): AuthState {
     const parsed = JSON.parse(raw) as AuthState;
     if (cookieMode()) {
       // Cookie session: a token an earlier build stored is dropped; the profile stays.
-      if (parsed.session) window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ session: null, user: parsed.user ?? null }));
+      if (parsed.session)
+        window.localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ session: null, user: parsed.user ?? null }),
+        );
       return { session: null, user: parsed.user ?? null };
     }
     return parsed;

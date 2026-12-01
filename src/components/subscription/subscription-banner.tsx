@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
 import { SUBSCRIPTIONS_UI_URL } from "@/lib/app-urls";
-import { SubscriptionBanner as SharedSubscriptionBanner } from '@bengo-hub/shared-ui-lib/subscription';
-import { useBrandConfig } from '@/hooks/use-brand';
-import { useSubscription } from '@/hooks/use-subscription';
-import { useUsageAlerts } from '@/hooks/use-usage-alerts';
+import { SubscriptionBanner as SharedSubscriptionBanner } from "@bengo-hub/shared-ui-lib/subscription";
+import { useBrandConfig } from "@/hooks/use-brand";
+import { useSubscription } from "@/hooks/use-subscription";
+import { useUsageAlerts } from "@/hooks/use-usage-alerts";
 
 const UPGRADE_URL = `${SUBSCRIPTIONS_UI_URL}/plans?service=ordering`;
 const BILLING_URL = `${SUBSCRIPTIONS_UI_URL}/billing`;

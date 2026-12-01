@@ -54,8 +54,6 @@ type SearchOutlet = {
  * Top categories shown in search dropdown - matching Uber Eats style.
  */
 
-
-
 import { appDisplayName, useBrandConfig } from "@/hooks/use-brand";
 
 export function SiteHeader({ onMenuClick }: SiteHeaderProps) {
@@ -87,7 +85,8 @@ export function SiteHeader({ onMenuClick }: SiteHeaderProps) {
   useEffect(() => {
     const el = headerRef.current;
     if (!el || typeof ResizeObserver === "undefined") return;
-    const publish = () => document.documentElement.style.setProperty("--site-header-h", `${el.offsetHeight}px`);
+    const publish = () =>
+      document.documentElement.style.setProperty("--site-header-h", `${el.offsetHeight}px`);
     publish();
     const ro = new ResizeObserver(publish);
     ro.observe(el);
@@ -134,7 +133,8 @@ export function SiteHeader({ onMenuClick }: SiteHeaderProps) {
       navigator.geolocation.getCurrentPosition(
         async (position) => {
           const { latitude, longitude } = position.coords;
-          const locationName = (await shortPlaceName(orgSlug, latitude, longitude)) ?? "Current location";
+          const locationName =
+            (await shortPlaceName(orgSlug, latitude, longitude)) ?? "Current location";
           setDeliveryLocation({
             address: locationName,
             latitude,
@@ -249,7 +249,9 @@ export function SiteHeader({ onMenuClick }: SiteHeaderProps) {
                       ))}
                     </div>
                   ) : (
-                    <p className="py-4 text-center text-sm text-muted-foreground">Start typing to search the catalog</p>
+                    <p className="py-4 text-center text-sm text-muted-foreground">
+                      Start typing to search the catalog
+                    </p>
                   )}
                 </TabsContent>
 
@@ -322,7 +324,14 @@ export function SiteHeader({ onMenuClick }: SiteHeaderProps) {
           {user ? (
             <div className="hidden items-center gap-1 sm:flex">
               <Button variant="ghost" size="sm" asChild>
-                <Link href={orgRoute(orgSlug, userHasRole(user, ["staff", "admin", "superuser", "member"]) ? "/dashboard/staff" : "/dashboard/customer")}>
+                <Link
+                  href={orgRoute(
+                    orgSlug,
+                    userHasRole(user, ["staff", "admin", "superuser", "member"])
+                      ? "/dashboard/staff"
+                      : "/dashboard/customer",
+                  )}
+                >
                   <LayoutDashboard className="size-4" />
                   <span className="hidden lg:inline">Dashboard</span>
                 </Link>

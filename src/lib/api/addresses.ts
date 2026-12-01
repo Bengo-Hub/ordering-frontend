@@ -58,7 +58,11 @@ export async function createAddress(slug: string, data: CreateAddressRequest): P
   return res.data;
 }
 
-export async function updateAddress(slug: string, id: string, data: UpdateAddressRequest): Promise<Address> {
+export async function updateAddress(
+  slug: string,
+  id: string,
+  data: UpdateAddressRequest,
+): Promise<Address> {
   const res = await api.put(`${slug}/addresses/${id}`, data);
   return res.data;
 }

@@ -19,8 +19,7 @@ export const slaKeys = {
   stats: (slug: string) => [...slaKeys.all, "stats", slug] as const,
   metrics: (slug: string, params: SlaMetricListParams) =>
     [...slaKeys.all, "metrics", slug, params] as const,
-  breached: (slug: string, limit: number) =>
-    [...slaKeys.all, "breached", slug, limit] as const,
+  breached: (slug: string, limit: number) => [...slaKeys.all, "breached", slug, limit] as const,
 };
 
 // ─── Queries ─────────────────────────────────────────────────────────

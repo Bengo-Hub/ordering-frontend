@@ -40,7 +40,9 @@ export default function GoogleReviewRedirectPage() {
         <>
           <Star className="size-10 text-muted-foreground" />
           <p className="text-lg font-semibold">Thanks for wanting to review us</p>
-          <p className="text-sm text-muted-foreground">Our Google review page is not available right now.</p>
+          <p className="text-sm text-muted-foreground">
+            Our Google review page is not available right now.
+          </p>
           <Button asChild>
             <Link href={orgRoute(orgSlug, "/")}>Back to the store</Link>
           </Button>

@@ -109,9 +109,7 @@ function CreateRefundForm() {
     }
 
     if (
-      !confirm(
-        `Issue a refund of ${amt} against payment ${pid}? This action cannot be undone.`,
-      )
+      !confirm(`Issue a refund of ${amt} against payment ${pid}? This action cannot be undone.`)
     ) {
       return;
     }
@@ -136,9 +134,9 @@ function CreateRefundForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <p className="text-xs text-muted-foreground">
-        Refunds are issued against a payment ID (UUID). Open the order&apos;s
-        payment record (Orders → the order → Payment) and copy its Payment ID, or
-        copy the Payment ID column from the refund ledger below.
+        Refunds are issued against a payment ID (UUID). Open the order&apos;s payment record (Orders
+        → the order → Payment) and copy its Payment ID, or copy the Payment ID column from the
+        refund ledger below.
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
@@ -219,9 +217,7 @@ function RefundDetail({ id }: { id: string }) {
 
   if (!refund) {
     return (
-      <p className="py-6 text-center text-sm text-muted-foreground">
-        Refund details unavailable.
-      </p>
+      <p className="py-6 text-center text-sm text-muted-foreground">Refund details unavailable.</p>
     );
   }
 
@@ -284,10 +280,7 @@ function RefundsTable({
       {refunds.map((r) => (
         <div key={r.id}>
           <div className="grid grid-cols-[1.4fr_1fr_1.2fr_1fr_1fr_auto] items-center gap-3 px-4 py-3">
-            <code
-              className="truncate font-mono text-xs text-muted-foreground"
-              title={r.orderId}
-            >
+            <code className="truncate font-mono text-xs text-muted-foreground" title={r.orderId}>
               {r.orderId}
             </code>
             <span className="text-sm">{formatAmount(r.amount, r.currency)}</span>
@@ -335,9 +328,7 @@ function RefundsLedger() {
     );
   }
 
-  return (
-    <RefundsTable refunds={refunds} selectedId={selectedId} onSelect={setSelectedId} />
-  );
+  return <RefundsTable refunds={refunds} selectedId={selectedId} onSelect={setSelectedId} />;
 }
 
 // ── Page ──────────────────────────────────────────────────────────────────────
@@ -352,9 +343,7 @@ export default function RefundsPage() {
       <>
         <div className="mx-auto w-full max-w-4xl">
           <header className="mb-6">
-            <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-              Payments
-            </p>
+            <p className="text-sm font-semibold uppercase tracking-wide text-primary">Payments</p>
             <h1 className="text-2xl font-bold">Refunds</h1>
             <p className="text-sm text-muted-foreground">
               Review the refund ledger and issue refunds against payments.

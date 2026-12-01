@@ -44,7 +44,10 @@ interface RawSubscriptionData {
 function computeDerivedFields(
   status: SubscriptionStatus | null,
   expiresAt: Date | null,
-): Pick<SubscriptionState, "gracePeriodEndsAt" | "isInGracePeriod" | "isExpired" | "daysUntilExpiry"> {
+): Pick<
+  SubscriptionState,
+  "gracePeriodEndsAt" | "isInGracePeriod" | "isExpired" | "daysUntilExpiry"
+> {
   const now = Date.now();
   const gracePeriodEndsAt = expiresAt
     ? new Date(expiresAt.getTime() + GRACE_PERIOD_DAYS * 24 * 60 * 60 * 1000)

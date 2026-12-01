@@ -22,7 +22,9 @@ export function OutletLocationMapCard({ outlet, className }: OutletLocationMapCa
   const mapInstanceRef = useRef<maplibregl.Map | null>(null);
   const mode = useDiningModeStore((s) => s.mode);
   const hasCoords = !!outlet.latitude && !!outlet.longitude;
-  const center: [number, number] = hasCoords ? [outlet.longitude, outlet.latitude] : [36.8219, -1.2921];
+  const center: [number, number] = hasCoords
+    ? [outlet.longitude, outlet.latitude]
+    : [36.8219, -1.2921];
 
   const handleMapReady = useCallback(
     (map: maplibregl.Map) => {
@@ -32,7 +34,9 @@ export function OutletLocationMapCard({ outlet, className }: OutletLocationMapCa
       el.className =
         "flex h-9 w-9 items-center justify-center rounded-full border-2 border-primary bg-white shadow-lg";
       el.innerHTML = '<span class="block h-3 w-3 rounded-full bg-primary"></span>';
-      new maplibregl.Marker({ element: el }).setLngLat([outlet.longitude, outlet.latitude]).addTo(map);
+      new maplibregl.Marker({ element: el })
+        .setLngLat([outlet.longitude, outlet.latitude])
+        .addTo(map);
     },
     [hasCoords, outlet.latitude, outlet.longitude],
   );
@@ -40,7 +44,12 @@ export function OutletLocationMapCard({ outlet, className }: OutletLocationMapCa
   return (
     <div className={cn("overflow-hidden rounded-2xl border border-border bg-card", className)}>
       <div className="h-36 w-full bg-muted sm:h-40">
-        <MapContainer center={center} zoom={14} className="h-full w-full" onMapReady={handleMapReady} />
+        <MapContainer
+          center={center}
+          zoom={14}
+          className="h-full w-full"
+          onMapReady={handleMapReady}
+        />
       </div>
       <div className="space-y-2 p-4 text-sm">
         {outlet.address && (
@@ -58,7 +67,10 @@ export function OutletLocationMapCard({ outlet, className }: OutletLocationMapCa
           </span>
         </div>
         {outlet.phone && (
-          <a href={`tel:${outlet.phone}`} className="flex items-center gap-2 text-primary hover:underline">
+          <a
+            href={`tel:${outlet.phone}`}
+            className="flex items-center gap-2 text-primary hover:underline"
+          >
             <Phone className="size-4 shrink-0" />
             <span>{outlet.phone}</span>
           </a>

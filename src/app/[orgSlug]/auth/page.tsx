@@ -46,7 +46,7 @@ function AuthPageContent() {
         // fall through — biometric hook already sets error state
       }
     },
-    [hydrateFromWebAuthn, orgSlug, router]
+    [hydrateFromWebAuthn, orgSlug, router],
   );
 
   const { isSupported, hasRegisteredCredential, isLoading, error, authenticate } = useBiometric({
@@ -92,13 +92,9 @@ function AuthPageContent() {
               <span className="text-sm font-medium text-foreground">
                 {isLoading ? "Verifying…" : "Sign in with biometrics"}
               </span>
-              {storedEmail && (
-                <span className="text-xs text-muted-foreground">{storedEmail}</span>
-              )}
+              {storedEmail && <span className="text-xs text-muted-foreground">{storedEmail}</span>}
             </button>
-            {error && (
-              <p className="text-sm text-destructive">{error}</p>
-            )}
+            {error && <p className="text-sm text-destructive">{error}</p>}
             <button
               type="button"
               onClick={handleUseSSOInstead}
@@ -120,11 +116,13 @@ function AuthPageContent() {
 
 export default function AuthPage() {
   return (
-    <Suspense fallback={
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+        </div>
+      }
+    >
       <AuthPageContent />
     </Suspense>
   );

@@ -3,9 +3,12 @@ import { describe, expect, it } from "vitest";
 import { GUEST_NAME_MESSAGES as M, guestNameError, normalizeGuestName } from "@/lib/guest-name";
 
 describe("guestNameError", () => {
-  it.each(["Wanjiku", "  Wanjiku   Kamau ", "O'Neil-Smith", "J. Otieno", "Ζωή", "Ng"])("accepts %s", (name) => {
-    expect(guestNameError(name)).toBeNull();
-  });
+  it.each(["Wanjiku", "  Wanjiku   Kamau ", "O'Neil-Smith", "J. Otieno", "Ζωή", "Ng"])(
+    "accepts %s",
+    (name) => {
+      expect(guestNameError(name)).toBeNull();
+    },
+  );
 
   it.each([
     ["   ", M.required],

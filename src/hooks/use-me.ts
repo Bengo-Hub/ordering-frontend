@@ -29,8 +29,7 @@ export function useMe(enabled: boolean = true) {
     queryKey: ME_QUERY_KEY,
     queryFn: async (): Promise<AuthResponse> => {
       const slug =
-        tenantSlug ??
-        (typeof window !== "undefined" ? localStorage.getItem("tenantSlug") : null);
+        tenantSlug ?? (typeof window !== "undefined" ? localStorage.getItem("tenantSlug") : null);
 
       if (slug) {
         try {

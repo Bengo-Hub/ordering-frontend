@@ -18,7 +18,7 @@ export function PeopleAlsoAdded({ items, onAddToCart, useCase }: PeopleAlsoAdded
   return (
     <div className="space-y-3">
       <h3 className="font-semibold text-foreground">People also added</h3>
-      <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-none">
+      <div className="scrollbar-none flex gap-3 overflow-x-auto pb-2">
         {items.map((item) => (
           <div
             key={item.id}

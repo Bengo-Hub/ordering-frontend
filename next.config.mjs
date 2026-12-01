@@ -21,7 +21,7 @@ const nextConfig = {
   async rewrites() {
     return serviceRewrites();
   },
-  ...(process.env.SKIP_STANDALONE !== 'true' && { output: 'standalone' }),
+  ...(process.env.SKIP_STANDALONE !== "true" && { output: "standalone" }),
   reactStrictMode: true,
   images: {
     // Enable Next.js image optimization for automatic resizing, format conversion
@@ -84,12 +84,14 @@ const nextConfig = {
     // the host condition every tenant domain was sent to the default store).
     const onAppHost = [{ type: "host", value: APP_HOST_PATTERN }];
     // Shopping paths without a store go to the marketplace (every store), not to one tenant.
-    const toMarketplace = ["/catalog", "/catalog/:id", "/menu", "/menu/:id", "/checkout"].map((source) => ({
-      source,
-      destination: "/",
-      permanent: false,
-      has: onAppHost,
-    }));
+    const toMarketplace = ["/catalog", "/catalog/:id", "/menu", "/menu/:id", "/checkout"].map(
+      (source) => ({
+        source,
+        destination: "/",
+        permanent: false,
+        has: onAppHost,
+      }),
+    );
     // Sign-in, tracking and staff paths keep the default store (OAuth callbacks rely on them).
     const slugless = [
       ["/auth", "/auth", false],

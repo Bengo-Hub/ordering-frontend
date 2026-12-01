@@ -128,7 +128,12 @@ export function FeaturedItemCard({
           className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full bg-white/90 shadow-sm transition-all hover:scale-110 sm:size-9"
           aria-label="Add to whitelist"
         >
-          <Heart className={cn("size-4 transition-colors", isWhitelisted ? "fill-red-500 text-red-500" : "text-muted-foreground")} />
+          <Heart
+            className={cn(
+              "size-4 transition-colors",
+              isWhitelisted ? "fill-red-500 text-red-500" : "text-muted-foreground",
+            )}
+          />
         </button>
 
         {/* Add to Cart Button */}
@@ -146,10 +151,14 @@ export function FeaturedItemCard({
         <h3 className="line-clamp-1 text-xs font-semibold text-foreground sm:text-sm">{name}</h3>
 
         {description && (
-          <p className="mt-0.5 line-clamp-1 text-[10px] text-muted-foreground sm:line-clamp-2 sm:text-xs">{description}</p>
+          <p className="mt-0.5 line-clamp-1 text-[10px] text-muted-foreground sm:line-clamp-2 sm:text-xs">
+            {description}
+          </p>
         )}
 
-        <p className="mt-0.5 line-clamp-1 text-[10px] text-muted-foreground sm:mt-1 sm:text-xs">{outletName}</p>
+        <p className="mt-0.5 line-clamp-1 text-[10px] text-muted-foreground sm:mt-1 sm:text-xs">
+          {outletName}
+        </p>
 
         {/* Price */}
         <div className="mt-auto flex items-center gap-2 pt-2">

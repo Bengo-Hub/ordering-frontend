@@ -17,7 +17,15 @@ interface DeliveryMapProps {
 const toMap = (p: LatLng): MapLatLng => ({ latitude: p.lat, longitude: p.lng });
 
 /** Map with one draggable pin over the tenant's delivery areas. Client only (WebGL). */
-export default function DeliveryMap({ value, onChange, center, zones, locateOnMount, onLocateError, className }: DeliveryMapProps) {
+export default function DeliveryMap({
+  value,
+  onChange,
+  center,
+  zones,
+  locateOnMount,
+  onLocateError,
+  className,
+}: DeliveryMapProps) {
   return (
     <LocationPicker
       {...(className ? { className } : {})}

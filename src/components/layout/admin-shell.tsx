@@ -45,7 +45,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <nav className="flex h-full flex-col">
       <div className="flex h-16 shrink-0 items-center gap-2 border-b border-border px-4">
         <TenantLogo src={logo} alt="Logo" className="h-9 w-auto max-w-[140px] object-contain" />
-        <button type="button" className="ml-auto inline-flex size-11 items-center justify-center rounded-full hover:bg-muted/70 md:hidden" onClick={() => setOpen(false)} aria-label="Close menu">
+        <button
+          type="button"
+          className="ml-auto inline-flex size-11 items-center justify-center rounded-full hover:bg-muted/70 md:hidden"
+          onClick={() => setOpen(false)}
+          aria-label="Close menu"
+        >
           <X className="size-5" />
         </button>
       </div>
@@ -68,12 +73,20 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   <>
                     <Icon className="size-4 shrink-0" />
                     <span className="flex-1 truncate">{item.label}</span>
-                    {item.locked && <Lock className="size-3.5 opacity-60" aria-label="Upgrade required" />}
+                    {item.locked && (
+                      <Lock className="size-3.5 opacity-60" aria-label="Upgrade required" />
+                    )}
                     {item.external && <ExternalLink className="size-3.5 opacity-50" />}
                   </>
                 );
                 return item.external ? (
-                  <a key={item.href} href={item.href} target="_blank" rel="noreferrer" className={cls}>
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={cls}
+                  >
                     {body}
                   </a>
                 ) : (
@@ -96,16 +109,25 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex h-[100dvh] overflow-hidden text-foreground">
-      <aside className="glass-bar hidden w-64 shrink-0 border-r border-border/70 md:block">{sidebar}</aside>
+      <aside className="glass-bar hidden w-64 shrink-0 border-r border-border/70 md:block">
+        {sidebar}
+      </aside>
       {open && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div className="glass-scrim absolute inset-0" onClick={() => setOpen(false)} />
-          <aside className="glass-sheet absolute inset-y-0 left-0 w-72 max-w-[85vw] rounded-r-[1.75rem]">{sidebar}</aside>
+          <aside className="glass-sheet absolute inset-y-0 left-0 w-72 max-w-[85vw] rounded-r-[1.75rem]">
+            {sidebar}
+          </aside>
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="glass-bar flex h-16 shrink-0 items-center gap-3 border-b border-border/70 px-4 lg:px-6">
-          <button type="button" className="-ml-2 inline-flex size-11 items-center justify-center rounded-full hover:bg-muted/70 md:hidden" onClick={() => setOpen(true)} aria-label="Open menu">
+          <button
+            type="button"
+            className="-ml-2 inline-flex size-11 items-center justify-center rounded-full hover:bg-muted/70 md:hidden"
+            onClick={() => setOpen(true)}
+            aria-label="Open menu"
+          >
             <Menu className="size-5" />
           </button>
           <div className="ml-auto flex items-center gap-2">
@@ -115,7 +137,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </Link>
             </Button>
             <ThemeToggle />
-            <span className="hidden max-w-[160px] truncate text-sm text-muted-foreground sm:block">{name}</span>
+            <span className="hidden max-w-[160px] truncate text-sm text-muted-foreground sm:block">
+              {name}
+            </span>
             <Button variant="ghost" size="icon" onClick={() => void logout()} aria-label="Sign out">
               <LogOut className="size-4" />
             </Button>
@@ -123,7 +147,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </header>
         <SubscriptionBanner />
         <main className="flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8 lg:py-6">{children}</div>
+          <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
+            {children}
+          </div>
         </main>
       </div>
     </div>

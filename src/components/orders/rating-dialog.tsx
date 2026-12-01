@@ -73,9 +73,7 @@ export function RatingDialog({ orderId, orderNumber, onClose }: RatingDialogProp
             >
               <Star
                 className={`size-10 transition-colors ${
-                  star <= displayed
-                    ? "fill-yellow-400 text-yellow-400"
-                    : "text-muted-foreground/30"
+                  star <= displayed ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/30"
                 }`}
               />
             </button>
@@ -83,7 +81,7 @@ export function RatingDialog({ orderId, orderNumber, onClose }: RatingDialogProp
         </div>
 
         {/* Label */}
-        <p className="mb-4 text-center text-sm font-medium text-primary min-h-[20px]">
+        <p className="mb-4 min-h-[20px] text-center text-sm font-medium text-primary">
           {displayed > 0 ? LABELS[displayed] : ""}
         </p>
 
@@ -111,9 +109,7 @@ export function RatingDialog({ orderId, orderNumber, onClose }: RatingDialogProp
             disabled={rating === 0 || rateOrder.isPending}
             className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"
           >
-            {rateOrder.isPending ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : null}
+            {rateOrder.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
             Submit Rating
           </button>
         </div>

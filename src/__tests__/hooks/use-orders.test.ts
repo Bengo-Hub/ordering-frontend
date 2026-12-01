@@ -58,7 +58,9 @@ describe("useOrderTracking", () => {
   });
 
   it("is disabled when enabled=false", () => {
-    const { result } = renderHook(() => useOrderTracking("order-1", false), { wrapper: TestWrapper });
+    const { result } = renderHook(() => useOrderTracking("order-1", false), {
+      wrapper: TestWrapper,
+    });
 
     expect(result.current.fetchStatus).toBe("idle");
   });
@@ -89,7 +91,15 @@ describe("useCreateOrder", () => {
     await act(async () => {
       result.current.mutate({
         outletId: "outlet-1",
-        items: [{ menuItemId: "item-1", name: "Caramel Latte", quantity: 2, unitPrice: 450, totalPrice: 900 }],
+        items: [
+          {
+            menuItemId: "item-1",
+            name: "Caramel Latte",
+            quantity: 2,
+            unitPrice: 450,
+            totalPrice: 900,
+          },
+        ],
         deliveryAddress: "123 Main St",
         paymentMethod: "mpesa",
       });

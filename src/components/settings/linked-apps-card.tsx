@@ -1,6 +1,14 @@
 "use client";
 
-import { Bell, Bike, CreditCard, ExternalLink, Package, UtensilsCrossed, type LucideIcon } from "lucide-react";
+import {
+  Bell,
+  Bike,
+  CreditCard,
+  ExternalLink,
+  Package,
+  UtensilsCrossed,
+  type LucideIcon,
+} from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {

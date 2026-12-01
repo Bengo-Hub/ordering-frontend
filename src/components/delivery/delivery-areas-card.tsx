@@ -9,7 +9,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useDeliveryCoverage } from "@/hooks/use-delivery";
 import { useOrgSlug } from "@/providers/org-slug-provider";
 
-
 /** Where to manage delivery areas, pricing and geofencing (logistics-ui owns them). */
 export function logisticsZonesUrl(orgSlug: string): string {
   return `${LOGISTICS_UI_URL}/${orgSlug}/zones`;
@@ -39,8 +38,8 @@ export function DeliveryAreasCard({ orgSlug: slugProp }: { orgSlug?: string }) {
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-sm text-muted-foreground">
-          Delivery fees, areas, the distance rate for nearby pins and how far you deliver are set once in Logistics and
-          used by checkout, POS deliveries and riders.
+          Delivery fees, areas, the distance rate for nearby pins and how far you deliver are set
+          once in Logistics and used by checkout, POS deliveries and riders.
         </p>
         {isLoading ? (
           <p className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
@@ -49,7 +48,9 @@ export function DeliveryAreasCard({ orgSlug: slugProp }: { orgSlug?: string }) {
         ) : isError ? (
           <p className="py-4 text-sm text-muted-foreground">Delivery areas could not be loaded.</p>
         ) : zones.length === 0 ? (
-          <p className="py-4 text-sm text-muted-foreground">No delivery areas yet. Customers cannot order delivery until one is added.</p>
+          <p className="py-4 text-sm text-muted-foreground">
+            No delivery areas yet. Customers cannot order delivery until one is added.
+          </p>
         ) : (
           <div className="divide-y">
             {zones.map((z) => (
@@ -59,7 +60,9 @@ export function DeliveryAreasCard({ orgSlug: slugProp }: { orgSlug?: string }) {
                   {z.name}
                 </span>
                 <Badge variant={z.free ? "default" : "outline"}>
-                  {z.free ? "Free" : `${data?.currency ?? "KES"} ${Math.round(z.fee).toLocaleString()}`}
+                  {z.free
+                    ? "Free"
+                    : `${data?.currency ?? "KES"} ${Math.round(z.fee).toLocaleString()}`}
                 </Badge>
               </div>
             ))}

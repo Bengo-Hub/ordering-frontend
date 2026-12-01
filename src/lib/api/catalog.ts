@@ -207,7 +207,11 @@ export async function fetchItemsByCategory(
   categoryIds: string[],
   perCategory = 8,
 ): Promise<Record<string, MenuItem[]>> {
-  const params = new URLSearchParams({ category_ids: categoryIds.join(","), limit: String(perCategory), include: "variants" });
+  const params = new URLSearchParams({
+    category_ids: categoryIds.join(","),
+    limit: String(perCategory),
+    include: "variants",
+  });
   const res = await api.get<{ data: Record<string, BackendMenuItem[]> }>(
     `${tenantSlug}/catalog/items/by-category?${params.toString()}`,
   );
@@ -335,7 +339,9 @@ interface BackendOutlet {
 }
 
 /** Card label for the listing fee: "free", a number, "from N", "not-deliverable" or "at-outlet". */
-export function listingDeliveryFee(o: Pick<BackendOutlet, "delivery_fee" | "deliverable" | "at_outlet">): string {
+export function listingDeliveryFee(
+  o: Pick<BackendOutlet, "delivery_fee" | "deliverable" | "at_outlet">,
+): string {
   if (o.at_outlet) return "at-outlet";
   if (o.deliverable === false) return "not-deliverable";
   if (o.delivery_fee == null) return "";

@@ -95,16 +95,8 @@ function SummarySection() {
           value={formatPercent(stats.compliance_rate)}
           hint={stats.period || undefined}
         />
-        <StatCard
-          icon={Timer}
-          label="Total Metrics"
-          value={String(stats.total_metrics)}
-        />
-        <StatCard
-          icon={CheckCircle2}
-          label="Met"
-          value={String(stats.met_metrics)}
-        />
+        <StatCard icon={Timer} label="Total Metrics" value={String(stats.total_metrics)} />
+        <StatCard icon={CheckCircle2} label="Met" value={String(stats.met_metrics)} />
         <StatCard
           icon={AlertTriangle}
           label="Breached"
@@ -185,10 +177,7 @@ function BreachedTable() {
           key={m.id}
           className="grid grid-cols-[1.4fr_1.2fr_0.8fr_0.8fr_0.8fr_1fr] items-center gap-3 px-4 py-3 text-sm"
         >
-          <code
-            className="truncate font-mono text-xs text-muted-foreground"
-            title={m.order_id}
-          >
+          <code className="truncate font-mono text-xs text-muted-foreground" title={m.order_id}>
             {m.order_id}
           </code>
           <span className="flex items-center gap-2">
@@ -201,9 +190,7 @@ function BreachedTable() {
           </span>
           <span className="text-right">{formatSeconds(m.target_seconds)}</span>
           <span className="text-right">{formatSeconds(m.actual_seconds)}</span>
-          <span className="text-right text-destructive">
-            {formatPercent(m.breach_percentage)}
-          </span>
+          <span className="text-right text-destructive">{formatPercent(m.breach_percentage)}</span>
           <span className="text-xs text-muted-foreground">
             {m.measured_at ? new Date(m.measured_at).toLocaleString() : "—"}
           </span>
@@ -225,13 +212,11 @@ export default function SlaDashboardPage() {
       <>
         <div className="mx-auto w-full max-w-4xl">
           <header className="mb-6">
-            <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-              Operations
-            </p>
+            <p className="text-sm font-semibold uppercase tracking-wide text-primary">Operations</p>
             <h1 className="text-2xl font-bold">SLA Performance</h1>
             <p className="text-sm text-muted-foreground">
-              Service-level metrics for fulfilment and support. Compliance figures
-              cover the last 7 days.
+              Service-level metrics for fulfilment and support. Compliance figures cover the last 7
+              days.
             </p>
           </header>
 

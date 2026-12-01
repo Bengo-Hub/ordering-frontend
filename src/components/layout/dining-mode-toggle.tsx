@@ -9,7 +9,11 @@ interface DiningModeToggleProps {
   supportedModes?: DiningMode[];
 }
 
-export function DiningModeToggle({ className, size = "md", supportedModes }: DiningModeToggleProps) {
+export function DiningModeToggle({
+  className,
+  size = "md",
+  supportedModes,
+}: DiningModeToggleProps) {
   const mode = useDiningModeStore((state) => state.mode);
   const setMode = useDiningModeStore((state) => state.setMode);
   const storeModes = useDiningModeStore((state) => state.supportedModes);

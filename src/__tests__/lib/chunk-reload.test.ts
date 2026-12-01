@@ -25,7 +25,9 @@ describe("CHUNK_RELOAD_SCRIPT", () => {
   }
 
   it("reloads once when a Next chunk fails to load, never twice within 30 seconds", () => {
-    failScript("https://ordering.codevertexafrica.com/_next/static/chunks/app/layout-7eb71bf1a633af40.js");
+    failScript(
+      "https://ordering.codevertexafrica.com/_next/static/chunks/app/layout-7eb71bf1a633af40.js",
+    );
     failScript("https://ordering.codevertexafrica.com/_next/static/chunks/28-9e684816a8b5faa1.js");
     expect(reload).toHaveBeenCalledTimes(1);
   });
