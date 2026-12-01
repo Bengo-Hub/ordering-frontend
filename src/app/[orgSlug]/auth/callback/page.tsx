@@ -8,7 +8,7 @@ import { CheckCircle2, Loader2, User } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import { userHasPermission, userHasRole } from "@/lib/auth/permissions";
-import { consumeState } from "@/lib/auth/pkce";
+import { consumeState, stateMatches } from "@/lib/auth/pkce";
 import { orgRoute } from "@/lib/routes";
 import { useOrgSlug } from "@/providers/org-slug-provider";
 import { useAuthStore } from "@/store/auth";
@@ -49,11 +49,9 @@ function AuthCallbackContent() {
     if (oauthError || !code || hasStarted.current) return;
     hasStarted.current = true;
 
-    // Verify CSRF state parameter
-    const urlState = searchParams?.get("state");
-    const storedState = consumeState();
-    if (urlState && storedState && urlState !== storedState) {
-      console.error("CSRF state mismatch — possible attack");
+    // The state must come back exactly as stored when sign-in started; a missing one is refused too.
+    if (!stateMatches(searchParams?.get("state"), consumeState())) {
+      console.error("SSO state missing or mismatched; sign-in restarted");
       router.replace(orgRoute(orgSlug, "/auth"));
       return;
     }

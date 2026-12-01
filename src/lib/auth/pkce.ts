@@ -50,6 +50,15 @@ export function storeState(state: string): void {
   }
 }
 
+/**
+ * The OAuth state returned to the callback matches the one stored when sign-in started. Both must
+ * be present: a callback with no stored state (or none in the URL) is refused, so a login link
+ * crafted elsewhere cannot sign the browser into another account (login CSRF).
+ */
+export function stateMatches(urlState: string | null | undefined, storedState: string | null | undefined): boolean {
+  return !!urlState && !!storedState && urlState === storedState;
+}
+
 /** Retrieve and remove the stored state parameter. */
 export function consumeState(): string | null {
   if (typeof window === "undefined") return null;

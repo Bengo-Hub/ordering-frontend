@@ -17,7 +17,6 @@ import {
   updateProfile,
 } from "@/lib/auth/api";
 import {
-  consumeState,
   consumeVerifier,
   generateCodeChallenge,
   generateCodeVerifier,
@@ -321,7 +320,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ status: "syncing", error: null });
 
     const verifier = consumeVerifier();
-    const storedState = consumeState();
 
     if (!verifier) {
       set({ status: "error", error: "Authentication session expired. Please try again." });
