@@ -56,3 +56,9 @@ mcp.json
 KubeSecrets/
 kubeSecrets/
 
+# next-pwa build output (only written if next-pwa generation is switched back on; public/sw.js
+# and public/sw-media.js are hand-written and stay tracked)
+public/workbox-*.js
+public/swe-worker-*.js
+public/fallback-*.js
+
