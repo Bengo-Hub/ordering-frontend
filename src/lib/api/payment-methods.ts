@@ -14,6 +14,23 @@ export interface PaymentGateway {
    * Manual M-Pesa ("mpesa_manual"): where to pay. Keys: till, paybill, account_reference, pochi.
    */
   instructions?: Record<string, string>;
+  /**
+   * Manual M-Pesa only, from the tenant's payment ladder: "standalone" is a normal checkout
+   * option; "ladder" is a fallback for when paying online does not work.
+   */
+  placement?: "standalone" | "ladder";
+}
+
+/**
+ * Treasury's payment ladder for the checkout (context ordering). primary is the live online
+ * gateways in the tenant's order (paystack, payhero, mpesa); ladder the fallbacks after them.
+ */
+export interface PaymentOptions {
+  primary: string[];
+  ladder: string[];
+  standalone: string[];
+  version?: string;
+  source?: string;
 }
 
 export interface SavedPaymentMethod {
@@ -28,6 +45,8 @@ export interface PaymentMethodsResponse {
   gateways: PaymentGateway[];
   wallet: { balance: number; currency: string } | null;
   saved_methods: SavedPaymentMethod[];
+  /** null when treasury has never answered: the checkout keeps its default order. */
+  payment_options?: PaymentOptions | null;
 }
 
 // ─── API Functions ───────────────────────────────────────────────────

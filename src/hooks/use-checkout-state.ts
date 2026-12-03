@@ -461,8 +461,11 @@ export function useCheckoutState() {
     }
 
     // ── Pay now ───────────────────────────────────────────────────────
+    // Online options in the order of the tenant's payment ladder (treasury payment-options);
+    // gateways the ladder does not name keep the default order after them.
+    const payNow: CheckoutPaymentOption[] = [];
     if (hasPaystack) {
-      opts.push({
+      payNow.push({
         id: "paystack_now",
         method: "paystack",
         label: "Pay now by card (Paystack)",
@@ -470,7 +473,7 @@ export function useCheckoutState() {
       });
     }
     if (hasPayHero) {
-      opts.push({
+      payNow.push({
         id: "payhero_now",
         method: "payhero",
         label: "Pay now with PayHero",
@@ -479,13 +482,19 @@ export function useCheckoutState() {
       });
     }
     if (hasMpesa) {
-      opts.push({
+      payNow.push({
         id: "mpesa_now",
         method: "mpesa",
         label: "Pay now with M-Pesa (prompt on your phone)",
         payNow: true,
       });
     }
+    const primary = paymentMethodsData?.payment_options?.primary ?? [];
+    const rank = (method: string) => {
+      const i = primary.indexOf(method);
+      return i === -1 ? primary.length : i;
+    };
+    opts.push(...payNow.sort((a, b) => rank(a.method) - rank(b.method)));
 
     // Wallet — authenticated users only, and only when the balance covers the amount
     // due now (the deposit for booking-deposit carts, otherwise the full total).
@@ -505,14 +514,18 @@ export function useCheckoutState() {
 
     // ── Manual M-Pesa: pay the outlet's own Till/Paybill now, then type the code ──
     // Offered when the outlet has its own M-Pesa numbers. The order goes to the kitchen at once
-    // and the outlet checks the code before handing it over.
-    if (manualMpesa) {
+    // and the outlet checks the code before handing it over. The ordering backend places it from
+    // the tenant's payment ladder. Standalone, it is a checkout option here. As a ladder step it is
+    // not: the treasury pay page offers it after the online attempt did not go through, on the
+    // same order and intent (claim-code), so choosing it never places a second order.
+    if (manualMpesa && manualMpesa.placement !== "ladder") {
       opts.push({
         id: "mpesa_manual",
         method: "mpesa_manual",
-        label: hasMpesa
-          ? "M-Pesa to our Till/Paybill (enter code)"
-          : "Pay with M-Pesa (enter code)",
+        label:
+          hasMpesa || payNow.length > 0
+            ? "M-Pesa to our Till/Paybill (enter code)"
+            : "Pay with M-Pesa (enter code)",
         description: manualMpesa.description,
         instructions: manualMpesa.instructions,
         payNow: false,
