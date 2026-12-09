@@ -1,53 +1,47 @@
-"use client";
-
 /**
- * Homepage thin shell — resolves the tenant/outlet's effective ordering profile
- * (useOrderingConfig) and renders the matching per-profile view. Mirrors the
- * pos-ui pattern: "thin shell selects a per-use-case view, shared building
- * blocks stay shared." Each view owns its own SiteShell wrapper (some profiles
- * need different SiteShell props, e.g. FoodHomeView's pickup-mode layout).
+ * Store home. The view itself is client side (HomeSwitch picks the food, retail or services
+ * layout); this server wrapper adds the canonical address and schema.org Organization and
+ * WebSite (with site search) JSON-LD for search engines.
  */
 
-import { FoodHomeView } from "@/components/home/food-home-view";
-import { RetailHomeView } from "@/components/home/retail-home-view";
-import { ServicesHomeView } from "@/components/home/services-home-view";
-import { useOrderingConfig } from "@/hooks/use-ordering-config";
+import type { Metadata } from "next";
 
-export default function HomePage() {
-  const { profile, resolving } = useOrderingConfig();
+import { HomeSwitch } from "@/components/home/home-switch";
+import { jsonLdString, organizationJsonLd, storePath, websiteJsonLd } from "@/lib/seo";
+import { fetchStoreProfile, storeBase } from "@/lib/seo-server";
 
-  // Until the tenant's use case is known, show a neutral page instead of the generic services
-  // layout, which used to flash before a shop or restaurant layout replaced it.
-  if (resolving) return <HomeResolving />;
+type Params = Promise<{ orgSlug: string }>;
 
-  switch (profile) {
-    case "hospitality":
-    case "quick_service":
-      return <FoodHomeView />;
-    case "retail":
-    case "pharmacy":
-    case "wholesale":
-      return <RetailHomeView />;
-    case "services":
-    case "ticketing":
-    case "general":
-    default:
-      return <ServicesHomeView />;
-  }
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { orgSlug } = await params;
+  const base = await storeBase(orgSlug);
+  return { alternates: { canonical: storePath(base, "/") } };
 }
 
-function HomeResolving() {
+export default async function HomePage({ params }: { params: Params }) {
+  const { orgSlug } = await params;
+  const [store, base] = await Promise.all([fetchStoreProfile(orgSlug), storeBase(orgSlug)]);
+  const url = storePath(base, "/");
   return (
-    <div className="min-h-dvh bg-background" aria-busy="true" aria-label="Loading the store">
-      <div className="h-16 border-b border-border bg-card" />
-      <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-        <div className="h-56 animate-pulse rounded-3xl bg-muted" />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="aspect-square animate-pulse rounded-2xl bg-muted" />
-          ))}
-        </div>
-      </div>
-    </div>
+    <>
+      {store && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: jsonLdString([
+              organizationJsonLd({
+                name: store.name,
+                url,
+                logo: store.logoUrl,
+                phone: store.phone,
+                email: store.email,
+              }),
+              websiteJsonLd({ name: store.name, url: base }),
+            ]),
+          }}
+        />
+      )}
+      <HomeSwitch />
+    </>
   );
 }
