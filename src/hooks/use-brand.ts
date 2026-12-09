@@ -39,6 +39,9 @@ export interface BrandConfig {
   logoUrl: string;
   supportEmail: string;
   supportPhone: string;
+  /** The tenant's own support phone for "Buy via WhatsApp"; undefined when the tenant set none
+   *  (supportPhone then holds the platform's number, which must not take store orders). */
+  whatsappPhone: string | undefined;
   primaryColor: string;
   secondaryColor: string;
   features: Record<string, boolean>;
@@ -60,6 +63,7 @@ function staticBrandConfig(): BrandConfig {
     logoUrl: staticBrand.assets.logo,
     supportEmail: staticBrand.support.email,
     supportPhone: staticBrand.support.phone,
+    whatsappPhone: undefined,
     primaryColor: staticBrand.palette.primary,
     secondaryColor: staticBrand.palette.emphasis,
     features: {},
@@ -106,6 +110,7 @@ export function useBrandConfig() {
           logoUrl: data.logo_url || staticBrand.assets.logo,
           supportEmail: data.support_email || staticBrand.support.email,
           supportPhone: data.support_phone || staticBrand.support.phone,
+          whatsappPhone: data.support_phone?.trim() || undefined,
           primaryColor:
             data.primary_color || data.brand_palette?.primary || staticBrand.palette.primary,
           secondaryColor:

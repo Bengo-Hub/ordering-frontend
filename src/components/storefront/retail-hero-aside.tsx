@@ -5,6 +5,7 @@ import { MapPin, PackageSearch, Phone, Truck } from "lucide-react";
 
 import { atOutletNote, deliveryFeeLabel, notDeliverableNote, outletArea } from "@/lib/delivery-fee";
 import { orgRoute } from "@/lib/routes";
+import { whatsappNumber } from "@/lib/whatsapp";
 import { selectDeliveryPlace, useDiningModeStore } from "@/store/dining-mode";
 import type { Outlet } from "@/types/catalog";
 
@@ -13,13 +14,6 @@ interface RetailHeroAsideProps {
   supportPhone?: string | undefined;
   /** The store the shop opens on (delivery time and fee, address). */
   outlet?: Outlet | undefined;
-}
-
-/** Kenyan numbers to the international form WhatsApp links need (07xx / 01xx to 2547xx / 2541xx). */
-function whatsappNumber(phone: string): string {
-  const d = phone.replace(/\D/g, "");
-  if (d.startsWith("0") && d.length === 10) return `254${d.slice(1)}`;
-  return d;
 }
 
 /**
@@ -45,7 +39,7 @@ export function RetailHeroAside({ orgSlug, supportPhone, outlet }: RetailHeroAsi
           </a>
           <a
             className="font-semibold text-brand-emphasis hover:underline"
-            href={`https://wa.me/${whatsappNumber(supportPhone)}`}
+            href={`https://wa.me/${whatsappNumber(supportPhone) ?? ""}`}
             target="_blank"
             rel="noreferrer"
           >
