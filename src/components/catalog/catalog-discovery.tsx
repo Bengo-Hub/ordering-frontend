@@ -23,11 +23,14 @@ import {
   needsAddToCartModal,
   type AddToCartModalItem,
 } from "@/components/catalog/add-to-cart-modal";
+import { CompareTray } from "@/components/catalog/compare-tray";
+import { ProductActionRail, WhatsAppBuyButton } from "@/components/catalog/product-card-actions";
+import { QuickViewModal } from "@/components/catalog/quick-view-modal";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useCategories, useCatalogItems, useOutlets, useToggleFavorite } from "@/hooks/use-catalog";
+import { useCategories, useCatalogItems, useOutlets } from "@/hooks/use-catalog";
 import { useOrderingConfig } from "@/hooks/use-ordering-config";
 import { usePromoDeals } from "@/hooks/use-promo-deals";
 import { useTopSellers } from "@/hooks/use-top-sellers";
@@ -35,7 +38,8 @@ import { resolveDealItems } from "@/lib/api/promo-deals";
 import { rankBestSellers } from "@/lib/api/top-sellers";
 import type { OrderingConfig } from "@/lib/use-case-config";
 import { buildCategoryTree, categoryNodeContains } from "@/lib/category-tree";
-import { formatListPrice, listPrice } from "@/lib/list-price";
+import { dealForItem, dealPricing } from "@/lib/deal-pricing";
+import { formatListPrice, formatMoney, hasPriceRange, listPrice } from "@/lib/list-price";
 import { orgRoute } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { useOrgSlug } from "@/providers/org-slug-provider";
@@ -70,6 +74,11 @@ type MenuItem = {
   hasVariants?: boolean | undefined;
   variants?: CatalogVariant[] | undefined;
   modifierGroups?: ModifierGroup[] | undefined;
+  currency?: string | undefined;
+  /** Set when a live deal applies: the list price before it, as a number and a label. */
+  listPriceValue?: number | undefined;
+  originalPriceLabel?: string | undefined;
+  discountPercent?: number | undefined;
 } & Record<string, any>;
 
 function DiscoveryMenuItem({
@@ -89,115 +98,138 @@ function DiscoveryMenuItem({
   const itemUrl = item.id
     ? `/${orgSlug}/catalog/${item.id}${item.outletId ? `?outlet=${item.outletId}` : ""}`
     : "#";
-  const { mutate: toggleFavorite } = useToggleFavorite(orgSlug);
-  const [isWhitelisted, setIsWhitelisted] = useState(item.isFavorite ?? false);
-
-  const toggleWhitelist = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsWhitelisted(!isWhitelisted);
-    toggleFavorite(item.id);
-  };
-
   return (
-    <Link
-      href={itemUrl}
-      prefetch={false}
+    <div
       data-menu-item-id={item.id}
-      className="flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] sm:rounded-3xl"
+      data-product-card={item.id}
+      className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-lg sm:rounded-3xl"
     >
-      {/* Image - Responsive height */}
-      <div className="relative h-44 w-full overflow-hidden bg-muted sm:h-52 md:h-60">
-        <ImageWithFallback
-          src={item.image}
-          alt={item.name}
-          useCase={cfg.profile}
-          fill
-          className="object-cover transition-transform duration-300 hover:scale-105"
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-          loading={index < 4 ? "eager" : "lazy"}
-          priority={index < 2}
-        />
-
-        {/* Whitelist Toggle */}
-        <button
-          onClick={toggleWhitelist}
-          className="absolute right-2 top-2 z-10 flex size-8 items-center justify-center rounded-full bg-white/90 shadow-sm transition-all hover:scale-110 sm:size-9"
-          aria-label="Add to whitelist"
-        >
-          <Heart
-            className={cn(
-              "size-4 transition-colors",
-              isWhitelisted ? "fill-red-500 text-red-500" : "text-muted-foreground",
-            )}
+      <Link
+        href={itemUrl}
+        prefetch={false}
+        className="flex flex-1 cursor-pointer flex-col justify-between active:scale-[0.99]"
+      >
+        {/* Image - Responsive height */}
+        <div className="relative h-44 w-full overflow-hidden bg-muted sm:h-52 md:h-60">
+          <ImageWithFallback
+            src={item.image}
+            alt={item.name}
+            useCase={cfg.profile}
+            fill
+            className="object-cover transition-transform duration-300 hover:scale-105"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            loading={index < 4 ? "eager" : "lazy"}
+            priority={index < 2}
           />
-        </button>
-      </div>
-
-      {/* Content */}
-      <div className="flex flex-1 flex-col p-4 sm:p-6">
-        <div className="space-y-2 sm:space-y-3">
-          <header className="flex items-start justify-between gap-2 sm:gap-3">
-            <div className="min-w-0">
-              <h3 className="text-base font-semibold text-foreground sm:text-lg">{item.name}</h3>
-              {cfg.showMakeModel && (item.manufacturer || item.model) && (
-                <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                  {[item.manufacturer, item.model].filter(Boolean).join(" · ")}
-                </p>
-              )}
-              {cfg.showMakeModel && item.condition && item.condition !== "NEW" && (
-                <span className="mt-1 inline-block rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                  {item.condition.replace(/_/g, " ")}
-                </span>
-              )}
-            </div>
-            <div className="flex shrink-0 gap-1">
-              {item.feature === "recommended" ? (
-                <span className="rounded-full bg-brand-muted px-2 py-0.5 text-[10px] font-medium text-brand-emphasis sm:px-3 sm:py-1 sm:text-xs">
-                  ⭐
-                </span>
-              ) : null}
-              {item.feature === "new" ? (
-                <span className="rounded-full bg-brand-emphasis/10 px-2 py-0.5 text-[10px] font-medium text-brand-emphasis sm:px-3 sm:py-1 sm:text-xs">
-                  New
-                </span>
-              ) : null}
-            </div>
-          </header>
-          <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-            {item.description}
-          </p>
+          {item.discountPercent ? (
+            <span
+              data-testid="discount-badge"
+              className="absolute left-2 top-2 flex size-11 items-center justify-center rounded-full bg-sky-600 text-xs font-semibold text-white shadow-md"
+            >
+              -{item.discountPercent}%
+            </span>
+          ) : null}
         </div>
-        <footer className="mt-4 space-y-3 sm:mt-6">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <span className="text-base font-semibold text-foreground sm:text-sm">{item.price}</span>
-            <div className="flex flex-wrap gap-1">
-              {item.dietary.slice(0, 3).map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full bg-brand-muted px-1.5 py-0.5 text-[10px] font-medium text-brand-dark sm:px-2 sm:text-[11px]"
-                >
-                  {dietaryFilterOpts.find((f) => f.value === tag)?.label ?? tag}
-                </span>
-              ))}
-            </div>
+
+        {/* Content */}
+        <div className="flex flex-1 flex-col p-4 sm:p-6">
+          <div className="space-y-2 sm:space-y-3">
+            <header className="flex items-start justify-between gap-2 sm:gap-3">
+              <div className="min-w-0">
+                <h3 className="text-base font-semibold text-foreground sm:text-lg">{item.name}</h3>
+                {cfg.showMakeModel && (item.manufacturer || item.model) && (
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                    {[item.manufacturer, item.model].filter(Boolean).join(" · ")}
+                  </p>
+                )}
+                {cfg.showMakeModel && item.condition && item.condition !== "NEW" && (
+                  <span className="mt-1 inline-block rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                    {item.condition.replace(/_/g, " ")}
+                  </span>
+                )}
+              </div>
+              <div className="flex shrink-0 gap-1">
+                {item.feature === "recommended" ? (
+                  <span className="rounded-full bg-brand-muted px-2 py-0.5 text-[10px] font-medium text-brand-emphasis sm:px-3 sm:py-1 sm:text-xs">
+                    ⭐
+                  </span>
+                ) : null}
+                {item.feature === "new" ? (
+                  <span className="rounded-full bg-brand-emphasis/10 px-2 py-0.5 text-[10px] font-medium text-brand-emphasis sm:px-3 sm:py-1 sm:text-xs">
+                    New
+                  </span>
+                ) : null}
+              </div>
+            </header>
+            <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
+              {item.description}
+            </p>
           </div>
-          <Button
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              onAddToCart(item);
-            }}
-            className="min-h-[48px] w-full"
-            size="sm"
-            variant={opensModal ? "outline" : "default"}
-          >
-            <ShoppingCartIcon className="mr-2 size-4" />
-            {opensModal ? cfg.selectOptionsLabel : cfg.ctaLabel}
-          </Button>
-        </footer>
+          <footer className="mt-4 space-y-3 sm:mt-6">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <span className="flex flex-wrap items-baseline gap-x-2" data-testid="card-price">
+                <span className="text-base font-semibold text-foreground sm:text-sm">
+                  {item.price}
+                </span>
+                {item.originalPriceLabel && (
+                  <span className="text-xs text-muted-foreground line-through">
+                    {item.originalPriceLabel}
+                  </span>
+                )}
+              </span>
+              <div className="flex flex-wrap gap-1">
+                {item.dietary.slice(0, 3).map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-full bg-brand-muted px-1.5 py-0.5 text-[10px] font-medium text-brand-dark sm:px-2 sm:text-[11px]"
+                  >
+                    {dietaryFilterOpts.find((f) => f.value === tag)?.label ?? tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </footer>
+        </div>
+      </Link>
+      <div className="space-y-2 px-4 pb-4 sm:px-6 sm:pb-6">
+        <Button
+          onClick={() => onAddToCart(item)}
+          className="min-h-[48px] w-full"
+          size="sm"
+          variant={opensModal ? "outline" : "default"}
+        >
+          <ShoppingCartIcon className="mr-2 size-4" />
+          {opensModal ? cfg.selectOptionsLabel : cfg.ctaLabel}
+        </Button>
+        <WhatsAppBuyButton
+          name={item.name}
+          price={item.priceValue}
+          currency={item.currency}
+          href={itemUrl}
+          className="min-h-11"
+        />
       </div>
-    </Link>
+      <ProductActionRail
+        className="absolute right-2 top-2 z-10"
+        item={{
+          id: item.id,
+          name: item.name,
+          description: item.description,
+          price: item.listPriceValue ?? item.priceValue,
+          dealPrice: item.priceValue,
+          currency: item.currency,
+          image: item.image,
+          outletId: item.outletId,
+          outletName: item.outletName,
+          category: item.category,
+          href: itemUrl,
+          hasVariants: item.hasVariants,
+          variants: item.variants,
+          modifierGroups: item.modifierGroups,
+          isFavorite: item.isFavorite,
+        }}
+      />
+    </div>
   );
 }
 
@@ -558,32 +590,48 @@ export function MenuDiscovery({
 
   const menuItems: MenuItem[] = useMemo(
     () =>
-      visibleItems.map((m) => ({
-        id: m.id,
-        name: m.name,
-        description: m.description ?? "",
-        price: formatListPrice(m, m.currency),
-        priceValue: listPrice(m),
-        category: m.category || "Other",
-        categoryId: m.categoryId ?? "",
-        dietary: (m.dietary ?? []) as DietaryTag[],
-        ...(m.image != null && m.image !== "" && { image: m.image }),
-        // A product several outlets sell has no outlet of its own: it is ordered from the outlet
-        // being browsed, so checkout and the delivery quote use that outlet.
-        outletId: m.outletId || activeOutletId,
-        outletName: m.outletName,
-        isFavorite: m.isFavorite,
-        manufacturer: m.manufacturer,
-        model: m.model,
-        condition: m.condition,
-        brandName: m.brandName,
-        availableQuantity: m.availableQuantity,
-        hasVariants: m.hasVariants,
-        variants: m.variants,
-        modifierGroups: m.modifierGroups,
-        ...(m.featured && { feature: "recommended" as const }),
-      })),
-    [visibleItems, activeOutletId],
+      visibleItems.map((m) => {
+        // A live deal sets the card price, its -% badge and the struck-through list price; the
+        // cart line takes the same price the product page charges (checkout re-prices anyway).
+        const pricing = dealPricing(listPrice(m), dealForItem(m, deals)?.rule);
+        return {
+          id: m.id,
+          name: m.name,
+          description: m.description ?? "",
+          price:
+            pricing.originalPrice != null
+              ? `${hasPriceRange(m) ? "From " : ""}${formatMoney(m.currency, pricing.price)}`
+              : formatListPrice(m, m.currency),
+          priceValue: pricing.price,
+          ...(pricing.originalPrice != null
+            ? {
+                listPriceValue: pricing.originalPrice,
+                originalPriceLabel: formatMoney(m.currency, pricing.originalPrice),
+                discountPercent: pricing.discountPercent,
+              }
+            : {}),
+          currency: m.currency,
+          category: m.category || "Other",
+          categoryId: m.categoryId ?? "",
+          dietary: (m.dietary ?? []) as DietaryTag[],
+          ...(m.image != null && m.image !== "" && { image: m.image }),
+          // A product several outlets sell has no outlet of its own: it is ordered from the outlet
+          // being browsed, so checkout and the delivery quote use that outlet.
+          outletId: m.outletId || activeOutletId,
+          outletName: m.outletName,
+          isFavorite: m.isFavorite,
+          manufacturer: m.manufacturer,
+          model: m.model,
+          condition: m.condition,
+          brandName: m.brandName,
+          availableQuantity: m.availableQuantity,
+          hasVariants: m.hasVariants,
+          variants: m.variants,
+          modifierGroups: m.modifierGroups,
+          ...(m.featured && { feature: "recommended" as const }),
+        };
+      }),
+    [visibleItems, activeOutletId, deals],
   );
 
   const updateUrl = useCallback(
@@ -1134,6 +1182,12 @@ export function MenuDiscovery({
         )}
       </div>
       <AddToCartModal item={modalItem} onClose={() => setModalItem(null)} />
+      {cfg.productLayout === "compact" && (
+        <>
+          <QuickViewModal />
+          <CompareTray />
+        </>
+      )}
     </section>
   );
 }

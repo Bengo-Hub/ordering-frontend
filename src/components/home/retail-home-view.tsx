@@ -16,17 +16,22 @@ import { useMemo, useState } from "react";
 import { MediaImage } from "@bengo-hub/shared-ui-lib/media";
 
 import { CategorySidebar } from "@/components/category/category-sidebar";
+import { CompareTray } from "@/components/catalog/compare-tray";
 import { FeaturedItemCard, type FeaturedItemProps } from "@/components/catalog/featured-item-card";
+import { QuickViewModal } from "@/components/catalog/quick-view-modal";
 import { toCardProps } from "@/components/home/home-helpers";
 import { SiteShell } from "@/components/layout/site-shell";
 import { OutletSection } from "@/components/outlet/outlet-section";
 import { FlashSaleStrip } from "@/components/promo/flash-sale-strip";
-import { PromoBannerCarousel, type PromoBanner } from "@/components/promo/promo-banner-carousel";
+import { BrandMarquee } from "@/components/storefront/brand-marquee";
+import { HeroCarousel } from "@/components/storefront/hero-carousel";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   useBrands,
   useCategories,
   useCatalogItems,
+  useFeaturedItems,
   useItemsByCategory,
   useOutlets,
 } from "@/hooks/use-catalog";
@@ -36,8 +41,11 @@ import { usePromoBanners } from "@/hooks/use-promo-banners";
 import { usePromoDeals } from "@/hooks/use-promo-deals";
 import { useTopSellers } from "@/hooks/use-top-sellers";
 import { buildCategoryTree } from "@/lib/category-tree";
-import { applyDeal, dealBadge, resolveDealItems } from "@/lib/api/promo-deals";
+import { resolveDealItems, type Deal } from "@/lib/api/promo-deals";
 import { rankBestSellers } from "@/lib/api/top-sellers";
+import { dealForItem, dealPricing } from "@/lib/deal-pricing";
+import { deliveryFeeLabel } from "@/lib/delivery-fee";
+import { buildHeroSlides } from "@/lib/hero-slides";
 import { orgRoute } from "@/lib/routes";
 import { useOrgSlug } from "@/providers/org-slug-provider";
 import type { MenuItem } from "@/types/catalog";
@@ -46,18 +54,27 @@ import { CategoryCarousel } from "@/components/category/category-carousel";
 import { RetailHeroAside } from "@/components/storefront/retail-hero-aside";
 import { usePosOutlet } from "@/hooks/use-pos-outlet";
 import { retailKind, retailKindLayout } from "@/lib/storefront-profile";
-import { useDiningModeStore } from "@/store/dining-mode";
+import { selectDeliveryPlace, useDiningModeStore } from "@/store/dining-mode";
 
 /** Number of top-level categories to render a "Products by Category" row for — capped so the
  *  homepage doesn't grow unbounded on tenants with many categories. */
 const MAX_CATEGORY_ROWS = 4;
 
-function itemToCardProps(item: MenuItem, orgSlug: string, useCase: string): FeaturedItemProps {
+/** A retail card for a product: the live deal (if any) applied, so every rail shows the same
+ *  -% badge and was/now prices as the product page charges, plus the retail action rail. */
+function itemToCardProps(
+  item: MenuItem,
+  orgSlug: string,
+  useCase: string,
+  deals: Deal[] | undefined,
+): FeaturedItemProps {
+  const deal = dealForItem(item, deals);
+  const pricing = dealPricing(item.priceFrom ?? item.price, deal?.rule);
   return {
     id: item.id,
     name: item.name,
     description: item.description,
-    price: item.price,
+    price: pricing.price,
     currency: item.currency ?? "KES",
     ...(item.image ? { image: item.image } : {}),
     outletId: item.outletId,
@@ -65,7 +82,25 @@ function itemToCardProps(item: MenuItem, orgSlug: string, useCase: string): Feat
     category: item.category,
     useCase,
     href: orgRoute(orgSlug, `/catalog/${item.id}`),
+    ...(pricing.originalPrice != null ? { originalPrice: pricing.originalPrice } : {}),
+    ...(pricing.discountPercent != null ? { discountPercent: pricing.discountPercent } : {}),
+    ...(deal?.isFlashSale ? { isFlashSale: true, dealEndsAt: deal.endAt } : {}),
+    actions: true,
+    isFavorite: item.isFavorite,
+    hasVariants: item.hasVariants,
+    variants: item.variants,
+    modifierGroups: item.modifierGroups,
   };
+}
+
+function ProductGrid({ items }: { items: FeaturedItemProps[] }) {
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
+      {items.map((item) => (
+        <FeaturedItemCard key={item.id} {...item} variant="grid" />
+      ))}
+    </div>
+  );
 }
 
 /** One "Products by Category" row. Its items come from the page's single by-category request
@@ -76,6 +111,7 @@ function CategoryProductsRow({
   orgSlug,
   useCase,
   items,
+  deals,
 }: {
   categoryId: string;
   categoryName: string;
@@ -83,6 +119,7 @@ function CategoryProductsRow({
   useCase: string;
   /** This row's items, from the page's single by-category request. */
   items: MenuItem[];
+  deals: Deal[] | undefined;
 }) {
   if (items.length === 0) return null;
 
@@ -98,7 +135,7 @@ function CategoryProductsRow({
         {items.map((item) => (
           <FeaturedItemCard
             key={item.id}
-            {...itemToCardProps(item, orgSlug, useCase)}
+            {...itemToCardProps(item, orgSlug, useCase, deals)}
             variant="grid"
           />
         ))}
@@ -120,6 +157,7 @@ export function RetailHomeView() {
   const { data: promoBanners } = usePromoBanners(effectiveUseCase);
   const { data: deals } = usePromoDeals();
   const { data: topSellerSales } = useTopSellers();
+  const { data: featuredItems } = useFeaturedItems(orgSlug, undefined, 12);
   const { data: brands } = useBrands(orgSlug);
   const { data: brandConfig } = useBrandConfig();
   const { data: outletsPage, isLoading: outletsLoading } = useOutlets(
@@ -129,8 +167,8 @@ export function RetailHomeView() {
     50,
   );
 
-  const categories = categoriesData ?? [];
-  const items = itemsPage?.data ?? [];
+  const categories = useMemo(() => categoriesData ?? [], [categoriesData]);
+  const items = useMemo(() => itemsPage?.data ?? [], [itemsPage]);
 
   // The kind of shop (beauty, auto parts, electronics ...) from its own category names; it sets
   // the section order and copy, never new claims.
@@ -166,30 +204,16 @@ export function RetailHomeView() {
   );
   const flashSaleItems: FeaturedItemProps[] = useMemo(
     () =>
-      dealItems.map(({ item, deal }) => {
-        const discounted = applyDeal(item.price, deal.rule);
-        const badge = dealBadge(deal.rule);
-        const percentOff =
-          badge && deal.rule?.discountType === "percentage" ? deal.rule.discountValue : undefined;
-        return {
-          id: item.id,
-          name: item.name,
-          description: item.description,
-          price: discounted,
-          currency: item.currency ?? "KES",
-          ...(item.image ? { image: item.image } : {}),
-          outletId: item.outletId,
-          outletName: item.outletName,
-          category: item.category,
-          useCase: profile,
-          href: orgRoute(orgSlug, `/catalog/${item.id}`),
-          ...(percentOff != null ? { discountPercent: percentOff } : {}),
-          originalPrice: item.price,
-          isFlashSale: deal.isFlashSale,
-          dealEndsAt: deal.endAt,
-        };
-      }),
+      dealItems.map(({ item, deal }) => ({
+        ...itemToCardProps(item, orgSlug, profile, [deal]),
+        isFlashSale: deal.isFlashSale,
+        dealEndsAt: deal.endAt,
+      })),
     [dealItems, orgSlug, profile],
+  );
+  const maxDiscountPercent = useMemo(
+    () => Math.max(0, ...flashSaleItems.map((i) => i.discountPercent ?? 0)) || undefined,
+    [flashSaleItems],
   );
   const flashSaleEndsAt = useMemo(() => {
     const activeCountdowns = dealItems
@@ -198,20 +222,51 @@ export function RetailHomeView() {
     return activeCountdowns.length > 0 ? activeCountdowns.sort()[0] : null;
   }, [dealItems]);
 
-  // Top Deals: real best-sellers (units sold, trailing 90 days), NOT discounts — matches the
-  // reference, where these cards carry no discount badge. Falls back gracefully to whatever
-  // items are loaded when no sales history exists yet (a new/low-volume catalog still fills
-  // the section — see rankBestSellers' own doc comment).
-  const topDeals: FeaturedItemProps[] = useMemo(() => {
-    const ranked = rankBestSellers(items, topSellerSales ?? [], 8);
-    return ranked.map((item) => itemToCardProps(item, orgSlug, profile));
-  }, [items, topSellerSales, orgSlug, profile]);
+  // Top sellers: real units sold (trailing 90 days) only. Products without a sale are left out,
+  // so the tab is hidden for a store with no sales history rather than filled with guesses.
+  const topSellers: FeaturedItemProps[] = useMemo(() => {
+    const sold = new Set(
+      (topSellerSales ?? []).filter((r) => r.quantitySold > 0).map((r) => r.sku),
+    );
+    const ranked = rankBestSellers(items, topSellerSales ?? [], 12).filter(
+      (i) => sold.has(i.id) || sold.has(i.inventoryId ?? ""),
+    );
+    return ranked.map((item) => itemToCardProps(item, orgSlug, profile, deals));
+  }, [items, topSellerSales, orgSlug, profile, deals]);
 
-  const newArrivalItems = newArrivalsPage?.data ?? [];
+  const newArrivalItems = useMemo(() => newArrivalsPage?.data ?? [], [newArrivalsPage]);
   const newArrivals: FeaturedItemProps[] = useMemo(
-    () => newArrivalItems.map((item) => itemToCardProps(item, orgSlug, profile)),
-    [newArrivalItems, orgSlug, profile],
+    () => newArrivalItems.map((item) => itemToCardProps(item, orgSlug, profile, deals)),
+    [newArrivalItems, orgSlug, profile, deals],
   );
+  const featured: FeaturedItemProps[] = useMemo(
+    () => (featuredItems ?? []).map((item) => itemToCardProps(item, orgSlug, profile, deals)),
+    [featuredItems, orgSlug, profile, deals],
+  );
+  // NEW / FEATURED / TOP SELLERS tabs, each only when it has products.
+  const productTabs = [
+    {
+      key: "new",
+      label: "New arrivals",
+      items: newArrivals,
+      seeAll: "/catalog?sort=newest",
+      blurb: `Fresh ${copy.itemLabelPlural.toLowerCase()} just added`,
+    },
+    {
+      key: "featured",
+      label: "Featured",
+      items: featured,
+      seeAll: "/catalog",
+      blurb: "Picked by the store",
+    },
+    {
+      key: "top",
+      label: "Top sellers",
+      items: topSellers,
+      seeAll: "/catalog?sort=best_selling",
+      blurb: layout.topDealsSubtitle,
+    },
+  ].filter((t) => t.items.length > 0);
 
   // Products by Category: first few top-level categories that actually have items.
   const categoryRows = useMemo(
@@ -252,27 +307,61 @@ export function RetailHomeView() {
   // still get the section.
   const showBrowseStores = storeOutlets.length > 1;
 
-  // Hero banner: always show something — a tenant with zero configured promo banners gets a
-  // generic placeholder (never blank), a tenant with real banners gets exactly those (the
-  // placeholder never mixes in alongside a real one). `promoBanners` is undefined while
-  // loading; only fall back once the fetch has actually resolved to an empty array.
-  const heroBanners: PromoBanner[] = useMemo(() => {
-    if (promoBanners != null && promoBanners.length > 0) return promoBanners;
+  // Hero slides: the store's promo banners first, then slides built from its own data
+  // (catalogue size, categories, brands, deals, delivery, pickup), then generic shopping slides
+  // to fill up (lib/hero-slides). Built once the banners have loaded, so a banner never pops in
+  // ahead of a slide the customer is reading.
+  const firstOutlet = outletsPage?.data?.[0];
+  const place = useDiningModeStore(selectDeliveryPlace);
+  const heroSlides = useMemo(() => {
     if (promoBanners == null) return [];
-    return [
-      {
-        id: "default-hero",
-        title: copy.heroTitle,
-        subtitle: copy.heroSubtitle,
-        ctaText: "Shop Now",
-        ctaLink: orgRoute(orgSlug, "/catalog"),
-        useCase: effectiveUseCase,
-      },
-    ];
-  }, [promoBanners, copy.heroTitle, copy.heroSubtitle, orgSlug, effectiveUseCase]);
+    const fee = firstOutlet?.deliveryFee ?? "";
+    const delivers = fee !== "" && fee !== "not-deliverable" && fee !== "at-outlet";
+    const productImages = [
+      ...new Set(
+        [...(featuredItems ?? []), ...newArrivalItems, ...items]
+          .map((i) => i.image)
+          .filter((src): src is string => !!src),
+      ),
+    ].slice(0, 3);
+    return buildHeroSlides({
+      orgSlug,
+      itemLabelPlural: copy.itemLabelPlural,
+      banners: promoBanners,
+      productCount: itemsPage?.meta?.total,
+      categories: buildCategoryTree(categories).map((c) => ({ id: c.id, name: c.name })),
+      brands: brands ?? [],
+      outlets: (outletsPage?.data ?? []).map((o) => ({ name: o.name, address: o.address })),
+      productImages,
+      dealsCount: dealItems.length,
+      maxDiscountPercent,
+      delivery: delivers
+        ? { time: firstOutlet?.deliveryTime, feeLabel: deliveryFeeLabel(fee, place) }
+        : undefined,
+      pickup: supportedModes.includes("pickup"),
+    });
+  }, [
+    promoBanners,
+    firstOutlet,
+    featuredItems,
+    newArrivalItems,
+    items,
+    orgSlug,
+    copy.itemLabelPlural,
+    itemsPage?.meta?.total,
+    categories,
+    brands,
+    outletsPage,
+    dealItems.length,
+    maxDiscountPercent,
+    place,
+    supportedModes,
+  ]);
 
+  const hasBrandLogos = (brands ?? []).some((b) => !!b.logoUrl);
+  // Logo-less brands keep the simple initials row; brands with logos get the marquee instead.
   const brandsRow =
-    brands != null && brands.length > 0 ? (
+    brands != null && brands.length > 0 && !hasBrandLogos ? (
       <div>
         <h2 className="mb-3 text-base font-bold text-foreground sm:mb-4 sm:text-xl">
           {layout.brandsTitle}
@@ -332,11 +421,13 @@ export function RetailHomeView() {
           {/* Hero / marketing banner. The whole row has one fixed height from tablet width up:
               the category rail scrolls inside it, so a store with a long category list never
               stretches the banner and tiles. */}
-          {heroBanners.length > 0 && (
-            <div className="h-48 min-w-0 sm:h-56 md:h-[440px]">
-              <PromoBannerCarousel banners={heroBanners} />
-            </div>
-          )}
+          <div className="h-60 min-w-0 sm:h-72 md:h-[440px]">
+            {heroSlides.length > 0 ? (
+              <HeroCarousel slides={heroSlides} label="Store highlights" />
+            ) : (
+              <div className="h-full animate-pulse rounded-3xl bg-muted" aria-hidden />
+            )}
+          </div>
 
           {/* Service tiles (Jumia's "Call or WhatsApp to order" column): beside the banner on
               wide screens, under it in two columns on tablets and phones. */}
@@ -368,6 +459,7 @@ export function RetailHomeView() {
 
         {/* Full-width sections below the hero row */}
         <div className="mt-6 space-y-6">
+          <BrandMarquee brands={brands} orgSlug={orgSlug} title={layout.brandsTitle} />
           {layout.brandsFirst && brandsRow}
 
           {/* Flash Sales — discount-driven, distinct from Top Deals below */}
@@ -379,48 +471,48 @@ export function RetailHomeView() {
             />
           )}
 
-          {/* Top Deals — real best-sellers */}
-          {topDeals.length > 0 && (
+          {/* New / Featured / Top sellers, one tab per feed that has products */}
+          {productTabs.length === 1 && (
             <div>
               <div className="mb-3 flex items-center justify-between sm:mb-4">
                 <div>
-                  <h2 className="text-base font-bold text-foreground sm:text-xl">Top Deals</h2>
+                  <h2 className="text-base font-bold text-foreground sm:text-xl">
+                    {productTabs[0]!.label}
+                  </h2>
                   <p className="text-xs text-muted-foreground sm:text-sm">
-                    {layout.topDealsSubtitle}
+                    {productTabs[0]!.blurb}
                   </p>
                 </div>
                 <Button variant="ghost" size="sm" className="h-9 text-primary" asChild>
-                  <Link href={orgRoute(orgSlug, "/catalog?sort=best_selling")}>See all</Link>
+                  <Link href={orgRoute(orgSlug, productTabs[0]!.seeAll)}>See all</Link>
                 </Button>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
-                {topDeals.map((item) => (
-                  <FeaturedItemCard key={item.id} {...item} variant="grid" />
-                ))}
-              </div>
+              <ProductGrid items={productTabs[0]!.items} />
             </div>
           )}
-
-          {/* New Arrivals */}
-          {newArrivals.length > 0 && (
-            <div>
-              <div className="mb-3 flex items-center justify-between sm:mb-4">
-                <div>
-                  <h2 className="text-base font-bold text-foreground sm:text-xl">New Arrivals</h2>
-                  <p className="text-xs text-muted-foreground sm:text-sm">
-                    Fresh {copy.itemLabelPlural.toLowerCase()} just added
-                  </p>
-                </div>
-                <Button variant="ghost" size="sm" className="h-9 text-primary" asChild>
-                  <Link href={orgRoute(orgSlug, "/catalog?sort=newest")}>See all</Link>
-                </Button>
+          {productTabs.length > 1 && (
+            <Tabs defaultValue={productTabs[0]!.key} data-testid="product-tabs">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 sm:mb-4">
+                <TabsList aria-label={`Browse ${copy.itemLabelPlural.toLowerCase()}`}>
+                  {productTabs.map((t) => (
+                    <TabsTrigger key={t.key} value={t.key} className="px-3 sm:px-4">
+                      {t.label}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-6">
-                {newArrivals.map((item) => (
-                  <FeaturedItemCard key={item.id} {...item} variant="grid" />
-                ))}
-              </div>
-            </div>
+              {productTabs.map((t) => (
+                <TabsContent key={t.key} value={t.key}>
+                  <div className="mb-3 flex items-center justify-between">
+                    <p className="text-xs text-muted-foreground sm:text-sm">{t.blurb}</p>
+                    <Button variant="ghost" size="sm" className="h-9 text-primary" asChild>
+                      <Link href={orgRoute(orgSlug, t.seeAll)}>See all</Link>
+                    </Button>
+                  </div>
+                  <ProductGrid items={t.items} />
+                </TabsContent>
+              ))}
+            </Tabs>
           )}
 
           {/* Products by Category */}
@@ -432,6 +524,7 @@ export function RetailHomeView() {
               orgSlug={orgSlug}
               useCase={profile}
               items={rowItems?.[cat.id] ?? []}
+              deals={deals}
             />
           ))}
 
@@ -484,6 +577,8 @@ export function RetailHomeView() {
           </div>
         </div>
       </section>
+      <QuickViewModal />
+      <CompareTray />
     </SiteShell>
   );
 }
