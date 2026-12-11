@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  buildMerchantFeedXml,
   buildRobotsTxt,
   buildSitemapXml,
   canonicalBase,
@@ -119,5 +120,50 @@ describe("JSON-LD", () => {
         target: "https://a.co.ke/catalog?search={search_term_string}",
       },
     });
+  });
+});
+
+describe("buildMerchantFeedXml", () => {
+  const xml = buildMerchantFeedXml({ title: "Shop & Co", link: "https://shop.example/" }, [
+    {
+      id: "SKU-1",
+      name: "Cement 50kg",
+      url: "https://shop.example/catalog/SKU-1",
+      images: ["https://img.example/a.jpg", "https://img.example/b.jpg"],
+      price: 780,
+      currency: "KES",
+      brand: "Bamburi",
+      category: "Building",
+      availableQuantity: 12,
+    },
+    {
+      id: "SKU-2",
+      name: "Nails <2in>",
+      url: "https://shop.example/catalog/SKU-2",
+      images: [],
+      price: 150.5,
+      currency: "KES",
+      availableQuantity: 0,
+    },
+  ]);
+
+  it("lists each product with price, stock, images and brand", () => {
+    expect(xml).toContain('xmlns:g="http://base.google.com/ns/1.0"');
+    expect(xml).toContain("<g:id>SKU-1</g:id>");
+    expect(xml).toContain("<g:price>780.00 KES</g:price>");
+    expect(xml).toContain("<g:availability>in_stock</g:availability>");
+    expect(xml).toContain("<g:image_link>https://img.example/a.jpg</g:image_link>");
+    expect(xml).toContain(
+      "<g:additional_image_link>https://img.example/b.jpg</g:additional_image_link>",
+    );
+    expect(xml).toContain("<g:brand>Bamburi</g:brand>");
+  });
+
+  it("marks sold-out items, flags missing brands and escapes text", () => {
+    expect(xml).toContain("<g:price>150.50 KES</g:price>");
+    expect(xml).toContain("<g:availability>out_of_stock</g:availability>");
+    expect(xml).toContain("<g:identifier_exists>no</g:identifier_exists>");
+    expect(xml).toContain("Nails &lt;2in&gt;");
+    expect(xml).toContain("<title>Shop &amp; Co</title>");
   });
 });

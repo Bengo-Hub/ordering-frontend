@@ -115,15 +115,11 @@ interface BackendSeoItem {
   availableQuantity?: number;
 }
 
-export async function fetchSeoItem(slug: string, id: string): Promise<SeoItem | null> {
-  const b = await getJSON<BackendSeoItem>(
-    `${encodeURIComponent(slug)}/catalog/items/${encodeURIComponent(id)}`,
-  );
-  if (!b?.name) return null;
+function toSeoItem(b: BackendSeoItem, fallbackId: string): SeoItem {
   const images = [...new Set([b.imageUrl, ...(b.imageUrls ?? [])].filter((u): u is string => !!u))];
   return {
-    id: b.sku || b.id || b.inventoryId || id,
-    name: b.name,
+    id: b.sku || b.id || b.inventoryId || fallbackId,
+    name: b.name ?? "",
     description: b.description ?? "",
     price: b.priceFrom ?? b.basePrice ?? 0,
     currency: b.currency || "KES",
@@ -134,12 +130,18 @@ export async function fetchSeoItem(slug: string, id: string): Promise<SeoItem | 
   };
 }
 
-/** Product ids and top-level category ids for a store's sitemap. */
-export async function fetchSitemapData(
-  slug: string,
-): Promise<{ items: string[]; categories: string[] }> {
+export async function fetchSeoItem(slug: string, id: string): Promise<SeoItem | null> {
+  const b = await getJSON<BackendSeoItem>(
+    `${encodeURIComponent(slug)}/catalog/items/${encodeURIComponent(id)}`,
+  );
+  if (!b?.name) return null;
+  return toSeoItem(b, id);
+}
+
+/** Every catalogue row of a store, page by page, stopping at MAX_PAGES. */
+async function fetchCatalogRows(slug: string): Promise<BackendSeoItem[]> {
   const s = encodeURIComponent(slug);
-  const items: string[] = [];
+  const out: BackendSeoItem[] = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
     const r = await getJSON<{ data?: BackendSeoItem[]; total?: number }>(
       `${s}/catalog/items?page=${page}&limit=${PAGE}`,
@@ -147,12 +149,20 @@ export async function fetchSitemapData(
       10000,
     );
     const rows = r?.data ?? [];
-    for (const b of rows) {
-      const id = b.sku || b.id || b.inventoryId;
-      if (id) items.push(id);
-    }
-    if (rows.length < PAGE || items.length >= (r?.total ?? 0)) break;
+    out.push(...rows);
+    if (rows.length < PAGE || out.length >= (r?.total ?? 0)) break;
   }
+  return out;
+}
+
+/** Product ids and top-level category ids for a store's sitemap. */
+export async function fetchSitemapData(
+  slug: string,
+): Promise<{ items: string[]; categories: string[] }> {
+  const s = encodeURIComponent(slug);
+  const items = (await fetchCatalogRows(slug))
+    .map((b) => b.sku || b.id || b.inventoryId)
+    .filter((id): id is string => !!id);
   const cats =
     (await getJSON<{ id: string; depth?: number }[]>(`${s}/catalog/categories`, 3600, 10000)) ?? [];
   return {
@@ -161,7 +171,14 @@ export async function fetchSitemapData(
   };
 }
 
-/** Storefront tenants listed on the marketplace (for the platform host's sitemap index). */
+/** Named, priced products with an id, for the Google Merchant feed. */
+export async function fetchFeedItems(slug: string): Promise<SeoItem[]> {
+  return (await fetchCatalogRows(slug))
+    .filter((b) => b.name && (b.sku || b.id || b.inventoryId))
+    .map((b) => toSeoItem(b, ""))
+    .filter((it) => it.id && it.price > 0);
+}
+
 export async function fetchMarketplaceSlugs(): Promise<string[]> {
   const out: string[] = [];
   for (let page = 1; page <= 20; page++) {

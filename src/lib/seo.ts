@@ -179,3 +179,54 @@ export function websiteJsonLd(w: { name: string; url: string }): Record<string, 
 export function jsonLdString(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
+
+export interface FeedItemInput {
+  id: string;
+  name: string;
+  description?: string | undefined;
+  url: string;
+  images: string[];
+  price: number;
+  currency: string;
+  brand?: string | undefined;
+  category?: string | undefined;
+  /** undefined when stock is not known: listed as in stock, like the product page. */
+  availableQuantity?: number | undefined;
+}
+
+/**
+ * A Google Merchant Center product feed (RSS 2.0 with the g: namespace) for a store. Prices are
+ * the live catalogue prices and availability follows branch stock, so Shopping ads and free
+ * listings never show an item the store cannot supply.
+ */
+export function buildMerchantFeedXml(
+  store: { title: string; link: string },
+  items: FeedItemInput[],
+): string {
+  const tag = (name: string, value: string | undefined) =>
+    value ? `<${name}>${xmlEscape(value)}</${name}>` : "";
+  const entries = items
+    .map((it) => {
+      const [image, ...more] = it.images;
+      const parts = [
+        tag("g:id", it.id.slice(0, 50)),
+        tag("g:title", it.name.slice(0, 150)),
+        tag("g:description", (it.description || it.name).slice(0, 5000)),
+        tag("g:link", it.url),
+        tag("g:image_link", image),
+        ...more.slice(0, 10).map((u) => tag("g:additional_image_link", u)),
+        tag("g:price", `${(Math.round(it.price * 100) / 100).toFixed(2)} ${it.currency || "KES"}`),
+        tag(
+          "g:availability",
+          it.availableQuantity != null && it.availableQuantity <= 0 ? "out_of_stock" : "in_stock",
+        ),
+        tag("g:condition", "new"),
+        tag("g:brand", it.brand),
+        it.brand ? "" : tag("g:identifier_exists", "no"),
+        tag("g:product_type", it.category),
+      ];
+      return `    <item>${parts.join("")}</item>`;
+    })
+    .join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">\n  <channel>\n    ${tag("title", store.title)}\n    ${tag("link", store.link)}\n    ${tag("description", `Products from ${store.title}`)}\n${entries}\n  </channel>\n</rss>\n`;
+}

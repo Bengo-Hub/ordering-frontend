@@ -7,5 +7,5 @@ Source: [cash control and commerce backlog](https://github.com/Bengo-Hub/codever
 - [x] C20: `sitemap.xml`, `robots.txt`, per-product metadata and JSON-LD.
 
 ## Open
-- [ ] C20: Google Merchant product feed.
+- [x] C20: Google Merchant product feed at `/{slug}/merchant-feed.xml` (and `/merchant-feed.xml` on a store's own domain): live catalogue prices, stock-based availability, images, brand and category. The store adds the address in Merchant Center.
 - [ ] C21, C34: WooCommerce importer (inventory-api) and the 301 map from old `/shop/...` URLs, needed before a store moves its existing domain onto ordering.
