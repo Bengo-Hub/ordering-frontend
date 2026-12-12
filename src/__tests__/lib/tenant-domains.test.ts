@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { normaliseHost, slugForHost, tenantRewritePath } from "@/lib/tenant-domains";
+import {
+  legacyStoreRedirect,
+  normaliseHost,
+  slugForHost,
+  tenantRewritePath,
+} from "@/lib/tenant-domains";
 import { isPublicHostName } from "@/lib/service-urls";
 
 describe("isPublicHostName", () => {
@@ -70,5 +75,26 @@ describe("service urls", () => {
       "https://sso.codevertexafrica.com/:path*",
     );
     expect(rw.every((r) => r.destination.endsWith("/:path*"))).toBe(true);
+  });
+});
+
+describe("legacyStoreRedirect", () => {
+  it("maps old WooCommerce addresses onto the storefront", () => {
+    expect(legacyStoreRedirect("/shop/")).toBe("/catalog");
+    expect(legacyStoreRedirect("/shop/page/3/")).toBe("/catalog");
+    expect(legacyStoreRedirect("/product/claw-hammer-16oz/")).toBe(
+      "/catalog?search=claw%20hammer%2016oz",
+    );
+    expect(legacyStoreRedirect("/product-category/tools/hand-tools/")).toBe(
+      "/catalog?search=hand%20tools",
+    );
+    expect(legacyStoreRedirect("/product-category/")).toBe("/catalog");
+    expect(legacyStoreRedirect("/my-account/orders/")).toBe("/profile");
+    expect(legacyStoreRedirect("/wishlist/")).toBe("/favorites");
+  });
+
+  it("leaves storefront pages and assets alone", () => {
+    for (const p of ["/", "/catalog", "/cart", "/checkout", "/brand/logo.png", "/products"])
+      expect(legacyStoreRedirect(p)).toBeNull();
   });
 });

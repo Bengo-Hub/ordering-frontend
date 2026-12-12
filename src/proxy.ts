@@ -10,6 +10,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { SERVICE_URLS, isTenantDomain } from "@/lib/service-urls";
 import {
+  legacyStoreRedirect,
   normaliseHost,
   resolveTenantHost,
   slugForHost,
@@ -23,6 +24,15 @@ export async function proxy(request: NextRequest) {
   let slug = slugForHost(host);
   if (!slug && isTenantDomain(host)) slug = await resolveTenantHost(host, SERVICE_URLS.sso);
   if (!slug) return NextResponse.next();
+
+  const legacy = legacyStoreRedirect(request.nextUrl.pathname);
+  if (legacy) {
+    const to = request.nextUrl.clone();
+    const [path, query = ""] = legacy.split("?");
+    to.pathname = path!;
+    to.search = query ? `?${query}` : "";
+    return NextResponse.redirect(to, 301);
+  }
 
   const target = tenantRewritePath(request.nextUrl.pathname, slug);
   if (!target) return NextResponse.next();

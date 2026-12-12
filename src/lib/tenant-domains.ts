@@ -47,6 +47,47 @@ export function tenantRewritePath(pathname: string, slug: string): string | null
   return pathname === "/" ? `/${slug}` : `/${slug}${pathname}`;
 }
 
+/** "claw-hammer-16oz" gives "claw hammer 16oz". */
+function slugWords(segment: string): string {
+  let s = segment;
+  try {
+    s = decodeURIComponent(segment);
+  } catch {
+    // keep the raw segment
+  }
+  return s.replace(/[-_+]+/g, " ").trim();
+}
+
+/**
+ * Where an address from a store's previous WooCommerce site now lives, so links and search results
+ * that point at the old pages keep working after the domain moves here (sent as a 301). Returns
+ * null for every other path. Pages that do not exist here become a catalog search on the old name:
+ * "/product/claw-hammer/" opens the catalog searching "claw hammer".
+ */
+export function legacyStoreRedirect(pathname: string): string | null {
+  const parts = pathname.split("/").filter(Boolean);
+  if (parts.length === 0) return null;
+  const [head, ...rest] = parts;
+  const last = rest.length > 0 ? slugWords(rest[rest.length - 1]!) : "";
+  const search = (term: string) =>
+    term ? `/catalog?search=${encodeURIComponent(term)}` : "/catalog";
+  switch (head) {
+    case "shop":
+      return "/catalog";
+    case "product":
+    case "product-category":
+    case "product-tag":
+    case "product-brand":
+      return search(last);
+    case "my-account":
+      return "/profile";
+    case "wishlist":
+      return "/favorites";
+    default:
+      return null;
+  }
+}
+
 type CachedSlug = { slug: string | undefined; at: number };
 const resolved = new Map<string, CachedSlug>();
 const RESOLVE_TTL_MS = 60_000;
