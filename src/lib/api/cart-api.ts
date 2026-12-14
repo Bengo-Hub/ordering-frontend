@@ -55,6 +55,16 @@ export interface CheckoutRequest {
   paymentMethod?: string;
   /** Manual M-Pesa ("mpesa_manual"): the code from the customer's payment to the outlet. */
   mpesaCode?: string;
+  /** The terms line shown above Place order; placing the order accepts it. */
+  consent?: CheckoutConsentPayload;
+}
+
+/** "By placing this order you agree to {business}'s Terms and Privacy policy": the links shown
+ *  and whose policy they are. The backend records it and passes it to the CRM. */
+export interface CheckoutConsentPayload {
+  termsUrl: string;
+  privacyUrl: string;
+  policyOwner: "tenant" | "codevertex";
 }
 
 // ─── API Functions ───────────────────────────────────────────────────
@@ -144,6 +154,7 @@ export interface GuestCheckoutRequest {
   mpesaCode?: string;
   orderNotes?: string;
   requestUtensils?: boolean;
+  consent?: CheckoutConsentPayload;
 }
 
 export async function guestCheckout(

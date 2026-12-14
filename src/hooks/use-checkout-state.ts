@@ -14,6 +14,7 @@ import { useApplyPromoCode } from "@/hooks/use-orders";
 import { usePaymentMethods } from "@/hooks/use-payment-methods";
 import { useDeliveryQuote } from "@/hooks/use-delivery";
 import type { DeliveryPoint } from "@/components/location/delivery-location-picker";
+import { checkoutConsent } from "@/components/checkout/checkout-consent-line";
 import { apiErrorMessage } from "@/lib/api/error-message";
 import { api } from "@/lib/api/base";
 import { payOrderWithWallet } from "@/lib/api/orders";
@@ -169,7 +170,8 @@ export function useCheckoutState() {
     setGuestNameServerError(null);
   }, []);
   // The store's placeholder list (GET /config); the bundled one applies until it loads.
-  const placeholderNames = useBrandConfig().data?.placeholderNames;
+  const brandConfig = useBrandConfig().data;
+  const placeholderNames = brandConfig?.placeholderNames;
   const guestNameMessage =
     guestNameServerError ?? (guestNameTouched ? guestNameError(guestName, placeholderNames) : null);
   // True when the guest form was filled from details saved on this device.
@@ -834,6 +836,8 @@ export function useCheckoutState() {
         if (selectedMethod === "mpesa_manual") guestPayload.mpesaCode = mpesaCode;
         if (orderNotes) guestPayload.orderNotes = orderNotes;
         if (requestUtensils) guestPayload.requestUtensils = requestUtensils;
+        // The terms line shown above Place order (CheckoutConsentLine).
+        guestPayload.consent = checkoutConsent(brandConfig);
         result = await guestCheckoutMutation.mutateAsync(guestPayload);
       } else {
         const payload: Parameters<typeof checkoutMutation.mutateAsync>[0] = {
@@ -874,6 +878,7 @@ export function useCheckoutState() {
         if (scheduledTime) payload.scheduledAt = scheduledTime.date.toISOString();
         if (selectedMethod) payload.paymentMethod = selectedMethod;
         if (selectedMethod === "mpesa_manual") payload.mpesaCode = mpesaCode;
+        payload.consent = checkoutConsent(brandConfig);
         result = await checkoutMutation.mutateAsync(payload);
       }
 
@@ -941,6 +946,7 @@ export function useCheckoutState() {
     guestPhone,
     guestName,
     placeholderNames,
+    brandConfig,
     deliveryLocation,
     deliveryPin,
     deliveryQuote,

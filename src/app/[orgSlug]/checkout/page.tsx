@@ -17,6 +17,7 @@ import { useEffect } from "react";
 
 import { AddressSelector } from "@/components/checkout/address-selector";
 import { AttendeeInfoSection } from "@/components/checkout/attendee-info-section";
+import { CheckoutConsentLine } from "@/components/checkout/checkout-consent-line";
 import { CheckoutModeChooser } from "@/components/checkout/checkout-mode-chooser";
 import { DeliveryNotesSection } from "@/components/checkout/delivery-notes-section";
 import { FeeBreakdownCard } from "@/components/checkout/fee-breakdown";
@@ -319,6 +320,9 @@ export default function CheckoutPage() {
               <p className="mt-2 text-muted-foreground">Check your details and try again.</p>
             </div>
           )}
+
+          {/* Terms line: placing the order accepts it (sent with the order as consent) */}
+          <CheckoutConsentLine />
 
           {/* 5. PLACE ORDER — disabled until address selected (delivery) or pickup chosen */}
           <SlideToConfirm

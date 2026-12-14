@@ -25,6 +25,17 @@ interface TenantBrandConfig {
   app_icon_url?: string;
   app_theme_color?: string;
   placeholder_names?: string[];
+  terms_url?: string;
+  privacy_url?: string;
+  policy_owner?: string;
+}
+
+/** The policies the checkout line points at: the business's own, else Codevertex's. */
+export interface CheckoutPolicies {
+  termsUrl: string;
+  privacyUrl: string;
+  /** "tenant" when the business set its own terms or privacy link, else "codevertex". */
+  owner: "tenant" | "codevertex";
 }
 
 export const brandKeys = {
@@ -53,6 +64,8 @@ export interface BrandConfig {
   appIconUrl: string | undefined;
   /** Names a guest may not check out under; undefined uses the bundled list (lib/guest-name). */
   placeholderNames: string[] | undefined;
+  /** Undefined until the tenant config loads; the checkout then uses Codevertex's policies. */
+  policies: CheckoutPolicies | undefined;
 }
 
 function staticBrandConfig(): BrandConfig {
@@ -72,6 +85,7 @@ function staticBrandConfig(): BrandConfig {
     appName: undefined,
     appIconUrl: undefined,
     placeholderNames: undefined,
+    policies: undefined,
   };
 }
 
@@ -123,6 +137,14 @@ export function useBrandConfig() {
           placeholderNames:
             Array.isArray(data.placeholder_names) && data.placeholder_names.length > 0
               ? data.placeholder_names.filter((n): n is string => typeof n === "string")
+              : undefined,
+          policies:
+            data.terms_url && data.privacy_url
+              ? {
+                  termsUrl: data.terms_url,
+                  privacyUrl: data.privacy_url,
+                  owner: data.policy_owner === "tenant" ? "tenant" : "codevertex",
+                }
               : undefined,
         };
       } catch {
