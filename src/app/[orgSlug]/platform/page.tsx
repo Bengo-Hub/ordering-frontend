@@ -2,6 +2,7 @@
 
 import {
   Activity,
+  Building2,
   CreditCard,
   DollarSign,
   ExternalLink,
@@ -34,6 +35,7 @@ import { useUseCaseConfig } from "@/lib/api/use-case";
 import { useEncryptionKeyStatus, useUpdateEncryptionKey } from "@/lib/api/encryption-key";
 import { useAdminServiceConfig } from "@/hooks/use-service-config";
 import { FeeConfigCard } from "@/components/settings/fee-config-card";
+import { GoogleClientCard } from "@/components/settings/google-client-card";
 import { toast } from "@/lib/toast";
 
 /* ─── Page ───────────────────────────────────────────────────────────── */
@@ -102,6 +104,10 @@ export default function PlatformDashboardPage({ params }: { params: { orgSlug?: 
             <TabsTrigger value="encryption">
               <KeyRound className="mr-1.5 size-4" />
               Encryption Key
+            </TabsTrigger>
+            <TabsTrigger value="google">
+              <Building2 className="mr-1.5 size-4" />
+              Google Business
             </TabsTrigger>
           </TabsList>
 
@@ -213,6 +219,11 @@ export default function PlatformDashboardPage({ params }: { params: { orgSlug?: 
           {/* ─── Credential Encryption Key Tab ─────────────────────── */}
           <TabsContent value="encryption" className="space-y-6">
             <EncryptionKeyTab orgSlug={orgSlug} enabled={isPlatformOwner} />
+          </TabsContent>
+
+          {/* ─── Google Business Profile client Tab ────────────────── */}
+          <TabsContent value="google" className="space-y-6">
+            <GoogleClientCard orgSlug={orgSlug} enabled={isPlatformOwner} />
           </TabsContent>
         </Tabs>
       </div>
