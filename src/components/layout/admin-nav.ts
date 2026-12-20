@@ -141,7 +141,7 @@ export function useAdminNav(): AdminNavGroup[] {
   const admin: AdminNavItem[] = [];
   if (isAdmin) admin.push({ label: "Settings", href: "/dashboard/staff/settings", icon: Settings });
   admin.push({ label: "Roles and permissions", href: "/dashboard/staff/roles", icon: ShieldCheck });
-  // Managers only view config; saving the review link or connecting Google needs config.manage.
+  // The Google Business Profile moved to MarketFlow (2026-12-20); this page links there.
   if (can(["ordering.config.manage"], ["admin", "superuser"])) {
     admin.push({ label: "Google Business", href: "/dashboard/staff/integrations", icon: MapPin });
   }

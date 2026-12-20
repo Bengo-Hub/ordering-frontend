@@ -9,8 +9,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * "Review us on Google" button for a delivered or completed order. It reads the
- * business's review link (service-config key `google_review_url`, set on the staff
- * integrations page) and renders nothing when the business has not set one.
+ * business's review link (ordering's `google_review_url`, else the one MarketFlow keeps on the
+ * business's account in SSO) and renders nothing when the business has none.
  *
  * `variant="secondary"` is the quieter form shown under the rating form, so the
  * order's own rating stays the main ask.

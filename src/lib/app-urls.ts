@@ -27,6 +27,11 @@ export const SUBSCRIPTIONS_UI_URL = appUrl(
   process.env.NEXT_PUBLIC_SUBSCRIPTIONS_UI_URL,
   "https://pricing.codevertexafrica.com",
 );
+/** The Google Business Profile connection, reviews and replies (marketflow-ui, since 2026-12-20). */
+export const MARKETFLOW_UI_URL = appUrl(
+  process.env.NEXT_PUBLIC_MARKETFLOW_UI_URL,
+  "https://marketflow.codevertexafrica.com",
+);
 /** The online orders queue and KDS (pos-ui). */
 export const POS_UI_URL = appUrl(
   process.env.NEXT_PUBLIC_POS_UI_URL,
