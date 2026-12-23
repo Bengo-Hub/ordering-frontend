@@ -12,8 +12,8 @@ import { orgRoute } from "@/lib/routes";
 /**
  * /{business}/review/google sends the customer to the business's Google review page. WhatsApp
  * template buttons can only open the store's own domain, so the order messages' "Review us on
- * Google" button lands here and is forwarded to the link the business set (any Google review
- * link or Place ID, see the staff Google reviews page).
+ * Google" button lands here and is forwarded to the business's review link: ordering's own, else
+ * the one on its account, which MarketFlow fills from the connected Business Profile.
  */
 export default function GoogleReviewRedirectPage() {
   const params = useParams();
