@@ -4,6 +4,7 @@ import {
   BarChart3,
   Bell,
   Bike,
+  CalendarRange,
   ClipboardList,
   FileLock,
   Gauge,
@@ -116,6 +117,12 @@ export function useAdminNav(): AdminNavGroup[] {
           locked: !hasFeature("advanced_analytics"),
         },
         { label: "SLA performance", href: "/dashboard/staff/sla", icon: Gauge },
+        {
+          label: "Year in Review",
+          href: "/dashboard/staff/year-in-review",
+          icon: CalendarRange,
+          locked: !hasFeature("year_recap"),
+        },
       ],
     });
   }
