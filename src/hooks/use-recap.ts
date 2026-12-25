@@ -1,9 +1,32 @@
 "use client";
 
+import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { RecapResult } from "@bengo-hub/shared-ui-lib/recap";
+import { recapBrandFromTenant, type RecapResult } from "@bengo-hub/shared-ui-lib/recap";
 
+import { useBrandConfig } from "@/hooks/use-brand";
 import { getRecap, getRecapLauncher, refreshRecap } from "@/lib/api/recap";
+
+/** The tenant's name, logo and colours for the recap cards, from the ordering brand config. */
+export function useRecapBrand(slug: string) {
+  const { data: brandConfig } = useBrandConfig();
+  return useMemo(
+    () =>
+      recapBrandFromTenant(
+        brandConfig && {
+          id: "",
+          slug,
+          name: brandConfig.name,
+          orgName: brandConfig.name,
+          logoUrl: brandConfig.logoUrl || null,
+          primaryColor: brandConfig.primaryColor || null,
+          secondaryColor: brandConfig.secondaryColor || null,
+          useCase: brandConfig.useCase ?? "",
+        },
+      ),
+    [brandConfig, slug],
+  );
+}
 
 const KEY = "ordering-recap";
 const STALE_MS = 10 * 60 * 1000;

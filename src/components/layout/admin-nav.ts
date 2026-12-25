@@ -18,6 +18,7 @@ import {
   UtensilsCrossed,
 } from "lucide-react";
 
+import { useRecapNavBadge } from "@bengo-hub/shared-ui-lib/recap";
 import { useSubscription } from "@/hooks/use-subscription";
 import { INVENTORY_UI_URL, LOGISTICS_UI_URL, NOTIFICATIONS_UI_URL } from "@/lib/app-urls";
 import { userCanAccess, userHasRole } from "@/lib/auth/permissions";
@@ -33,6 +34,8 @@ export interface AdminNavItem {
   external?: boolean;
   /** True when the plan lacks the item's feature: it stays visible with a lock. */
   locked?: boolean;
+  /** Small chip after the label ("New" for the Year in Review in season). */
+  badge?: string;
 }
 
 export interface AdminNavGroup {
@@ -67,6 +70,8 @@ export function useAdminNav(): AdminNavGroup[] {
   const isPlatformOwner = useIsPlatformOwner();
   const isStaff = userHasRole(user, STAFF_ROLES);
   const isAdmin = userHasRole(user, ["admin", "superuser"] as UserRole[]);
+  // "New" on Year in Review while the season runs, until the page is opened.
+  const recapBadge = useRecapNavBadge("ordering");
   const can = (permissions: string[], roles: string[] = ["admin", "superuser", "manager"]) =>
     userCanAccess(user, {
       roles: roles as UserRole[],
@@ -122,6 +127,7 @@ export function useAdminNav(): AdminNavGroup[] {
           href: "/dashboard/staff/year-in-review",
           icon: CalendarRange,
           locked: !hasFeature("year_recap"),
+          ...(recapBadge ? { badge: recapBadge } : {}),
         },
       ],
     });

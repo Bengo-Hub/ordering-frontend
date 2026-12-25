@@ -1,12 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { RecapPanel, asRecap, isRecapComputing, recapBrandFromTenant } from "@bengo-hub/shared-ui-lib/recap";
+import { RecapPanel, asRecap, isRecapComputing } from "@bengo-hub/shared-ui-lib/recap";
 import { toast } from "sonner";
 
 import { RequireAuth } from "@/components/auth/require-auth";
-import { useBrandConfig } from "@/hooks/use-brand";
-import { useRecap, useRefreshRecap } from "@/hooks/use-recap";
+import { useRecap, useRecapBrand, useRefreshRecap } from "@/hooks/use-recap";
 import { useOrgSlug } from "@/providers/org-slug-provider";
 
 function recentYears(now = new Date()): number[] {
@@ -19,23 +18,7 @@ export default function YearInReviewPage() {
   const slug = useOrgSlug();
   const years = useMemo(() => recentYears(), []);
   const [year, setYear] = useState(years[0]);
-  const { data: brandConfig } = useBrandConfig();
-  const brand = useMemo(
-    () =>
-      recapBrandFromTenant(
-        brandConfig && {
-          id: "",
-          slug,
-          name: brandConfig.name,
-          orgName: brandConfig.name,
-          logoUrl: brandConfig.logoUrl || null,
-          primaryColor: brandConfig.primaryColor || null,
-          secondaryColor: brandConfig.secondaryColor || null,
-          useCase: brandConfig.useCase ?? "",
-        },
-      ),
-    [brandConfig, slug],
-  );
+  const brand = useRecapBrand(slug);
   const q = useRecap(slug, year);
   const refresh = useRefreshRecap(slug);
 
@@ -53,14 +36,9 @@ export default function YearInReviewPage() {
       permissions={["ordering.analytics.view"]}
       permissionOperator="or"
     >
-      <div className="mx-auto flex max-w-4xl flex-col gap-4">
-        <div>
-          <h1 className="text-xl font-semibold">Year in Review</h1>
-          <p className="text-sm text-muted-foreground">
-            Your online year: orders, sales, the busiest times, what sold most and where it was delivered.
-          </p>
-        </div>
+      <div className="mx-auto w-full max-w-6xl">
         <RecapPanel
+          appKey="ordering"
           recap={asRecap(q.data)}
           brand={brand}
           loading={q.isLoading || isRecapComputing(q.data)}

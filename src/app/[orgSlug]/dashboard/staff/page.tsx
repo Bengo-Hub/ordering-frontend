@@ -19,6 +19,7 @@ import { useDebouncedSearch } from "@bengo-hub/shared-ui-lib/search";
 import { RequireAuth } from "@/components/auth/require-auth";
 import { PermissionActionButton } from "@/components/auth/permission-action-button";
 import { MetricCard } from "@/components/dashboard/metric-card";
+import { YearInReviewBanner } from "@/components/dashboard/year-in-review-banner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -242,6 +243,10 @@ export default function StaffDashboardPage() {
               Manage incoming orders and fulfillment workflow
             </p>
           </header>
+          {/* Year in Review in season: right under the title so nobody misses it. */}
+          <div className="mb-6 empty:hidden">
+            <YearInReviewBanner />
+          </div>
 
           {/* Summary Cards */}
           <section className="mb-6 grid gap-4 sm:grid-cols-3">

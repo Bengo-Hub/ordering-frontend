@@ -73,6 +73,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   <>
                     <Icon className="size-4 shrink-0" />
                     <span className="flex-1 truncate">{item.label}</span>
+                    {item.badge && (
+                      <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">
+                        {item.badge}
+                      </span>
+                    )}
                     {item.locked && (
                       <Lock className="size-3.5 opacity-60" aria-label="Upgrade required" />
                     )}
