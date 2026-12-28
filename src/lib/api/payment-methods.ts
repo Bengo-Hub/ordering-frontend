@@ -33,18 +33,9 @@ export interface PaymentOptions {
   source?: string;
 }
 
-export interface SavedPaymentMethod {
-  id: string;
-  type: string;
-  mask: string;
-  provider: string;
-  is_default: boolean;
-}
-
 export interface PaymentMethodsResponse {
   gateways: PaymentGateway[];
   wallet: { balance: number; currency: string } | null;
-  saved_methods: SavedPaymentMethod[];
   /** null when treasury has never answered: the checkout keeps its default order. */
   payment_options?: PaymentOptions | null;
 }

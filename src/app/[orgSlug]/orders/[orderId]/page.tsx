@@ -47,7 +47,12 @@ export default function OrderDetailPage() {
   const params = useParams<{ orderId: string }>();
   const orderId = params.orderId;
 
-  const { data: order, isLoading, isError, refetch } = useOrder(orderId);
+  const {
+    data: order,
+    isLoading,
+    isError,
+    refetch,
+  } = useOrder(orderId, { refetchWhilePending: true, refetchIntervalMs: 20_000 });
   const { data: tracking } = useOrderTracking(
     orderId,
     !!order && !["delivered", "completed", "cancelled"].includes(order.status),
@@ -134,9 +139,7 @@ export default function OrderDetailPage() {
                 </Badge>
               </header>
 
-              {order.paymentRetry && (
-                <PaymentRetryPanel order={order} orgSlug={orgSlug} onPaid={() => void refetch()} />
-              )}
+              <PaymentRetryPanel order={order} orgSlug={orgSlug} onPaid={() => void refetch()} />
 
               <OrderStatusPanel order={order} />
 

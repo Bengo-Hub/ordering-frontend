@@ -288,6 +288,12 @@ function GuestOrderContent() {
     enabled: !!orderId,
     staleTime: 30_000,
     retry: 1,
+    // The guest follows the order here: status, item changes and what is left to pay.
+    refetchInterval: (query) =>
+      !query.state.data ||
+      ["delivered", "completed", "cancelled", "failed"].includes(query.state.data.status)
+        ? false
+        : 20_000,
   });
 
   // "Payable" = a pending, unpaid order that has a payment intent we can drive
@@ -337,7 +343,8 @@ function GuestOrderContent() {
   const paymentBanner: "paid" | "cod" | "awaiting" | null = (() => {
     if (!order) return null;
     const paid = order.paymentStatus === "paid" || order.paymentStatus === "completed";
-    if (paid) return "paid";
+    // A changed order can owe a balance; the panel below asks for it.
+    if (paid) return order.balanceDue ? null : "paid";
     const isCod = /cash|cod|on_delivery/i.test(order.paymentMethod ?? "");
     const cancelledOrFailed = ["cancelled", "failed"].includes(order.status);
     if (isCod) return cancelledOrFailed ? null : "cod";
@@ -417,16 +424,14 @@ function GuestOrderContent() {
         </div>
       ) : null}
 
-      {awaitingRetry && (
-        <PaymentRetryPanel
-          order={order}
-          orgSlug={orgSlug}
-          guest
-          sessionId={sessionId || undefined}
-          autoOpen={autoOpenPay}
-          onPaid={refetchOrder}
-        />
-      )}
+      <PaymentRetryPanel
+        order={order}
+        orgSlug={orgSlug}
+        guest
+        sessionId={sessionId || undefined}
+        autoOpen={autoOpenPay}
+        onPaid={refetchOrder}
+      />
 
       {/* Pay Now — prepaid (Paystack / M-Pesa) orders that are still awaiting payment
           can be completed right here, no login required. */}

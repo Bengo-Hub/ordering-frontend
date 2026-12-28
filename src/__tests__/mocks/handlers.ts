@@ -218,25 +218,6 @@ export const handlers = [
   }),
   http.post("*/orders/:id/cancel", () => HttpResponse.json(null, { status: 204 })),
 
-  // Payments
-  http.post("*/payments/mpesa/stk-push", () =>
-    HttpResponse.json({
-      id: "pi-1",
-      status: "pending",
-      paymentMethod: "mpesa",
-      amount: 1050,
-      currency: "KES",
-    }),
-  ),
-  http.get("*/payments/intents/:id", () =>
-    HttpResponse.json({
-      id: "pi-1",
-      status: "completed",
-      paymentMethod: "mpesa",
-      amount: 1050,
-      currency: "KES",
-    }),
-  ),
   http.post("*/promo-codes/validate", () =>
     HttpResponse.json({ valid: true, discountAmount: 100, errorMessage: "" }),
   ),
@@ -267,7 +248,6 @@ const paymentMethods = {
     { type: "cod", name: "Pay on delivery", icon: "cash", enabled: true },
   ],
   wallet: null,
-  saved_methods: [],
 };
 
 const deliveryCoverage = {

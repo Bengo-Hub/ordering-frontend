@@ -70,6 +70,8 @@ export interface Order {
   metadata?: Record<string, unknown>;
   /** Set while an online-payment order waits for its money (see PaymentRetryInfo). */
   paymentRetry?: PaymentRetryInfo;
+  /** What a paid order still owes after its items were changed to dearer ones. */
+  balanceDue?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -95,23 +97,10 @@ export interface PaymentRetryResult {
   initiateUrl?: string;
   amount: number;
   currency: string;
-  retryUntil: string;
+  /** Not set for the balance of a paid order, which has no deadline. */
+  retryUntil?: string;
   /** True when the order's current intent was never completed and is offered again. */
   reused: boolean;
-}
-
-export interface PaymentIntent {
-  id: string;
-  status: string;
-  paymentMethod: string;
-  amount: number;
-  currency: string;
-  checkoutRequestId?: string;
-}
-
-export interface MpesaPaymentRequest {
-  orderId: string;
-  phoneNumber: string;
 }
 
 // ─── Normalisation ───────────────────────────────────────────────────
@@ -227,22 +216,6 @@ export async function retryOrderPayment(
     : `${tenantSlug}/orders/${orderId}/payment/retry`;
   const params = opts?.guest && opts.sessionId ? { session_id: opts.sessionId } : undefined;
   const res = await api.post(path, {}, { params });
-  return res.data;
-}
-
-export async function initiateMpesaPayment(
-  tenantSlug: string,
-  data: MpesaPaymentRequest,
-): Promise<PaymentIntent> {
-  const res = await api.post(`${tenantSlug}/payments/mpesa/stk-push`, data);
-  return res.data;
-}
-
-export async function getPaymentStatus(
-  tenantSlug: string,
-  paymentIntentId: string,
-): Promise<PaymentIntent> {
-  const res = await api.get(`${tenantSlug}/payments/intents/${paymentIntentId}`);
   return res.data;
 }
 

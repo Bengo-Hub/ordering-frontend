@@ -20,7 +20,12 @@ import {
 
 import { useRecapNavBadge } from "@bengo-hub/shared-ui-lib/recap";
 import { useSubscription } from "@/hooks/use-subscription";
-import { INVENTORY_UI_URL, LOGISTICS_UI_URL, NOTIFICATIONS_UI_URL } from "@/lib/app-urls";
+import {
+  INVENTORY_UI_URL,
+  LOGISTICS_UI_URL,
+  NOTIFICATIONS_UI_URL,
+  TREASURY_UI_URL,
+} from "@/lib/app-urls";
 import { userCanAccess, userHasRole } from "@/lib/auth/permissions";
 import type { Permission, UserRole } from "@/lib/auth/types";
 import { useOrgSlug } from "@/providers/org-slug-provider";
@@ -100,7 +105,13 @@ export function useAdminNav(): AdminNavGroup[] {
     },
   ];
   if (can(["ordering.orders.delete"], ["admin", "superuser"])) {
-    operations.push({ label: "Refunds", href: "/dashboard/staff/refunds", icon: RotateCcw });
+    // Treasury holds the money, so refunds waiting to be paid are listed with its transactions.
+    operations.push({
+      label: "Refunds",
+      href: `${TREASURY_UI_URL}/${orgSlug}/transactions`,
+      icon: RotateCcw,
+      external: true,
+    });
   }
   // Senders, templates and message branding are managed in notifications.
   operations.push({

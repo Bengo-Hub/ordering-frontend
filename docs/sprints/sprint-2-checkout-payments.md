@@ -193,13 +193,15 @@ Sprint 2 focuses on building the checkout flow with address management, payment 
 
 ### Payment API
 
-**Endpoints**:
-- `POST /api/v1/{tenant}/payments/intents` - Create payment intent
-- `GET /api/v1/{tenant}/payments/intents/{id}` - Get payment status
+Checkout answers with the treasury intent, and the shared payment dialog follows it there. The order
+page handles what comes after (updated 2026-12-28; the `/payments/intents` helpers were never used and
+are gone):
 
-**TanStack Query Hooks**:
-- `useCreatePaymentIntent` - Create payment intent mutation
-- `usePaymentStatus` - Payment status query
+- `POST /api/v1/{tenant}/orders/{orderId}/payment/retry` (guests: `/orders/guest/{orderId}/payment/retry`):
+  pay again after a failed payment, or pay the balance when the shop changed the order to a dearer item
+- `PaymentRetryPanel` shows both cases. `OrderStatusPanel` shows the last change and where a refund stands
+  (`src/lib/order-change.ts`). Both order pages refresh every 20 seconds while the order is open
+- Staff refunds live in treasury-ui under Transactions; the Refunds menu entry links there
 
 ### Promo Code API
 

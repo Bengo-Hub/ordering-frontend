@@ -5,7 +5,6 @@ import {
   useOrders,
   useOrder,
   useOrderTracking,
-  usePaymentStatus,
   useCreateOrder,
   useCancelOrder,
   useApplyPromoCode,
@@ -58,24 +57,6 @@ describe("useOrderTracking", () => {
     const { result } = renderHook(() => useOrderTracking("order-1", false), {
       wrapper: TestWrapper,
     });
-
-    expect(result.current.fetchStatus).toBe("idle");
-  });
-});
-
-describe("usePaymentStatus", () => {
-  it("fetches payment intent status", async () => {
-    const { result } = renderHook(() => usePaymentStatus("pi-1"), { wrapper: TestWrapper });
-
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-
-    expect(result.current.data?.id).toBe("pi-1");
-    expect(result.current.data?.status).toBe("completed");
-    expect(result.current.data?.amount).toBe(1050);
-  });
-
-  it("is disabled when enabled=false", () => {
-    const { result } = renderHook(() => usePaymentStatus("pi-1", false), { wrapper: TestWrapper });
 
     expect(result.current.fetchStatus).toBe("idle");
   });
@@ -147,9 +128,5 @@ describe("orderKeys", () => {
 
   it("tracking includes id", () => {
     expect(orderKeys.tracking("order-1")).toEqual(["orders", "tracking", "order-1"]);
-  });
-
-  it("payment includes id", () => {
-    expect(orderKeys.payment("pi-1")).toEqual(["orders", "payment", "pi-1"]);
   });
 });

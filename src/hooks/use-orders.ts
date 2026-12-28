@@ -8,13 +8,10 @@ import {
   createOrder,
   getOrder,
   getOrderTracking,
-  getPaymentStatus,
-  initiateMpesaPayment,
   listOrders,
   rateOrder,
   retryOrderPayment,
   type CreateOrderRequest,
-  type MpesaPaymentRequest,
   type PromoValidateLine,
 } from "@/lib/api/orders";
 import { useOrgSlug } from "@/providers/org-slug-provider";
@@ -28,7 +25,6 @@ export const orderKeys = {
   details: () => [...orderKeys.all, "detail"] as const,
   detail: (id: string) => [...orderKeys.details(), id] as const,
   tracking: (id: string) => [...orderKeys.all, "tracking", id] as const,
-  payment: (id: string) => [...orderKeys.all, "payment", id] as const,
 };
 
 // ─── Queries ─────────────────────────────────────────────────────────
@@ -71,17 +67,6 @@ export function useOrderTracking(orderId: string, enabled = true) {
     enabled: enabled && !!orderId,
     refetchInterval: 10_000,
     staleTime: 5_000,
-  });
-}
-
-export function usePaymentStatus(paymentIntentId: string, enabled = true) {
-  const slug = useOrgSlug();
-  return useQuery({
-    queryKey: orderKeys.payment(paymentIntentId),
-    queryFn: () => getPaymentStatus(slug, paymentIntentId),
-    enabled: enabled && !!paymentIntentId,
-    refetchInterval: 5_000,
-    staleTime: 3_000,
   });
 }
 
@@ -151,13 +136,6 @@ export function useRetryOrderPayment(opts?: {
       queryClient.invalidateQueries({ queryKey: orderKeys.detail(orderId) });
       queryClient.invalidateQueries({ queryKey: ["guest-order", orderId] });
     },
-  });
-}
-
-export function useInitiateMpesaPayment() {
-  const slug = useOrgSlug();
-  return useMutation({
-    mutationFn: (data: MpesaPaymentRequest) => initiateMpesaPayment(slug, data),
   });
 }
 
