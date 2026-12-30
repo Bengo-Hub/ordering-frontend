@@ -105,6 +105,7 @@ Mobile is the primary design target — over 85% of Kenyan users access via mobi
 
 - Full-bleed image at top (40vh on mobile)
 - Variant selector: radio buttons for size, checkboxes for add-ons
+- Choices of a dish stand under a heading for their kind: cooking style, accompaniment, other choices, extras, leave out (2026-12-30). The cart, the order page and the staff view print one line for each kind ("Wet fry", "With: Chips, Kachumbari"), with the rule in `src/lib/menu-choices.ts`. The same dish with other choices is its own cart line, and ordering again keeps the choices.
 - Quantity stepper: `-` / count / `+` with minimum 1
 - Price updates live as variants change
 - "Add to Cart" sticky bottom button (always visible on mobile)
