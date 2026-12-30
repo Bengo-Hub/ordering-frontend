@@ -32,6 +32,7 @@ import { formatDateTime } from "@/lib/datetime";
 import { orgRoute } from "@/lib/routes";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
+import { reorderCartLine } from "@/lib/variant-line";
 import { useOrgSlug } from "@/providers/org-slug-provider";
 import { useCartStore } from "@/store/cart";
 
@@ -72,12 +73,7 @@ export default function OrderDetailPage() {
   function handleReorder() {
     if (!order) return;
     for (const item of order.items) {
-      addItem({
-        id: item.menuItemId,
-        name: item.name,
-        price: item.unitPrice,
-        quantity: item.quantity,
-      });
+      addItem(reorderCartLine(item));
     }
     toast.success("Items added to cart!");
     router.push(orgRoute(orgSlug, "/cart"));

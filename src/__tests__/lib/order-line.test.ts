@@ -40,7 +40,7 @@ describe("order-line", () => {
       },
       "KES",
     );
-    expect(orderLineDetails(line)).toBe("Large, Extra cheese (+KES 50), Well done");
+    expect(orderLineDetails(line)).toEqual(["Large", "Extra cheese (+KES 50), Well done"]);
   });
 
   it("orders attributes colour first, then size", () => {

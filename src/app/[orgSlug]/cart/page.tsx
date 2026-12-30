@@ -4,6 +4,7 @@ import { ArrowLeft, Minus, Plus, Store, Trash2, Utensils } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { CartLineChoices } from "@/components/cart/cart-line-choices";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -180,27 +181,7 @@ export default function CartPage() {
                   <p className="text-sm font-semibold">{formatCurrency(item.total)}</p>
                 </div>
 
-                {/* Modifier details */}
-                {item.modifiers && item.modifiers.length > 0 && (
-                  <div className="ml-0 mt-1.5 space-y-0.5">
-                    {item.modifiers.map((mod) => (
-                      <p key={mod.groupId} className="text-xs text-muted-foreground">
-                        {mod.options
-                          .map((opt) => (
-                            <span key={opt.id}>
-                              {opt.name}
-                              {opt.price > 0 && ` +${formatCurrency(opt.price)}`}
-                            </span>
-                          ))
-                          .reduce<React.ReactNode[]>((acc, el, idx) => {
-                            if (idx > 0) acc.push(", ");
-                            acc.push(el);
-                            return acc;
-                          }, [])}
-                      </p>
-                    ))}
-                  </div>
-                )}
+                <CartLineChoices choices={item.modifiers} className="mt-1.5" />
 
                 {/* Per-item notes */}
                 {item.notes && (

@@ -3,6 +3,7 @@
 import { Minus, Plus, ShoppingBag, Trash2, Users, X } from "lucide-react";
 import Link from "next/link";
 
+import { CartLineChoices } from "@/components/cart/cart-line-choices";
 import { Button } from "@/components/ui/button";
 import { ImageWithFallback } from "@/components/ui/image-with-fallback";
 import { useCartTotals } from "@/hooks/use-cart-api";
@@ -68,22 +69,7 @@ function CartItemRow({ item, useCase }: { item: CartItem; useCase?: string }) {
           </button>
         </div>
 
-        {/* Modifier details */}
-        {item.modifiers && item.modifiers.length > 0 && (
-          <div className="space-y-0.5">
-            {item.modifiers.map((mod) => (
-              <p key={mod.groupId} className="text-xs text-muted-foreground">
-                {mod.options
-                  .map((opt) => {
-                    const label =
-                      opt.price > 0 ? `${opt.name} +${formatCurrency(opt.price)}` : opt.name;
-                    return label;
-                  })
-                  .join(", ")}
-              </p>
-            ))}
-          </div>
-        )}
+        <CartLineChoices choices={item.modifiers} />
 
         {/* Per-item notes */}
         {item.notes && <p className="text-xs italic text-muted-foreground">Note: {item.notes}</p>}

@@ -87,6 +87,12 @@ export interface CatalogVariant {
 export interface ModifierGroup {
   id: string;
   name: string;
+  /** preparation, accompaniment, choice, extra or removal; missing from older responses. */
+  kind?: string;
+  /** Heading for the kind, e.g. "Cooking style". */
+  kindLabel?: string;
+  /** Words in front of the chosen options on the order, e.g. "With". */
+  lineLabel?: string;
   isRequired: boolean;
   minSelections: number;
   maxSelections: number;

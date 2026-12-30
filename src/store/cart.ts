@@ -2,6 +2,8 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { toast } from "sonner";
 
+import type { CartChoiceGroup } from "@/lib/menu-choices";
+
 /** Maximum cart age in milliseconds (24 hours). */
 const CART_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
@@ -16,11 +18,7 @@ export type CartItem = {
   total: number;
   outletId?: string;
   outletName?: string;
-  modifiers?: {
-    groupId: string;
-    groupName: string;
-    options: { id: string; name: string; price: number }[];
-  }[];
+  modifiers?: CartChoiceGroup[];
   notes?: string;
   image?: string;
   inventorySku?: string;

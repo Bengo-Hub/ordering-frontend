@@ -79,6 +79,9 @@ interface BackendMenuItem {
   modifierGroups?: {
     id: string;
     name: string;
+    kind?: string;
+    kind_label?: string;
+    line_label?: string;
     is_required?: boolean;
     min_selections?: number;
     max_selections?: number;
@@ -141,6 +144,9 @@ function backendItemToMenuItem(b: BackendMenuItem, outletId = "", outletName = "
           modifierGroups: b.modifierGroups.map((g) => ({
             id: g.id,
             name: g.name,
+            ...(g.kind ? { kind: g.kind } : {}),
+            ...(g.kind_label ? { kindLabel: g.kind_label } : {}),
+            ...(g.line_label ? { lineLabel: g.line_label } : {}),
             isRequired: g.is_required ?? false,
             minSelections: g.min_selections ?? 0,
             maxSelections: g.max_selections ?? 1,

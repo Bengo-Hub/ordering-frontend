@@ -5,10 +5,11 @@
  *   `name`/`menuItemId` the views read;
  * - the variant ("Red / M") from `metadata.variant_attributes`, unless the name already ends with it
  *   (checkout names a variant line "T-shirt, Red / M");
- * - modifiers from `metadata.modifiers` (`[{group_name, option_name, price_adjustment}]`).
+ * - choices from `metadata.modifiers`, one line per kind (see menu-choices).
  */
 
 import { formatMoney } from "@/lib/list-price";
+import { cartChoiceLines, orderChoices } from "@/lib/menu-choices";
 
 export interface OrderLineView {
   /** Product id used for reorder (the line SKU; a variant line's SKU is the variant's). */
@@ -20,7 +21,7 @@ export interface OrderLineView {
   notes?: string;
   /** Variant label, e.g. "Red / M"; empty when the line has none or the name already shows it. */
   variantLabel?: string;
-  /** Modifier labels, e.g. ["Extra cheese (+KES 50)"]. */
+  /** The chosen options, one line per kind, e.g. ["Wet fry", "With: Chips"]. */
   modifiers?: string[];
   metadata?: Record<string, unknown>;
 }
@@ -53,21 +54,6 @@ export function formatAttributes(attrs: Record<string, unknown> | undefined): st
     .join(" / ");
 }
 
-/** Modifier labels from a line's metadata snapshot. */
-export function modifierLabels(metadata: Raw | undefined, currency?: string): string[] {
-  const mods = metadata?.modifiers;
-  if (!Array.isArray(mods)) return [];
-  return mods
-    .map((m) => {
-      const mod = (m ?? {}) as Raw;
-      const name = str(mod.option_name) || str(mod.optionName);
-      if (!name) return "";
-      const adj = num(mod.price_adjustment ?? mod.priceAdjustment);
-      return adj > 0 ? `${name} (+${formatMoney(currency, adj)})` : name;
-    })
-    .filter(Boolean);
-}
-
 /** Maps one backend order line (any known spelling) to the view shape. */
 export function toOrderLineView(raw: unknown, currency?: string): OrderLineView {
   const it = (raw ?? {}) as Raw;
@@ -77,7 +63,7 @@ export function toOrderLineView(raw: unknown, currency?: string): OrderLineView 
   const name = str(it.name) || str(it.nameSnapshot) || str(it.name_snapshot);
   const attrs = formatAttributes(metadata?.variant_attributes as Raw | undefined);
   const variantLabel = attrs && !name.endsWith(attrs) ? attrs : "";
-  const modifiers = modifierLabels(metadata, currency);
+  const modifiers = cartChoiceLines(orderChoices(metadata), (n) => formatMoney(currency, n));
   const notes = str(it.notes);
   return {
     menuItemId: str(it.menuItemId) || str(it.inventorySku) || str(it.inventory_sku) || str(it.id),
@@ -92,9 +78,11 @@ export function toOrderLineView(raw: unknown, currency?: string): OrderLineView 
   };
 }
 
-/** One line of secondary text under the item name: variant, then modifiers. */
-export function orderLineDetails(line: Pick<OrderLineView, "variantLabel" | "modifiers">): string {
-  return [line.variantLabel, ...(line.modifiers ?? [])].filter(Boolean).join(", ");
+/** The lines under the item name: the variant, then the choices. */
+export function orderLineDetails(
+  line: Pick<OrderLineView, "variantLabel" | "modifiers">,
+): string[] {
+  return [line.variantLabel, ...(line.modifiers ?? [])].filter((l): l is string => !!l);
 }
 
 /** The backend sends the saved address as an object; the views show one line of text. */

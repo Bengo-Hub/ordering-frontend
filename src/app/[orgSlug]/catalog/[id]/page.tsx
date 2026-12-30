@@ -27,6 +27,7 @@ import {
   validateModifierSelections,
 } from "@/components/catalog/modifier-selector";
 import { VariantSelector, initialVariantId } from "@/components/catalog/variant-selector";
+import { cartChoices, defaultSelections } from "@/lib/menu-choices";
 import { variantCartFields } from "@/lib/variant-line";
 import { SiteShell } from "@/components/layout/site-shell";
 import { Badge } from "@/components/ui/badge";
@@ -126,16 +127,7 @@ export default function CatalogItemPage() {
   const [seenModifierGroups, setSeenModifierGroups] = useState<typeof modifierGroups>(undefined);
   if (modifierGroups !== seenModifierGroups) {
     setSeenModifierGroups(modifierGroups);
-    if (modifierGroups) {
-      const defaults: Record<string, string[]> = {};
-      for (const group of modifierGroups) {
-        const defaultOptions = group.options.filter((o) => o.isDefault).map((o) => o.id);
-        if (defaultOptions.length > 0) {
-          defaults[group.id] = defaultOptions;
-        }
-      }
-      setModifierSelections(defaults);
-    }
+    if (modifierGroups) setModifierSelections(defaultSelections(modifierGroups));
   }
 
   // Variants: products with selectable options (color/size/etc.). The chosen variant
@@ -242,28 +234,7 @@ export default function CatalogItemPage() {
       return;
     }
 
-    const cartModifiers: {
-      groupId: string;
-      groupName: string;
-      options: { id: string; name: string; price: number }[];
-    }[] = [];
-
-    if (item.modifierGroups) {
-      for (const group of item.modifierGroups) {
-        const selectedIds = modifierSelections[group.id] ?? [];
-        if (selectedIds.length === 0) continue;
-        cartModifiers.push({
-          groupId: group.id,
-          groupName: group.name,
-          options: selectedIds
-            .map((oid) => {
-              const opt = group.options.find((o) => o.id === oid);
-              return opt ? { id: opt.id, name: opt.name, price: opt.priceAdjustment } : null;
-            })
-            .filter((o): o is { id: string; name: string; price: number } => o !== null),
-        });
-      }
-    }
+    const cartModifiers = cartChoices(item.modifierGroups, modifierSelections);
 
     if (item.customizations) {
       for (const customization of item.customizations) {
@@ -282,9 +253,8 @@ export default function CatalogItemPage() {
       }
     }
 
-    // Variant lines get a composite key so different variants stay separate lines,
-    // a "<product> — <variant>" name, and the variant SKU for checkout.
-    const line = variantCartFields(item, selectedVariant);
+    // The cart line's own key, name and SKU, separate for each variant and set of choices.
+    const line = variantCartFields(item, selectedVariant, cartModifiers);
     const metadata = line.metadata;
     if (isAppointment && appointment) {
       metadata.is_service = true;

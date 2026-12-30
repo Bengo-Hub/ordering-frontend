@@ -19,6 +19,7 @@ import {
   validateModifierSelections,
 } from "@/components/catalog/modifier-selector";
 import { VariantSelector, initialVariantId } from "@/components/catalog/variant-selector";
+import { cartChoices, defaultSelections } from "@/lib/menu-choices";
 import { variantCartFields } from "@/lib/variant-line";
 import { useCartStore } from "@/store/cart";
 import type { CatalogVariant, ModifierGroup } from "@/types/catalog";
@@ -76,12 +77,7 @@ export function AddToCartModal({ item, onClose, onAdded }: AddToCartModalProps) 
     setSeenItem(item);
     if (item) {
       setQuantity(1);
-      const defaults: Record<string, string[]> = {};
-      for (const group of item.modifierGroups ?? []) {
-        const defaultOptions = group.options.filter((o) => o.isDefault).map((o) => o.id);
-        if (defaultOptions.length > 0) defaults[group.id] = defaultOptions;
-      }
-      setModifierSelections(defaults);
+      setModifierSelections(defaultSelections(item.modifierGroups));
       setSelectedVariantId(item.hasVariants ? initialVariantId(item.variants) : null);
     }
   }
@@ -113,27 +109,8 @@ export function AddToCartModal({ item, onClose, onAdded }: AddToCartModalProps) 
       return;
     }
 
-    const cartModifiers: {
-      groupId: string;
-      groupName: string;
-      options: { id: string; name: string; price: number }[];
-    }[] = [];
-    for (const group of item.modifierGroups ?? []) {
-      const selectedIds = modifierSelections[group.id] ?? [];
-      if (selectedIds.length === 0) continue;
-      cartModifiers.push({
-        groupId: group.id,
-        groupName: group.name,
-        options: selectedIds
-          .map((oid) => {
-            const opt = group.options.find((o) => o.id === oid);
-            return opt ? { id: opt.id, name: opt.name, price: opt.priceAdjustment } : null;
-          })
-          .filter((o): o is { id: string; name: string; price: number } => o !== null),
-      });
-    }
-
-    const line = variantCartFields(item, selectedVariant);
+    const cartModifiers = cartChoices(item.modifierGroups, modifierSelections);
+    const line = variantCartFields(item, selectedVariant, cartModifiers);
     const metadata = line.metadata;
 
     addItem({
