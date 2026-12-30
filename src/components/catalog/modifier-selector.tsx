@@ -87,9 +87,7 @@ function ModifierGroupOptions({
             <span
               className={cn(
                 "ml-2 rounded-full px-2 py-0.5 text-xs font-medium",
-                isSatisfied
-                  ? "bg-primary/10 text-primary"
-                  : "bg-destructive/10 text-destructive",
+                isSatisfied ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive",
               )}
             >
               Required

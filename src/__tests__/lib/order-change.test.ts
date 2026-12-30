@@ -20,7 +20,9 @@ describe("last change of an order", () => {
 
   it("lists the items of the newest change", () => {
     const view = lastOrderChange(
-      order({ item_changes: [{ removed: [{ name: "Old", quantity: 1 }] }, change({ kind: "none" })] }),
+      order({
+        item_changes: [{ removed: [{ name: "Old", quantity: 1 }] }, change({ kind: "none" })],
+      }),
     );
     expect(view).toEqual({ removed: "1 x Beef burger", added: "2 x Chicken wrap", money: "" });
   });
@@ -54,7 +56,10 @@ describe("refund of a cancelled order", () => {
   it("adds up what each payment gives back", () => {
     expect(
       orderRefundText(
-        order({ refund_status: "awaiting_payout", refund_parts: [{ amount: 1000 }, { amount: 50 }] }),
+        order({
+          refund_status: "awaiting_payout",
+          refund_parts: [{ amount: 1000 }, { amount: 50 }],
+        }),
       ),
     ).toBe("You get KES 1,050 back. The outlet is arranging it.");
   });

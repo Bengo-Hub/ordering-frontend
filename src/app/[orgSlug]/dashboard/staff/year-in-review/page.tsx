@@ -26,7 +26,11 @@ export default function YearInReviewPage() {
     refresh.mutate(year, {
       onError: (err: unknown) => {
         const status = (err as { response?: { status?: number } })?.response?.status;
-        toast.error(status === 429 ? "Refreshed a moment ago. Try again in a few minutes." : "The year in review could not be refreshed.");
+        toast.error(
+          status === 429
+            ? "Refreshed a moment ago. Try again in a few minutes."
+            : "The year in review could not be refreshed.",
+        );
       },
     });
 
