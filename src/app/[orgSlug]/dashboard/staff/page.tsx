@@ -43,6 +43,7 @@ import {
   useDeleteAdminOrder,
   useVerifyOrderPayment,
 } from "@/hooks/use-admin";
+import { useNowSeconds } from "@/hooks/use-countdown";
 import { toast } from "@/lib/toast";
 import { apiErrorMessage } from "@/lib/api/error-message";
 import type { AdminOrder } from "@/lib/api/admin";
@@ -401,8 +402,9 @@ function OrderCard({
       toast.error(await apiErrorMessage(e, "Could not confirm the payment"));
     }
   };
-  const createdDate = new Date(order.createdAt);
-  const minutesAgo = Math.round((Date.now() - createdDate.getTime()) / 60_000);
+  // Moves on by itself, so the age of an order stays right while the list is open.
+  const now = (useNowSeconds(30_000, true) ?? 0) * 1000;
+  const minutesAgo = Math.round((now - new Date(order.createdAt).getTime()) / 60_000);
   const timeLabel =
     minutesAgo < 1
       ? "Just now"
@@ -479,8 +481,8 @@ function OrderCard({
             )}
             {awaitingOnlinePayment && (
               <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-400">
-                {awaitingPaymentLabel(order.paymentRetry, Date.now()) ?? "Awaiting payment"}. It
-                goes to the kitchen once paid.
+                {awaitingPaymentLabel(order.paymentRetry, now) ?? "Awaiting payment"}. It goes to the
+                kitchen once paid.
                 {order.paymentRetry?.attempts
                   ? ` Failed attempts: ${order.paymentRetry.attempts}.`
                   : ""}
