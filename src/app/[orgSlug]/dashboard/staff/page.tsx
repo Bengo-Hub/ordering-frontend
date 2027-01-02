@@ -481,8 +481,8 @@ function OrderCard({
             )}
             {awaitingOnlinePayment && (
               <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-400">
-                {awaitingPaymentLabel(order.paymentRetry, now) ?? "Awaiting payment"}. It goes to the
-                kitchen once paid.
+                {awaitingPaymentLabel(order.paymentRetry, now) ?? "Awaiting payment"}. It goes to
+                the kitchen once paid.
                 {order.paymentRetry?.attempts
                   ? ` Failed attempts: ${order.paymentRetry.attempts}.`
                   : ""}
